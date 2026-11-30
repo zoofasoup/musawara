@@ -51,6 +51,8 @@ const MATRIX: Array<[string, string, Who[]]> = [
   ["GET", "/api/admin/conversions/sales?client_id=1", ["owner", "ads", "crm"]],
   ["POST", "/api/admin/conversions/token", ["owner"]],
   ["GET", "/api/admin/plan/board", ["owner", "content"]],
+  ["GET", "/api/admin/plan/projects", ["owner", "content"]],
+  ["GET", "/api/admin/plan/today", ["owner", "content"]],
   ["GET", "/api/admin/tasks", ["owner", "content"]],
   ["GET", "/api/admin/organic", ["owner", "content"]],
   ["GET", "/api/admin/organic/discover", ["owner"]],

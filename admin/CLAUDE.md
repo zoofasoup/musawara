@@ -68,6 +68,9 @@ Soft, rounded, floating: the team frame is a translucent sidebar card and a cont
 - Charts: dotted horizontal grid only, light bars with the hovered bar solid, dark tooltip.
 - Tabs are a grey pill track with a white active pill; black is for nothing but the primary action.
 
+## Projects (big projects over content and tasks)
+`projects` (migration 0035) is the "mother project" per brand; `content_plans.project_id` and `tasks.project_id` hang items under it, `tasks.owner_user_id` replaces the free-text assignee. Health and progress are computed on read (`worker/lib/projects.ts`, tested), never stored: late = past the end with open items; at risk = overdue item, item dated outside the project, time used more than 25 points ahead of progress (after 30%), or no items in the last week. A card is done once Scheduled/Posted. Routes `worker/routes/projects.ts` are mounted inside planning (`/api/admin/plan/projects`, `/plan/today`). Link/unlink must NOT bump `content_plans.updated_at` (the Notion pull would treat the card as edited in the app). Screens: `pages/projects/` at `/projects`, `/projects/:id`, `/today`. Not built yet: Notion project import, dragging bars, approvals on the project page, client view.
+
 ## Local dummy data
 `dev/make-seed.py` writes `dev/seed-dummy.sql`: a made-up client (id 900, "Musafar Dummy") with 75 days of ad data, sales, creatives and alerts. Apply it to the **local** D1 only, from the repo root: `npx wrangler d1 execute musawara-ads --local -c wrangler.noR2.jsonc --file admin/dev/seed-dummy.sql`. Then open `/admin/c/900`.
 

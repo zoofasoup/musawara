@@ -25,7 +25,7 @@ import { addDaysYmd, monthGrid, POST_STATUS, weekStart, type Stage } from "../..
 type Card = {
   id: number; client_id: number; client_name: string; title: string; brief: string; kind: string; stage: Stage;
   planned_date: string | null; owner_user_id: number | null; owner_name: string | null;
-  source_notion_id: string | null; progress: string; pillar: string; campaign: string; platforms: string; reference_url: string; final_url: string; posted_date: string | null;
+  source_notion_id: string | null; project_id: number | null; project_title: string | null; progress: string; pillar: string; campaign: string; platforms: string; reference_url: string; final_url: string; posted_date: string | null;
   post_id: number | null; post_status: string | null; post_scheduled_at: string | null;
 };
 type CalPost = { id: number; client_id: number; client_name: string; status: string; kind: string; caption: string; scheduled_at: string; day: string; platforms: string[]; card_id: number | null; last_error: string | null };
@@ -292,6 +292,8 @@ function PostSheet({ post, onClose, onChanged, notify }: { post: CalPost; onClos
 function CardSheet({ card, owners, onClose, onChanged, notify }: { card: Card; owners: { id: number; name: string }[]; onClose: () => void; onChanged: () => void; notify: (t: string, k?: "ok" | "err") => void }) {
   const [f, setF] = useState({ title: card.title, brief: card.brief, kind: card.kind, date: card.planned_date ?? "", owner: card.owner_user_id ?? ("" as number | ""), post: card.post_id ?? ("" as number | ""), progress: card.progress, pillar: card.pillar, campaign: card.campaign, platforms: card.platforms, reference: card.reference_url, final: card.final_url, posted: card.posted_date ?? "" });
   const [busy, setBusy] = useState(false);
+  const [projectId, setProjectId] = useState(String(card.project_id ?? ""));
+  const options = useApi<{ projects: { id: number; client_id: number; title: string }[] }>("/admin/plan/projects/options");
   const linkable = useApi<{ posts: { id: number; status: string; kind: string; caption: string; scheduled_at: string | null }[] }>(`/admin/plan/linkable-posts?client_id=${card.client_id}`);
   const run = async (fn: () => Promise<unknown>, ok: string) => {
     setBusy(true);
@@ -304,7 +306,13 @@ function CardSheet({ card, owners, onClose, onChanged, notify }: { card: Card; o
       setBusy(false);
     }
   };
-  const save = () => run(() => api(`/admin/plan/cards/${card.id}`, { method: "PATCH", body: { title: f.title, brief: f.brief, kind: f.kind, planned_date: f.date || null, owner_user_id: f.owner || null, post_id: f.post || null, progress: f.progress, pillar: f.pillar, campaign: f.campaign, platforms: f.platforms, reference_url: f.reference, final_url: f.final, posted_date: f.posted || null } }), "Saved");
+  const save = () => run(async () => { await api(`/admin/plan/cards/${card.id}`, { method: "PATCH", body: { title: f.title, brief: f.brief, kind: f.kind, planned_date: f.date || null, owner_user_id: f.owner || null, post_id: f.post || null, progress: f.progress, pillar: f.pillar, campaign: f.campaign, platforms: f.platforms, reference_url: f.reference, final_url: f.final, posted_date: f.posted || null } });
+    // The project is attached through its own route, so changing it does not mark the card as edited for Notion.
+    if (projectId !== String(card.project_id ?? "")) {
+      if (projectId) await api(`/admin/plan/projects/${projectId}/link`, { body: { cards: [card.id] } });
+      else await api(`/admin/plan/projects/${card.project_id}/unlink`, { body: { cards: [card.id] } });
+    }
+  }, "Saved");
   return (
     <Sheet title="Content plan" onClose={onClose}>
       <div className="flex flex-wrap items-center gap-2"><Pill tone="accent">{card.progress}</Pill><span className="text-xs text-muted">{card.client_name}</span></div>
@@ -328,6 +336,12 @@ function CardSheet({ card, owners, onClose, onChanged, notify }: { card: Card; o
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <FormField label="Pillar"><Input className="w-full" value={f.pillar} onChange={(e) => setF({ ...f, pillar: e.target.value })} /></FormField>
+          <FormField label="Project">
+            <NativeSelect className="w-full" value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+              <option value="">No project</option>
+              {options.data?.projects.filter((x) => x.client_id === card.client_id).map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}
+            </NativeSelect>
+          </FormField>
           <FormField label="Campaign"><Input className="w-full" value={f.campaign} onChange={(e) => setF({ ...f, campaign: e.target.value })} /></FormField>
           <FormField label="Platforms"><Input className="w-full" value={f.platforms} onChange={(e) => setF({ ...f, platforms: e.target.value })} placeholder="Instagram, Meta Ads…" /></FormField>
           <FormField label="Posted date"><Input className="w-full" type="date" value={f.posted} onChange={(e) => setF({ ...f, posted: e.target.value })} /></FormField>
@@ -404,6 +418,7 @@ function KanbanBoard({ cards, onChanged, onOpen, notify, onAdd }: { cards: Card[
               <button type="button" onClick={() => onOpen(c.id)} className="block w-full text-left">
                 <span className="block border-b border-border px-3 py-1.5 text-[11px] text-muted">Client: <span className="text-ink2">{c.client_name}</span></span>
                 <span className="block px-3 pt-2 text-sm font-medium text-ink">{c.title}</span>
+                {c.project_title && <span className="mx-3 mt-1 inline-block max-w-[90%] truncate rounded-lg bg-surface3 px-2 py-0.5 text-[11px] font-medium text-ink2">{c.project_title}</span>}
                 <span className="flex flex-wrap items-center gap-1.5 px-3 pb-2.5 pt-1.5">
                   <span className={`rounded-full border px-2 py-0.5 text-[11px] text-ink ${KIND_TINT[c.kind] ?? ""}`}>{KIND_NAME[c.kind]}</span>
                   <Pill tone="accent">{c.progress}</Pill>

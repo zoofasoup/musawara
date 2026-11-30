@@ -55,7 +55,7 @@ export function featureForPath(path: string): Feature | null {
   if (p === "/") return "ads";
   if (/^\/(spend)(\/|$)/.test(p)) return "spend";
   if (/^\/(crm)(\/|$)/.test(p)) return "crm";
-  if (/^\/(planning|board)(\/|$)/.test(p)) return "content";
+  if (/^\/(planning|board|projects|today)(\/|$)/.test(p)) return "content";
   if (/^\/approvals(\/|$)/.test(p)) return "approvals";
   if (/^\/settings(\/|$)/.test(p)) return "settings";
   if (/^\/(shopee|conversions)(\/|$)/.test(p)) return "sales";

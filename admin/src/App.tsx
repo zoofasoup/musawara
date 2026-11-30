@@ -10,6 +10,9 @@ import { userCan } from "./lib/can";
 import { CrmFrame, Needs, ProtectedLayout } from "./components/frames";
 
 // Pages
+const Projects = lazy(() => import("./pages/projects/Projects").then((m) => ({ default: m.Projects })));
+const ProjectDetail = lazy(() => import("./pages/projects/ProjectDetail").then((m) => ({ default: m.ProjectDetail })));
+const Today = lazy(() => import("./pages/projects/Today").then((m) => ({ default: m.Today })));
 const AdminHome = lazy(() => import("./pages/AdminHome").then((m) => ({ default: m.AdminHome })));
 const ClientDashboard = lazy(() => import("./pages/ClientDashboard").then((m) => ({ default: m.ClientDashboard })));
 const CreativeView = lazy(() => import("./pages/CreativeView").then((m) => ({ default: m.CreativeView })));
@@ -149,6 +152,9 @@ export function App() {
                 <Route path="/assets" element={<ScopedRedirect to="assets" />} />
                 <Route path="/planning" element={<Planning />} />
                 <Route path="/board" element={<Board />} />
+                <Route path="/projects" element={<Projects />} />
+                <Route path="/projects/:id" element={<ProjectDetail />} />
+                <Route path="/today" element={<Today />} />
                 <Route path="/organic" element={<ScopedRedirect to="organic" />} />
               </Route>
               <Route element={<Needs feature="sales" />}>

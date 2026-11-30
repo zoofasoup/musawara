@@ -285,8 +285,8 @@ admin.put("/onboarding/:itemId", async (c) => {
 admin.get("/tasks", async (c) => {
   const clientId = c.req.query("client_id");
   const rows = await c.env.DB.prepare(
-    `SELECT t.id, t.client_id, c.name client_name, t.title, t.status, t.assignee, t.due_date
-     FROM tasks t JOIN clients c ON c.id=t.client_id
+    `SELECT t.id, t.client_id, c.name client_name, t.title, t.status, t.assignee, t.due_date, t.project_id, pr.title project_title, t.owner_user_id, u.name owner_name
+     FROM tasks t JOIN clients c ON c.id=t.client_id LEFT JOIN projects pr ON pr.id=t.project_id LEFT JOIN users u ON u.id=t.owner_user_id
      WHERE 1=1${clientId ? " AND t.client_id=?" : ""}${scopeSql(c.get("user"), "t.client_id")}
      ORDER BY t.due_date IS NULL, t.due_date, t.id`
   )
@@ -295,6 +295,20 @@ admin.get("/tasks", async (c) => {
   return c.json({ tasks: rows.results });
 });
 
+/** A task's project must be of the same brand, and its owner a team member. Choosing an owner also keeps the old name field in step. */
+async function checkTaskLinks(db: D1Database, clientId: number, v: { project_id?: number | null; owner_user_id?: number | null; assignee?: string | null }): Promise<string | null> {
+  if (v.project_id != null && !(await db.prepare("SELECT id FROM projects WHERE id=? AND client_id=?").bind(v.project_id, clientId).first())) return "That project does not belong to this client.";
+  if (v.owner_user_id !== undefined) {
+    if (v.owner_user_id === null) v.assignee = null;
+    else {
+      const u = await db.prepare("SELECT name FROM users WHERE id=? AND role='admin'").bind(v.owner_user_id).first<{ name: string }>();
+      if (!u) return "Owner must be a team member.";
+      v.assignee = u.name;
+    }
+  }
+  return null;
+}
+
 admin.post("/tasks", async (c) => {
   const parsed = parseTaskInput(await c.req.json().catch(() => ({})), false);
   if ("error" in parsed) return c.json({ error: parsed.error }, 400);
@@ -302,10 +316,12 @@ admin.post("/tasks", async (c) => {
   if (!canReachClient(c.get("user"), Number(v.client_id))) return c.json({ error: "Forbidden" }, 403);
   const client = await c.env.DB.prepare("SELECT id FROM clients WHERE id=?").bind(v.client_id).first();
   if (!client) return c.json({ error: "Client not found" }, 404);
+  const bad = await checkTaskLinks(c.env.DB, Number(v.client_id), v);
+  if (bad) return c.json({ error: bad }, 400);
   const task = await c.env.DB.prepare(
-    "INSERT INTO tasks (client_id, title, status, assignee, due_date) VALUES (?,?,?,?,?) RETURNING *"
+    "INSERT INTO tasks (client_id, title, status, assignee, due_date, project_id, owner_user_id) VALUES (?,?,?,?,?,?,?) RETURNING *"
   )
-    .bind(v.client_id, v.title, v.status ?? "todo", v.assignee ?? null, v.due_date ?? null)
+    .bind(v.client_id, v.title, v.status ?? "todo", v.assignee ?? null, v.due_date ?? null, v.project_id ?? null, v.owner_user_id ?? null)
     .first();
   return c.json({ task });
 });
@@ -313,6 +329,10 @@ admin.post("/tasks", async (c) => {
 admin.put("/tasks/:id", async (c) => {
   const parsed = parseTaskInput(await c.req.json().catch(() => ({})), true);
   if ("error" in parsed) return c.json({ error: parsed.error }, 400);
+  const current = await c.env.DB.prepare("SELECT client_id FROM tasks WHERE id=?").bind(c.req.param("id")).first<{ client_id: number }>();
+  if (!current) return c.json({ error: "Task not found" }, 404);
+  const bad = await checkTaskLinks(c.env.DB, current.client_id, parsed.value);
+  if (bad) return c.json({ error: bad }, 400);
   const entries = Object.entries(parsed.value).filter(([k]) => k !== "client_id");
   if (!entries.length) return c.json({ error: "Nothing to update" }, 400);
   const task = await c.env.DB.prepare(

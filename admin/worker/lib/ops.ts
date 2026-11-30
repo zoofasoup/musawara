@@ -13,7 +13,7 @@ export const ONBOARDING_TEMPLATE = [
 
 export const TASK_STATUSES = ["todo", "doing", "review", "done"] as const;
 
-export type TaskInput = { client_id: number; title: string; status: string; assignee: string | null; due_date: string | null };
+export type TaskInput = { client_id: number; title: string; status: string; assignee: string | null; due_date: string | null; project_id: number | null; owner_user_id: number | null; };
 
 function isRealDate(d: unknown): d is string {
   if (typeof d !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
@@ -44,6 +44,12 @@ export function parseTaskInput(body: any, partial: boolean): { error: string } |
   if (b.due_date !== undefined) {
     if (b.due_date !== null && !isRealDate(b.due_date)) return { error: "Due date must be YYYY-MM-DD" };
     out.due_date = b.due_date;
+  }
+  for (const key of ["project_id", "owner_user_id"] as const) {
+    if (b[key] !== undefined) {
+      if (b[key] !== null && !(Number.isInteger(b[key]) && b[key] > 0)) return { error: `Invalid ${key}` };
+      out[key] = b[key];
+    }
   }
   return { value: out };
 }

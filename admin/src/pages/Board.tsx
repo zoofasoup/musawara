@@ -11,8 +11,9 @@ import { useState } from "react";
 import { api, useApi } from "../lib/api";
 import { CardSkeleton, ErrorState, SectionTitle } from "../components/ui";
 import { Btn, ConfirmBtn, Empty } from "../components/kit";
+import { ProjectChip, type Options } from "./projects/shared";
 
-type Task = { id: number; client_id: number; client_name: string; title: string; status: string; assignee: string | null; due_date: string | null };
+type Task = { id: number; client_id: number; client_name: string; title: string; status: string; assignee: string | null; due_date: string | null; project_id: number | null; project_title: string | null; owner_user_id: number | null; owner_name: string | null };
 
 const COLUMNS = [
   { key: "todo", label: "To do" },
@@ -31,7 +32,8 @@ export function Board() {
   const clientFilter = scopeId ? String(scopeId) : "";
   const clients = { data: { clients: scopeClients } };
   const tasks = useApi<{ tasks: Task[] }>(`/admin/tasks${clientFilter ? `?client_id=${clientFilter}` : ""}`);
-  const [form, setForm] = useState({ client_id: "", title: "", assignee: "", due_date: "" });
+  const [form, setForm] = useState({ client_id: "", title: "", owner: "", due_date: "", project: "" });
+  const options = useApi<Options>("/admin/plan/projects/options");
   const [error, setError] = useState<string>();
 
   async function act(fn: () => Promise<unknown>) {
@@ -51,11 +53,12 @@ export function Board() {
         body: {
           client_id: Number(form.client_id),
           title: form.title,
-          assignee: form.assignee || null,
           due_date: form.due_date || null,
+          project_id: form.project ? Number(form.project) : null,
+          ...(form.owner ? { owner_user_id: Number(form.owner) } : {}),
         },
       });
-      setForm({ ...form, title: "", assignee: "", due_date: "" });
+      setForm({ ...form, title: "", owner: "", due_date: "", project: "" });
     });
   }
 
@@ -76,7 +79,14 @@ export function Board() {
           ))}
         </NativeSelect>
         <Input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="New task" aria-label="Task title" className="w-full sm:w-auto sm:flex-[2]" />
-        <Input value={form.assignee} onChange={(e) => setForm({ ...form, assignee: e.target.value })} placeholder="Assignee" aria-label="Assignee" className="w-full sm:w-auto sm:flex-1" />
+        <NativeSelect value={form.owner} onChange={(e) => setForm({ ...form, owner: e.target.value })} aria-label="Owner">
+          <option value="">Owner</option>
+          {options.data?.owners.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+        </NativeSelect>
+        <NativeSelect value={form.project} onChange={(e) => setForm({ ...form, project: e.target.value })} aria-label="Project">
+          <option value="">No project</option>
+          {options.data?.projects.filter((p) => String(p.client_id) === (form.client_id || clientFilter)).map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+        </NativeSelect>
         <Input className="w-auto" type="date" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} aria-label="Due date" />
         <Btn tone="secondary" type="submit">Add task</Btn>
       </form>
@@ -99,8 +109,9 @@ export function Board() {
                       <p className="text-sm font-medium text-ink">{t.title}</p>
                       <p className="mt-0.5 text-xs text-ink2">
                         {t.client_name}
-                        {t.assignee ? ` · ${t.assignee}` : ""}
+                        {t.owner_name ?? t.assignee ? ` · ${t.owner_name ?? t.assignee}` : ""}
                       </p>
+                      <ProjectChip id={t.project_id} title={t.project_title} />
                       {t.due_date && (
                         <p className={`tnum mt-0.5 text-xs ${t.status !== "done" && t.due_date < now ? "text-crit" : "text-ink2"}`}>
                           Due {t.due_date}

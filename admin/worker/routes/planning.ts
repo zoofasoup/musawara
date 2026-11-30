@@ -8,6 +8,7 @@ import type { Env, Vars } from "../types";
 import { staffCan } from "../../shared/permissions";
 import { canReachClient, scopeSql } from "../middleware";
 import { KINDS } from "../lib/publishRules";
+import projects from "./projects";
 import { bucketByDay, checkMove, isStage, isYmd, jakartaDay, jakartaDayStartUtc, SYNC_SQL, addDaysYmd } from "../lib/planning";
 
 const plan = new Hono<{ Bindings: Env; Variables: Vars }>();
@@ -40,14 +41,17 @@ const userId = (c: Ctx) => actor(c)?.id ?? null;
 /** AND-fragment limiting a query to the caller's clients (empty for Owner). */
 const mine = (c: Ctx, column: string) => scopeSql(actor(c)!, column);
 
+// Big projects and the personal today list share the team-and-client rule above.
+plan.route("/", projects);
+
 const syncPlans = (c: Ctx) => c.env.DB.batch(SYNC_SQL.map((s) => c.env.DB.prepare(s)));
 
 const CARD_SELECT = `SELECT cp.id, cp.client_id, cl.name AS client_name, cp.title, cp.brief, cp.kind, cp.stage, cp.planned_date,
        cp.progress, cp.pillar, cp.campaign, cp.platforms, cp.reference_url, cp.final_url, cp.posted_date, cp.source_notion_id,
        cp.owner_user_id, u.name AS owner_name, cp.post_id, p.status AS post_status, p.scheduled_at AS post_scheduled_at,
-       cp.updated_at
+       cp.updated_at, cp.project_id, pr.title AS project_title
   FROM content_plans cp JOIN clients cl ON cl.id=cp.client_id
-  LEFT JOIN users u ON u.id=cp.owner_user_id LEFT JOIN posts p ON p.id=cp.post_id`;
+  LEFT JOIN users u ON u.id=cp.owner_user_id LEFT JOIN posts p ON p.id=cp.post_id LEFT JOIN projects pr ON pr.id=cp.project_id`;
 
 async function cardById(c: Ctx, id: number, cid: number | null) {
   return c.env.DB.prepare(`${CARD_SELECT} WHERE cp.id=? AND (? IS NULL OR cp.client_id=?)${mine(c, "cp.client_id")}`).bind(id, cid, cid).first<any>();
