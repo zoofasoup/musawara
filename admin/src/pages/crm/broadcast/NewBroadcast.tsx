@@ -3,13 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft } from "@/lib/icons";
 import { Callout } from "../../../components/Callout";
-import { Btn, type Notify } from "../../../components/kit";
+import { Btn, ConfirmBtn, type Notify } from "../../../components/kit";
 import { PageHead } from "../data/shared";
 import { TONE } from "../../../lib/tone";
 import { fmtNum } from "../../../lib/format";
 import { crm, crmUpload } from "../crmApi";
 import { normalizePhone, useGateway } from "../data/shared";
-import { canonical, effectiveRules, emptyRules, pickAudience, tokensIn, type Contact, type Names, type Rules } from "./audience";
+import { canonical, effectiveRules, emptyRules, pickAudience, tokensIn, unknownTokens, type Contact, type Names, type Rules } from "./audience";
 import { StepBar } from "./StepBar";
 import { useAudienceData } from "./useAudienceData";
 import { RecipientsStep } from "./RecipientsStep";
@@ -123,6 +123,9 @@ export function NewBroadcast({ initialIds, ready, notify, onCancel, onCreated }:
   };
 
   const reviewReady = serverCount !== null;
+  const canSend = ready && reviewReady && serverCount !== 0;
+  // A {word} no field answers reaches everyone as typed, so that send takes a second tap.
+  const asTyped = unknownTokens(template, data.vars).length > 0;
   const sample: Contact | undefined = active[0];
 
   return (
@@ -151,8 +154,10 @@ export function NewBroadcast({ initialIds, ready, notify, onCancel, onCreated }:
         onBack={step > 0 ? () => { setProblem(undefined); setStep(step - 1); } : undefined}
         primary={step < 2 ? (
           <Btn tone="primary" onClick={next} disabled={step === 0 && count === 0}>Continue</Btn>
+        ) : asTyped && canSend && !busy ? (
+          <ConfirmBtn label="Send now" confirmLabel="Send as typed" icon="mail" onConfirm={() => void create()} />
         ) : (
-          <Btn tone="primary" loading={busy} disabled={!ready || !reviewReady || serverCount === 0} onClick={() => void create()}>Send now</Btn>
+          <Btn tone="primary" loading={busy} disabled={!canSend} onClick={() => void create()}>Send now</Btn>
         )}
       />
     </div>
