@@ -5,7 +5,7 @@
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Copy, Paperclip, Pencil, Search } from "lucide-react";
+import { ArrowLeft, Copy, Paperclip, Pencil, Search } from "@/lib/icons";
 import { crm, crmUpload } from "./crmApi";
 import { templateFile } from "./broadcast/templateFile";
 import { fmtNum } from "../../lib/format";

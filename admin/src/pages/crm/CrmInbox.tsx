@@ -2,7 +2,7 @@
 // (no websocket). List every 5 s, open thread every 3 s, connection status 3 s / 15 s.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { PanelRightOpen } from "lucide-react";
+import { PanelRightOpen } from "@/lib/icons";
 import { Callout } from "../../components/Callout";
 import { useSearchParams } from "react-router-dom";
 import { crm } from "./crmApi";

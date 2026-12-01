@@ -2,7 +2,7 @@
 // the month with its progress and the one-line reason. On a phone the same information is a list.
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/lib/icons";
 import { Segmented } from "../../components/Segmented";
 import { ClientFilter } from "../../components/ClientFilter";
 import { PageHeader } from "../../components/PageHeader";

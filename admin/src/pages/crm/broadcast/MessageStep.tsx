@@ -1,7 +1,7 @@
 // Step 2: the message. The editor leads; a template picker and the attachment sit above it; the pace is one line you can change.
 // The WhatsApp preview stays beside the editor on wide screens and opens on demand on a phone.
 import { useMemo, useRef, useState } from "react";
-import { FileText, Paperclip } from "lucide-react";
+import { FileText, Paperclip } from "@/lib/icons";
 import { Input } from "@/components/ui/input";
 import { Picker, type PickItem } from "@/components/ui/picker";
 import { Btn, Panel } from "../../../components/kit";

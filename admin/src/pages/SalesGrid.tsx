@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { useMemo, useState } from "react";
 import { api } from "../lib/api";
 import { useTable, type ColumnDef, type PaginationState, type SortingState, type ColumnVisibilityState } from "@tanstack/react-table";
-import { Columns3, Download, Pencil } from "lucide-react";
+import { Columns3, Download, Pencil } from "@/lib/icons";
 import { csvCell } from "../lib/csv";
 import { fmtDayFull, fmtNum, fmtRp } from "../lib/format";
 import { FormField } from "../components/FormField";

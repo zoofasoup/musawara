@@ -1,6 +1,6 @@
 // The pipeline board: one card per contact on the number picked in the switcher, columns are the stages. Drag a card to move it.
 import { useEffect, useMemo, useState } from "react";
-import { Search, Settings2 } from "lucide-react";
+import { Search, Settings2 } from "@/lib/icons";
 import { Input } from "@/components/ui/input";
 import { Kanban } from "../../../components/Kanban";
 import { Btn, Empty, Pill, useNotify } from "../../../components/kit";

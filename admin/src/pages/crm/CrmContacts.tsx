@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTable, type ColumnDef, type PaginationState, type SortingState } from "@tanstack/react-table";
-import { Download, Pencil, Search, Send, Upload } from "lucide-react";
+import { Download, Pencil, Search, Send, Upload } from "@/lib/icons";
 import { crm, crmUpload } from "./crmApi";
 import { csvCell } from "../../lib/csv";
 import { withoutBom } from "../../lib/conversions";

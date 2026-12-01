@@ -1,6 +1,6 @@
 // Edit the pipeline for this number: stages (name, colour, type, order, removal) and custom contact fields.
 import { useState } from "react";
-import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Trash2 } from "@/lib/icons";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Segmented } from "../../../components/Segmented";

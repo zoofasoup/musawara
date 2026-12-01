@@ -3,7 +3,7 @@ import { Avatar } from "./Avatar";
 import { Segmented } from "../../../components/Segmented";
 import { Input } from "@/components/ui/input";
 import { useMemo } from "react";
-import { Plus, RefreshCw, Search } from "lucide-react";
+import { Plus, RefreshCw, Search } from "@/lib/icons";
 import { Empty } from "../../../components/kit";
 import { Skeleton } from "../../../components/ui";
 import { convTitle, fmtListTime, fmtPhone, mediaLabel, tagList, type Conv, type SyncState } from "./util";

@@ -1,7 +1,7 @@
 // The one message editor used for templates and broadcasts: a textarea that leads, one slim toolbar (Insert field picker + bold,
 // italic, strike), and "{" autocomplete for placeholders right where you type. No wall of buttons.
 import { useMemo, useRef, useState } from "react";
-import { Bold, Braces, Italic, Strikethrough } from "lucide-react";
+import { Bold, Braces, Italic, Strikethrough } from "@/lib/icons";
 import { Textarea } from "@/components/ui/textarea";
 import { Picker, type PickItem } from "@/components/ui/picker";
 import { fmtNum } from "../../../lib/format";

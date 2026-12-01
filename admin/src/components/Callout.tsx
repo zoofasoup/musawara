@@ -4,7 +4,7 @@
 import type { ReactNode } from "react";
 import { useT } from "../context/LangContext";
 import { Link } from "react-router-dom";
-import { AlertCircle, AlertTriangle, CheckCircle2, ChevronRight, Info } from "lucide-react";
+import { AlertCircle, AlertTriangle, CheckCircle2, ChevronRight, Info } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { TONE, type Tone } from "../lib/tone";
 

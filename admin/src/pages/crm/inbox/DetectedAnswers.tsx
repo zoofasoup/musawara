@@ -1,7 +1,7 @@
 // Above the chat box: answers found in the conversation that are not saved yet. One click stores them in the contact's fields,
 // already formatted; the × hides one you do not want. Nothing is saved by itself.
 import { useMemo, useState } from "react";
-import { Check, Sparkles, X } from "lucide-react";
+import { Check, Sparkles, X } from "@/lib/icons";
 import { Btn } from "../../../components/kit";
 import { detectAnswers, type DetectField, type DetectMsg, type Suggestion } from "./detect";
 

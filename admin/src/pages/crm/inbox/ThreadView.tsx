@@ -1,7 +1,7 @@
 import { Textarea } from "@/components/ui/textarea";
 import { Linkified } from "../../../components/Linkified";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, ArrowDown, ArrowLeft, Check, CheckCheck, Clock3, NotebookPen, Paperclip, UserRound, SendHorizontal, X } from "lucide-react";
+import { AlertCircle, ArrowDown, ArrowLeft, Check, CheckCheck, Clock3, NotebookPen, Paperclip, UserRound, SendHorizontal, X } from "@/lib/icons";
 import { Link } from "react-router-dom";
 import { crm, crmUpload, useAccountId, useCrm } from "../crmApi";
 import { usePipeline, useFieldValues } from "../pipeline/api";

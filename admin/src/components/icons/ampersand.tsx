@@ -1,0 +1,10 @@
+import { HairlineIcon, type IconProps } from './icon-base';
+
+const o20 = '<path d="M14.59 10 C14.59 13.72 11.63 16.63 8.06 16.63 A3.72 3.72 0 0 1 4.33 12.90 C4.33 8.11 11.02 9.54 11.02 5.92 A2.55 2.55 0 1 0 5.92 5.92 C5.92 8.57 8.16 12.90 15.86 16.63 M13.31 10 L15.86 10"/>';
+const o16 = '<path d="M11.67 8.25 C11.67 11.22 9.30 13.55 6.45 13.55 A2.97 2.97 0 0 1 3.47 10.57 C3.47 6.74 8.81 7.88 8.81 4.98 A2.04 2.04 0 1 0 4.73 4.98 C4.73 7.10 6.53 10.57 12.69 13.55 M10.65 8.25 L12.69 8.25"/>';
+const data = { o20, s20: o20, o16, s16: o16 };
+
+/** Ampersand (Text). Outline and Solid, drawn at 20 px and fitted to 16. */
+export function AmpersandIcon(props: IconProps) {
+  return <HairlineIcon {...props} data={data} />;
+}

@@ -1,7 +1,7 @@
 // How the message will look in WhatsApp: a green outgoing bubble on a chat background, with WhatsApp's own text formatting
 // (*bold*, _italic_, ~strike~, ```mono```), links, the attachment on top, the time and the two ticks.
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { CheckCheck, FileText, Film } from "lucide-react";
+import { CheckCheck, FileText, Film } from "@/lib/icons";
 
 const TOKENS = /(```[\s\S]+?```|\*[^*\n]+\*|_[^_\n]+_|~[^~\n]+~|https?:\/\/[^\s]+)/g;
 

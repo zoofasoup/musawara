@@ -1,7 +1,7 @@
 // Step 3: check before sending. The hero says what goes to whom in one sentence (and lets you name it); warnings come next;
 // the exact recipients sit one click away (searchable, with a way to take people out); the WhatsApp preview can flip through people.
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Search, UserMinus, UserPlus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, UserMinus, UserPlus } from "@/lib/icons";
 import { Callout } from "../../../components/Callout";
 import { Input } from "@/components/ui/input";
 import { Btn, Panel } from "../../../components/kit";

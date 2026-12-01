@@ -1,7 +1,7 @@
 // The ad that brought this person to WhatsApp (Click-to-WhatsApp), shown at the top of the first conversation. WhatsApp tells the
 // gateway the Meta ad id plus its headline and a small picture; the platform adds our own ad, ad set and campaign names and the
 // full creative picture when that ad is one of this brand's synced ads.
-import { ExternalLink, Megaphone } from "lucide-react";
+import { ExternalLink, Megaphone } from "@/lib/icons";
 import { useApi } from "../../../lib/api";
 import { statusTone, TONE } from "../../../lib/tone";
 import { fmtClock, fmtDayLabel, type ThreadAd } from "./util";

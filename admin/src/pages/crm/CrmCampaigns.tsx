@@ -6,7 +6,7 @@ import { Callout } from "../../components/Callout";
 import { Segmented } from "../../components/Segmented";
 import { useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { ArrowLeft, Pause } from "lucide-react";
+import { ArrowLeft, Pause } from "@/lib/icons";
 import { crm } from "./crmApi";
 import { fmtNum } from "../../lib/format";
 import { Btn, ConfirmBtn, Empty, Panel, Pill, useNotify, type Notify, type Tone } from "../../components/kit";

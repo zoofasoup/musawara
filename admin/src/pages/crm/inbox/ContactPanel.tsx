@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
-import { PanelRightClose } from "lucide-react";
+import { PanelRightClose } from "@/lib/icons";
 import { Skeleton } from "../../../components/ui";
 import { Btn } from "../../../components/kit";
 import { Avatar } from "./Avatar";

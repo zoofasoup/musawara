@@ -1,6 +1,6 @@
 // Picks which WhatsApp number the CRM tabs work on: the brand's logo, the number's name and a status dot. It sits at the right of the
 // section tabs. One number is shown as a quiet label; several open a menu.
-import { Check, ChevronsUpDown } from "lucide-react";
+import { Check, ChevronsUpDown } from "@/lib/icons";
 import { Link } from "react-router-dom";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ClientAvatar } from "../../components/Layout";

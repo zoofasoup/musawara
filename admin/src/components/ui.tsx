@@ -5,6 +5,7 @@ import { useT } from "../context/LangContext";
 import { fmtNum } from "../lib/format";
 import { statusTone } from "../lib/tone";
 import { Pill } from "./kit";
+import { Icon } from "./icons";
 
 import { Skeleton } from "@/components/ui/skeleton";
 export { Skeleton };
@@ -24,9 +25,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
   return (
     <div className="flex flex-col items-center justify-center rounded-2xl bg-surface px-6 py-8 text-center shadow-[var(--shadow-soft)]">
       <div className="mb-2 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-crit/8 text-crit">
-        <svg viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5" aria-hidden>
-          <path fillRule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm-1-5a1 1 0 1 1 2 0v1a1 1 0 1 1-2 0v-1zm0-4a1 1 0 1 1 2 0v2a1 1 0 1 1-2 0V9z" clipRule="evenodd" />
-        </svg>
+        <Icon name="alert" className="h-5 w-5" />
       </div>
       <p className="text-sm font-semibold text-crit">{t("Something went wrong")}</p>
       <p className="mt-1 text-xs text-ink2">{message}</p>

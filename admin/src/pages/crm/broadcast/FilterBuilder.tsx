@@ -1,7 +1,7 @@
 // Filters as sentence rows that exist only when you add them ("Tag is any of iklan, leads +3"), not as a wall of toggles. Each row's
 // values live in a searchable picker, so pages with dozens of tags stay compact. Rows are joined by "and".
 import { useState } from "react";
-import { Plus, X } from "lucide-react";
+import { Plus, X } from "@/lib/icons";
 import { NativeSelect } from "@/components/ui/native-select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Picker, type PickItem } from "@/components/ui/picker";

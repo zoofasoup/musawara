@@ -10,7 +10,7 @@ import { Empty } from "../../components/kit";
 import { PillNav, pillTabCls } from "../../components/PillNav";
 import { Skeleton } from "../../components/ui";
 import { Link } from "react-router-dom";
-import { FileText, Inbox, Kanban, ListChecks, Megaphone, Smartphone, Users } from "lucide-react";
+import { FileText, Inbox, Kanban, ListChecks, Megaphone, Smartphone, Users } from "@/lib/icons";
 import { useCan } from "../../lib/can";
 import { CRM_ONLY } from "../../lib/product";
 import { useAppLock } from "../../lib/appLock";

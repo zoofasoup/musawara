@@ -4,7 +4,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TONE } from "../../../lib/tone";
-import { Download, ExternalLink, FileText, Pause, Play } from "lucide-react";
+import { Download, ExternalLink, FileText, Pause, Play } from "@/lib/icons";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { mediaLabel, type Msg } from "./util";
 import { accountParam } from "../crmApi";

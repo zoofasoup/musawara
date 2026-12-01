@@ -1,7 +1,7 @@
 // A searchable picker in a popover: one trigger button, a search box and a scrolling list of options (optionally grouped, with counts and a
 // one-line hint). Single or multiple choice. Replaces walls of toggle chips: only what is chosen is shown on the page, the rest lives in here.
 import * as React from "react"
-import { Check } from "lucide-react"
+import { Check } from "@/lib/icons"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 

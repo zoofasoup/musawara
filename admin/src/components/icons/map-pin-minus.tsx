@@ -1,0 +1,12 @@
+import { HairlineIcon, type IconProps } from './icon-base';
+
+const o20 = '<mask id="__ID__0" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20" stroke="none"><rect width="20" height="20" fill="#fff"/><path d="M13.33 15 L17.94 15" stroke="#000" stroke-width="4.45" stroke-linecap="round" stroke-linejoin="round" fill="none"/></mask><g mask="url(#__ID__0)"><path d="M10.87 17.46 C10.35 17.92 9.64 17.92 9.12 17.46 C6.51 15.10 3.59 11.76 3.59 8.33 A6.41 6.41 0 0 1 16.41 8.33 C16.41 11.76 13.48 15.10 10.87 17.46 Z"/></g><circle cx="10" cy="8.33" r="2.30"/><path d="M13.33 15 L17.94 15"/>';
+const s20 = '<mask id="__ID__0" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20" stroke="none"><rect width="20" height="20" fill="#fff"/><path d="M13.33 15 L17.94 15" stroke="#000" stroke-width="4.45" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="10" cy="8.33" r="2.30" fill="#000"/></mask><g mask="url(#__ID__0)"><path d="M10.87 17.46 C10.35 17.92 9.64 17.92 9.12 17.46 C6.51 15.10 3.59 11.76 3.59 8.33 A6.41 6.41 0 0 1 16.41 8.33 C16.41 11.76 13.48 15.10 10.87 17.46 Z" fill="currentColor"/></g><path d="M13.33 15 L17.94 15"/>';
+const o16 = '<mask id="__ID__0" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16" stroke="none"><rect width="16" height="16" fill="#fff"/><path d="M10.66 11.75 L14.35 11.75" stroke="#000" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></mask><g mask="url(#__ID__0)"><path d="M8.69 13.71 C8.28 14.08 7.71 14.08 7.30 13.71 C5.21 11.83 2.87 9.16 2.87 6.41 A5.12 5.12 0 0 1 13.12 6.41 C13.12 9.16 10.79 11.83 8.69 13.71 Z"/></g><circle cx="8" cy="6.41" r="1.84"/><path d="M10.66 11.75 L14.35 11.75"/>';
+const s16 = '<mask id="__ID__0" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16" stroke="none"><rect width="16" height="16" fill="#fff"/><path d="M10.66 11.75 L14.35 11.75" stroke="#000" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="8" cy="6.41" r="1.84" fill="#000"/></mask><g mask="url(#__ID__0)"><path d="M8.69 13.71 C8.28 14.08 7.71 14.08 7.30 13.71 C5.21 11.83 2.87 9.16 2.87 6.41 A5.12 5.12 0 0 1 13.12 6.41 C13.12 9.16 10.79 11.83 8.69 13.71 Z" fill="currentColor"/></g><path d="M10.66 11.75 L14.35 11.75"/>';
+const data = { o20, s20: s20, o16, s16: s16 };
+
+/** Map pin minus (Navigation). Outline and Solid, drawn at 20 px and fitted to 16. */
+export function MapPinMinusIcon(props: IconProps) {
+  return <HairlineIcon {...props} data={data} />;
+}

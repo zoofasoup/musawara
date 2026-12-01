@@ -1,7 +1,7 @@
 // The new-broadcast flow: Recipients, Message, Review. The audience is worked out in the browser (audience.ts) and sent to the
 // gateway as contact ids; named placeholders ({paket}, {bulan}…) travel as per-person values so every message is filled in correctly.
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@/lib/icons";
 import { Callout } from "../../../components/Callout";
 import { Btn, type Notify } from "../../../components/kit";
 import { PageHead } from "../data/shared";
