@@ -12,6 +12,8 @@ export type Env = {
   SHEET_SYNC_TOKEN?: string;
   /** Web-app URL of the Apps Script in the closing sheet (wrangler secret). Unset = "Sync now" skips the sheet. */
   SHEET_TRIGGER_URL?: string;
+  /** Bearer token AI clients use to read brand knowledge over MCP (wrangler secret, 32+ characters). Unset = MCP disabled. */
+  MCP_TOKEN?: string;
   APP_NAME: string;
   /** "crm" = a CRM-only copy sold to a business (shared/mode.ts). Unset = the agency platform. */
   APP_MODE?: string;

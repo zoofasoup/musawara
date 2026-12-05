@@ -22,6 +22,7 @@ import jubelioRoutes from "./routes/jubelio";
 import { jubelioCfg, syncJubelio } from "./lib/jubelio";
 import { shopeeCfg, syncAllShops } from "./lib/shopee";
 import notionRoutes from "./routes/notion";
+import mcpRoutes from "./routes/mcp";
 import { notionCfg, runNotionSync } from "./lib/notion";
 import { syncAllAccounts } from "./lib/sync";
 import { pollAllOrganic } from "./lib/organic";
@@ -49,6 +50,7 @@ app.route("/api/approvals", approvalRoutes);
 app.route("/api/shopee", shopeeRoutes);
 app.route("/api/jubelio", jubelioRoutes);
 app.route("/api/notion", notionRoutes);
+app.route("/api/mcp", mcpRoutes);
 
 // Public, no secrets. Plain: is the Worker up and the database answering. ?deep=1 also reports the last run of each
 // scheduled job and answers 503 when one failed or went quiet, so an uptime monitor can watch the cron too.
