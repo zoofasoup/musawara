@@ -55,6 +55,12 @@ export const SYNC_SQL = [
       AND EXISTS (SELECT 1 FROM posts p WHERE p.id=content_plans.post_id AND p.status IN ('scheduled','publishing'))`,
 ];
 
+// ------------------------------------------------------------------ card properties (same options as the team's Notion board)
+export const PROGRESS = ["Ideation", "Copy / Script", "Review Copy", "Production", "Ready to Edit", "Design / Editing", "Review Visual", "Ready to Post", "Scheduled", "Posted", "Failed"] as const;
+export const FORMATS = ["Single Post", "Carousel", "Short-form video", "Long-form Video", "Story", "IG Story Quiz", "Prints"] as const;
+export const PILLARS = ["Educational", "Informational", "Authority", "Authenticity", "Dokumentasi", "Ads", "Projects"] as const;
+export const PLATFORMS = ["Instagram", "TikTok", "YouTube", "Threads", "Whatsapp", "Meta Ads", "CPAS", "Blog", "Email", "PPT"] as const;
+
 // ------------------------------------------------------------------ Asia/Jakarta days
 const JAKARTA_OFFSET_MS = 7 * 3_600_000; // no DST in Indonesia
 

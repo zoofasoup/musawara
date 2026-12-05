@@ -12,6 +12,7 @@ import { CrmFrame, Needs, ProtectedLayout } from "./components/frames";
 // Pages
 const Projects = lazy(() => import("./pages/projects/Projects").then((m) => ({ default: m.Projects })));
 const ProjectDetail = lazy(() => import("./pages/projects/ProjectDetail").then((m) => ({ default: m.ProjectDetail })));
+const CardPage = lazy(() => import("./pages/planning/CardPage").then((m) => ({ default: m.CardPage })));
 const Today = lazy(() => import("./pages/projects/Today").then((m) => ({ default: m.Today })));
 const AdminHome = lazy(() => import("./pages/AdminHome").then((m) => ({ default: m.AdminHome })));
 const ClientDashboard = lazy(() => import("./pages/ClientDashboard").then((m) => ({ default: m.ClientDashboard })));
@@ -151,6 +152,7 @@ export function App() {
               <Route element={<Needs feature="content" />}>
                 <Route path="/assets" element={<ScopedRedirect to="assets" />} />
                 <Route path="/planning" element={<Planning />} />
+                <Route path="/planning/:id" element={<CardPage />} />
                 <Route path="/board" element={<Board />} />
                 <Route path="/projects" element={<Projects />} />
                 <Route path="/projects/:id" element={<ProjectDetail />} />

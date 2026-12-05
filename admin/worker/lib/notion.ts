@@ -90,7 +90,7 @@ async function call(cfg: NotionCfg, f: typeof fetch, method: string, path: strin
 
 // ----------------------------------------------------------------- sync
 type Card = {
-  id: number; client_id: number; client_name: string; title: string; brief: string; kind: string; stage: Stage; planned_date: string | null; source_notion_id: string | null;
+  id: number; client_id: number; client_name: string; title: string; brief: string; kind: string; stage: Stage; planned_date: string | null; source_notion_id: string | null; format: string;
   updated_at: string; notion_page_id: string | null; notion_edited_at: string | null; notion_synced_at: string | null; posted_at: string | null;
 };
 export type SyncResult = { pulled_new: number; pulled_updated: number; pushed_new: number; pushed_updated: number; skipped: number };
@@ -109,7 +109,7 @@ export async function syncNotion(env: Env, f: typeof fetch = fetch): Promise<Syn
   const clients = ((await DB.prepare("SELECT id, name FROM clients").all()).results as { id: number; name: string }[]);
   const appClientFor = (notionName: string | null) => (notionName ? clients.find((c) => sameClient(c.name, notionName)) ?? null : null);
 
-  const cardsSql = `SELECT cp.id, cp.client_id, cl.name AS client_name, cp.title, cp.brief, cp.kind, cp.stage, cp.planned_date, cp.updated_at,
+  const cardsSql = `SELECT cp.id, cp.client_id, cl.name AS client_name, cp.title, cp.brief, cp.kind, cp.format, cp.stage, cp.planned_date, cp.updated_at,
       cp.notion_page_id, cp.notion_edited_at, cp.notion_synced_at, cp.source_notion_id,
       (SELECT MIN(pt.published_at) FROM post_targets pt WHERE pt.post_id=cp.post_id AND pt.published_at IS NOT NULL) AS posted_at
     FROM content_plans cp JOIN clients cl ON cl.id=cp.client_id`;
@@ -149,16 +149,16 @@ export async function syncNotion(env: Env, f: typeof fetch = fetch): Promise<Syn
       const stage = stageFromProgress(n.progress);
       const lockedByPost = ["scheduled", "published"].includes(card.stage);
       await DB.prepare(
-        `UPDATE content_plans SET title=?, kind=?, planned_date=?, stage=?, updated_at=datetime('now'), notion_edited_at=?, notion_synced_at=datetime('now') WHERE id=?`
-      ).bind(n.title || card.title, n.format ? kindFromFormat(n.format) : card.kind, n.target, stage && !lockedByPost ? stage : card.stage, p.last_edited_time, card.id).run();
+        `UPDATE content_plans SET title=?, kind=?, format=?, planned_date=?, stage=?, updated_at=datetime('now'), notion_edited_at=?, notion_synced_at=datetime('now') WHERE id=?`
+      ).bind(n.title || card.title, n.format ? kindFromFormat(n.format) : card.kind, n.format ?? card.format, n.target, stage && !lockedByPost ? stage : card.stage, p.last_edited_time, card.id).run();
       out.pulled_updated++;
       continue;
     }
     const client = appClientFor(n.client);
     if (!client || !n.title || n.pillar === "Projects" || n.progress === "Posted" || n.progress === "Failed") { out.skipped++; continue; }
     const r = await DB.prepare(
-      `INSERT OR IGNORE INTO content_plans (client_id, title, kind, stage, planned_date, notion_page_id, notion_edited_at, notion_synced_at) VALUES (?,?,?,?,?,?,?,datetime('now'))`
-    ).bind(client.id, n.title.slice(0, 200), kindFromFormat(n.format), stageFromProgress(n.progress) ?? "idea", n.target, p.id, p.last_edited_time).run();
+      `INSERT OR IGNORE INTO content_plans (client_id, title, kind, format, stage, planned_date, notion_page_id, notion_edited_at, notion_synced_at) VALUES (?,?,?,?,?,?,?,?,datetime('now'))`
+    ).bind(client.id, n.title.slice(0, 200), kindFromFormat(n.format), n.format ?? "", stageFromProgress(n.progress) ?? "idea", n.target, p.id, p.last_edited_time).run();
     if (r.meta.changes) out.pulled_new++;
   }
 
@@ -176,7 +176,7 @@ export async function syncNotion(env: Env, f: typeof fetch = fetch): Promise<Syn
     const progress = progressToPush(card.stage, current);
     const properties: Record<string, any> = {
       "Content Name/Idea": { title: [{ text: { content: card.title.slice(0, 200) } }] },
-      "Format": { select: { name: formatFromKind(card.kind) } },
+      "Format": { select: { name: card.format || formatFromKind(card.kind) } },
       "Target Post": { date: card.planned_date ? { start: card.planned_date } : null },
       ...(progress ? { Progress: { status: { name: progress } } } : {}),
       ...(card.posted_at ? { "Posted Date": { date: { start: new Date(toMs(card.posted_at)).toISOString() } } } : {}),

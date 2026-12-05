@@ -150,7 +150,7 @@ export function Btn({
   );
 }
 
-function useIsPhone() {
+export function useIsPhone() {
   const q = "(max-width: 639px)";
   const [phone, setPhone] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
   useEffect(() => {

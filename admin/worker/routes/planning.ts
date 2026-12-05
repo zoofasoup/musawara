@@ -9,7 +9,8 @@ import { staffCan } from "../../shared/permissions";
 import { canReachClient, scopeSql } from "../middleware";
 import { KINDS } from "../lib/publishRules";
 import projects from "./projects";
-import { bucketByDay, checkMove, isStage, isYmd, jakartaDay, jakartaDayStartUtc, SYNC_SQL, addDaysYmd } from "../lib/planning";
+import { bucketByDay, checkMove, isStage, isYmd, jakartaDay, jakartaDayStartUtc, SYNC_SQL, addDaysYmd, FORMATS, PROGRESS } from "../lib/planning";
+import { kindFromFormat } from "../lib/notion";
 
 const plan = new Hono<{ Bindings: Env; Variables: Vars }>();
 type Ctx = Context<{ Bindings: Env; Variables: Vars }>;
@@ -47,7 +48,7 @@ plan.route("/", projects);
 const syncPlans = (c: Ctx) => c.env.DB.batch(SYNC_SQL.map((s) => c.env.DB.prepare(s)));
 
 const CARD_SELECT = `SELECT cp.id, cp.client_id, cl.name AS client_name, cp.title, cp.brief, cp.kind, cp.stage, cp.planned_date,
-       cp.progress, cp.pillar, cp.campaign, cp.platforms, cp.reference_url, cp.final_url, cp.posted_date, cp.source_notion_id,
+       cp.progress, cp.pillar, cp.campaign, cp.platforms, cp.reference_url, cp.final_url, cp.posted_date, cp.source_notion_id, cp.format, cp.thumbnail_url,
        cp.owner_user_id, u.name AS owner_name, cp.post_id, p.status AS post_status, p.scheduled_at AS post_scheduled_at,
        cp.updated_at, cp.project_id, pr.title AS project_title
   FROM content_plans cp JOIN clients cl ON cl.id=cp.client_id
@@ -92,15 +93,15 @@ plan.get("/board", async (c) => {
   return c.json({ cards: cards.results, owners: owners.results });
 });
 
-const PROGRESS = ["Ideation", "Copy / Script", "Review Copy", "Production", "Ready to Edit", "Design / Editing", "Review Visual", "Ready to Post", "Scheduled", "Posted", "Failed"] as const;
-type CardBody = { progress?: string; pillar?: string; campaign?: string; platforms?: string; reference_url?: string; final_url?: string; posted_date?: string | null; title?: string; brief?: string; kind?: string; planned_date?: string | null; owner_user_id?: number | null; post_id?: number | null; stage?: string };
+type CardBody = { format?: string; thumbnail_url?: string; progress?: string; pillar?: string; campaign?: string; platforms?: string; reference_url?: string; final_url?: string; posted_date?: string | null; title?: string; brief?: string; kind?: string; planned_date?: string | null; owner_user_id?: number | null; post_id?: number | null; stage?: string };
 
 async function validateFields(c: Ctx, b: CardBody, clientId: number, ownCardId: number | null) {
   if (b.progress !== undefined && !PROGRESS.includes(b.progress as any)) return "Unknown progress.";
-  for (const key of ["pillar", "campaign", "platforms", "reference_url", "final_url"] as const) {
+  if (b.format !== undefined && b.format !== "" && !FORMATS.includes(b.format as any)) return "Unknown format.";
+  for (const key of ["pillar", "campaign", "platforms", "reference_url", "final_url", "thumbnail_url"] as const) {
     if (b[key] !== undefined && (typeof b[key] !== "string" || b[key]!.length > 1000)) return `Invalid ${key}.`;
   }
-  for (const key of ["reference_url", "final_url"] as const) {
+  for (const key of ["reference_url", "final_url", "thumbnail_url"] as const) {
     if (b[key]) { try { if (!["https:", "http:"].includes(new URL(b[key]!).protocol)) return `Invalid ${key}.`; } catch { return `Invalid ${key}.`; } }
   }
   if (b.posted_date != null && !isYmd(b.posted_date)) return "Posted date must be YYYY-MM-DD.";
@@ -147,6 +148,16 @@ plan.post("/cards", async (c) => {
   return c.json({ card: await cardById(c, id, null) }, 201);
 });
 
+plan.get("/cards/:id", async (c) => {
+  const cid = scope(c);
+  if (Number.isNaN(cid)) return badScope(c);
+  await syncPlans(c);
+  const card = await cardById(c, Number(c.req.param("id")), cid);
+  if (!card) return c.json({ error: "Card not found" }, 404);
+  const owners = await c.env.DB.prepare("SELECT id, name FROM users WHERE role='admin' ORDER BY name").all();
+  return c.json({ card, owners: owners.results });
+});
+
 plan.patch("/cards/:id", async (c) => {
   const cid = scope(c);
   if (Number.isNaN(cid)) return badScope(c);
@@ -159,12 +170,13 @@ plan.patch("/cards/:id", async (c) => {
   if (err) return c.json({ error: err }, 400);
   const has = (k: keyof CardBody) => k in b;
   await c.env.DB.prepare(
-    `UPDATE content_plans SET title=?, brief=?, kind=?, planned_date=?, owner_user_id=?, post_id=?, progress=?, pillar=?, campaign=?, platforms=?, reference_url=?, final_url=?, posted_date=?, updated_at=datetime('now') WHERE id=?`
+    `UPDATE content_plans SET title=?, brief=?, kind=?, planned_date=?, owner_user_id=?, post_id=?, progress=?, pillar=?, campaign=?, platforms=?, reference_url=?, final_url=?, posted_date=?, format=?, thumbnail_url=?, updated_at=datetime('now') WHERE id=?`
   )
     .bind(
       has("title") ? b.title!.trim() : existing.title,
       has("brief") ? b.brief : existing.brief,
-      has("kind") ? b.kind : existing.kind,
+      // A chosen Format decides the post type.
+      b.format ? kindFromFormat(b.format) : has("kind") ? b.kind : existing.kind,
       has("planned_date") ? b.planned_date ?? null : existing.planned_date,
       has("owner_user_id") ? b.owner_user_id ?? null : existing.owner_user_id,
       has("post_id") ? b.post_id ?? null : existing.post_id,
@@ -175,6 +187,8 @@ plan.patch("/cards/:id", async (c) => {
       has("reference_url") ? b.reference_url : existing.reference_url,
       has("final_url") ? b.final_url : existing.final_url,
       has("posted_date") ? b.posted_date ?? null : existing.posted_date,
+      has("format") ? b.format : existing.format,
+      has("thumbnail_url") ? b.thumbnail_url : existing.thumbnail_url,
       id
     )
     .run();

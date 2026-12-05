@@ -195,3 +195,20 @@ test("calendar buckets posts by Jakarta day and lists unlinked cards by planned 
   assert.deepEqual(all.posts.map((p: any) => p.id), [2, 1, 4]);
   assert.equal((await call("GET", "/api/clients/1/plan/calendar?from=bad&to=2026-11-30", team)).status, 400);
 });
+
+test("one card can be read alone, and its format and thumbnail are saved", async () => {
+  const { call, cookie } = await setup();
+  const team = { cookie: await cookie(1, "admin", null) };
+  const { card } = (await (await call("POST", "/api/admin/plan/cards", team, { client_id: 1, title: "Reel" })).json()) as any;
+  const path = `/api/admin/plan/cards/${card.id}`;
+  assert.equal((await call("PATCH", path, team, { format: "Long-form Video", thumbnail_url: "https://example.org/t.jpg" })).status, 200);
+  const read = (await (await call("GET", path, team)).json()) as any;
+  assert.equal(read.card.format, "Long-form Video");
+  assert.equal(read.card.kind, "reel"); // the format decides the post type
+  assert.equal(read.card.thumbnail_url, "https://example.org/t.jpg");
+  assert.ok(read.owners.length);
+  assert.equal((await call("PATCH", path, team, { format: "Poster" })).status, 400);
+  assert.equal((await call("PATCH", path, team, { thumbnail_url: "javascript:alert(1)" })).status, 400);
+  assert.equal((await call("GET", path, { cookie: await cookie(2, "client", 1) })).status, 403);
+  assert.equal((await call("GET", "/api/admin/plan/cards/999", team)).status, 404);
+});

@@ -5,13 +5,13 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Callout } from "../components/Callout";
 import { Segmented } from "../components/Segmented";
 import { Input } from "@/components/ui/input";
-import { FormField } from "../components/FormField";
-import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { CardPeek } from "./planning/CardPeek";
 import { api, useApi } from "../lib/api";
 import { todayJakarta } from "../lib/dates";
 import { CardSkeleton, ErrorState } from "../components/ui";
-import { Btn, Empty, Pill, Sheet, ConfirmBtn, useNotify, type Tone } from "../components/kit";
+import { Btn, Empty, Pill, Sheet, useNotify, type Tone } from "../components/kit";
 import { Icon } from "../components/icons";
 import { ClientFilter } from "../components/ClientFilter";
 import { TONE } from "../lib/tone";
@@ -20,7 +20,7 @@ import { Kanban } from "../components/Kanban";
 import { Avatar } from "../components/Avatar";
 import { useClientScope } from "../context/ClientScope";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { addDaysYmd, monthGrid, POST_STATUS, weekStart, type Stage } from "../../worker/lib/planning";
+import { addDaysYmd, monthGrid, POST_STATUS, PROGRESS, weekStart, type Stage } from "../../worker/lib/planning";
 
 type Card = {
   id: number; client_id: number; client_name: string; title: string; brief: string; kind: string; stage: Stage;
@@ -32,9 +32,8 @@ type CalPost = { id: number; client_id: number; client_name: string; status: str
 type Calendar = { posts: CalPost[]; cards: Card[]; counts: Record<string, number> };
 type Board = { cards: Card[]; owners: { id: number; name: string }[] };
 type ClientRow = { id: number; name: string };
-type Picked = { type: "day"; day: string } | { type: "post"; post: CalPost } | { type: "card"; id: number } | null;
+type Picked = { type: "day"; day: string } | { type: "post"; post: CalPost } | null;
 
-const PROGRESS = ["Ideation", "Copy / Script", "Review Copy", "Production", "Ready to Edit", "Design / Editing", "Review Visual", "Ready to Post", "Scheduled", "Posted", "Failed"];
 const KINDS = ["feed", "carousel", "reel", "story"];
 const KIND_NAME: Record<string, string> = { feed: "Photo", carousel: "Carousel", reel: "Reel", story: "Story" };
 /** Pastel fill and edge per content type, so the calendar and board read at a glance. */
@@ -63,7 +62,21 @@ export function Planning() {
   const [view, setView] = useState<"month" | "week">("month");
   const [cursor, setCursor] = useState(todayJakarta());
   const clientId: number | "" = scopeId ?? "";
-  const [picked, setPicked] = useState<Picked>(null);
+  const [sheet, setSheet] = useState<Picked>(null);
+  // A card opens as a peek and lives in the address, so Back closes it and a reload keeps it.
+  const [params, setParams] = useSearchParams();
+  const cardId = Number(params.get("card")) || null;
+  const openCard = (id: number | null) => setParams((p) => {
+    if (id) p.set("card", String(id));
+    else p.delete("card");
+    return p;
+  });
+  const setPicked = (p: Picked | { type: "card"; id: number }) => {
+    if (p?.type === "card") {
+      setSheet(null);
+      openCard(p.id);
+    } else setSheet(p);
+  };
 
   const q = clientId === "" ? "" : `client_id=${clientId}`;
   const [from, to] = useMemo(() => {
@@ -85,7 +98,6 @@ export function Planning() {
   const step = (n: number) => setCursor(view === "week" ? addDaysYmd(cursor, 7 * n) : addMonths(cursor, n));
   const title = view === "month" ? `${MONTHS[+cursor.slice(5, 7) - 1]} ${cursor.slice(0, 4)}` : `${fmtDayLong(from)} to ${fmtDayLong(to)}`;
   const cards = board.data?.cards ?? [];
-  const pickedCard = picked?.type === "card" ? cards.find((c) => c.id === picked.id) ?? null : null;
   const selectedClient = clientId === "" ? null : clientId;
 
   return (
@@ -125,14 +137,13 @@ export function Planning() {
         </div>
       )}
 
-      {picked?.type === "day" && (
-        <DaySheet day={picked.day} clients={scopeClients} clientId={selectedClient} owners={board.data?.owners ?? []}
-          items={picked.day ? { posts: cal.data?.posts.filter((p) => p.day === picked.day) ?? [], cards: cal.data?.cards.filter((c) => c.planned_date === picked.day) ?? [] } : null}
+      {sheet?.type === "day" && (
+        <DaySheet day={sheet.day} clients={scopeClients} clientId={selectedClient} owners={board.data?.owners ?? []}
+          items={sheet.day ? { posts: cal.data?.posts.filter((p) => p.day === sheet.day) ?? [], cards: cal.data?.cards.filter((c) => c.planned_date === sheet.day) ?? [] } : null}
           onPick={setPicked} onClose={() => setPicked(null)} onSaved={() => { setPicked(null); reload(); notify("Idea added"); }} notify={notify} />
       )}
-      {picked?.type === "post" && <PostSheet post={picked.post} onClose={() => setPicked(null)} onChanged={() => { setPicked(null); reload(); }} notify={notify} />}
-      {pickedCard && <CardSheet card={pickedCard} owners={board.data?.owners ?? []} onClose={() => setPicked(null)} onChanged={() => { setPicked(null); reload(); }} notify={notify} />}
-      {picked?.type === "card" && !pickedCard && !board.loading && <Sheet title="Card" onClose={() => setPicked(null)}><p className="text-sm text-ink2">This card is not available any more.</p></Sheet>}
+      {sheet?.type === "post" && <PostSheet post={sheet.post} onClose={() => setPicked(null)} onChanged={() => { setPicked(null); reload(); }} notify={notify} />}
+      {cardId && <CardPeek key={cardId} id={cardId} onClose={() => openCard(null)} onChanged={reload} notify={notify} />}
     </div>
   );
 }
@@ -149,7 +160,7 @@ function Legend() {
   );
 }
 
-function CalendarGrid({ view, cursor, data, onPick, showClient }: { view: "month" | "week"; cursor: string; data: Calendar; onPick: (p: Picked) => void; showClient: boolean }) {
+function CalendarGrid({ view, cursor, data, onPick, showClient }: { view: "month" | "week"; cursor: string; data: Calendar; onPick: (p: Picked | { type: "card"; id: number }) => void; showClient: boolean }) {
   const today = todayJakarta();
   const weeks = view === "month" ? monthGrid(cursor) : [Array.from({ length: 7 }, (_, i) => addDaysYmd(weekStart(cursor), i))];
   const byDay = (d: string) => ({ posts: data.posts.filter((p) => p.day === d), cards: data.cards.filter((c) => c.planned_date === d) });
@@ -212,7 +223,7 @@ function ItemRow({ children, onClick }: { children: React.ReactNode; onClick: ()
 
 function DaySheet({ day, clients, clientId, owners, items, onPick, onClose, onSaved, notify }: {
   day: string; clients: ClientRow[]; clientId: number | null; owners: { id: number; name: string }[];
-  items: { posts: CalPost[]; cards: Card[] } | null; onPick: (p: Picked) => void; onClose: () => void; onSaved: () => void; notify: (t: string, k?: "ok" | "err") => void;
+  items: { posts: CalPost[]; cards: Card[] } | null; onPick: (p: Picked | { type: "card"; id: number }) => void; onClose: () => void; onSaved: () => void; notify: (t: string, k?: "ok" | "err") => void;
 }) {
   const [form, setForm] = useState({ title: "", kind: "feed", client: clientId ?? ("" as number | ""), date: day, owner: "" as number | "" });
   const [busy, setBusy] = useState(false);
@@ -289,103 +300,6 @@ function PostSheet({ post, onClose, onChanged, notify }: { post: CalPost; onClos
   );
 }
 
-function CardSheet({ card, owners, onClose, onChanged, notify }: { card: Card; owners: { id: number; name: string }[]; onClose: () => void; onChanged: () => void; notify: (t: string, k?: "ok" | "err") => void }) {
-  const [f, setF] = useState({ title: card.title, brief: card.brief, kind: card.kind, date: card.planned_date ?? "", owner: card.owner_user_id ?? ("" as number | ""), post: card.post_id ?? ("" as number | ""), progress: card.progress, pillar: card.pillar, campaign: card.campaign, platforms: card.platforms, reference: card.reference_url, final: card.final_url, posted: card.posted_date ?? "" });
-  const [busy, setBusy] = useState(false);
-  const [projectId, setProjectId] = useState(String(card.project_id ?? ""));
-  const options = useApi<{ projects: { id: number; client_id: number; title: string }[] }>("/admin/plan/projects/options");
-  const linkable = useApi<{ posts: { id: number; status: string; kind: string; caption: string; scheduled_at: string | null }[] }>(`/admin/plan/linkable-posts?client_id=${card.client_id}`);
-  const run = async (fn: () => Promise<unknown>, ok: string) => {
-    setBusy(true);
-    try {
-      await fn();
-      notify(ok);
-      onChanged();
-    } catch (e: any) {
-      notify(e.message, "err");
-      setBusy(false);
-    }
-  };
-  const save = () => run(async () => { await api(`/admin/plan/cards/${card.id}`, { method: "PATCH", body: { title: f.title, brief: f.brief, kind: f.kind, planned_date: f.date || null, owner_user_id: f.owner || null, post_id: f.post || null, progress: f.progress, pillar: f.pillar, campaign: f.campaign, platforms: f.platforms, reference_url: f.reference, final_url: f.final, posted_date: f.posted || null } });
-    // The project is attached through its own route, so changing it does not mark the card as edited for Notion.
-    if (projectId !== String(card.project_id ?? "")) {
-      if (projectId) await api(`/admin/plan/projects/${projectId}/link`, { body: { cards: [card.id] } });
-      else await api(`/admin/plan/projects/${card.project_id}/unlink`, { body: { cards: [card.id] } });
-    }
-  }, "Saved");
-  return (
-    <Sheet title="Content plan" onClose={onClose}>
-      <div className="flex flex-wrap items-center gap-2"><Pill tone="accent">{card.progress}</Pill><span className="text-xs text-muted">{card.client_name}</span></div>
-      <div className="mt-3 space-y-3">
-        {card.source_notion_id && <a className="inline-flex min-h-11 items-center text-sm text-musawara-ink underline" href={`https://www.notion.so/${card.source_notion_id}`} target="_blank" rel="noopener noreferrer">Open original in Notion ↗</a>}
-        <FormField label="Progress"><NativeSelect aria-label="Progress" className="w-full" value={f.progress} onChange={(e) => setF({ ...f, progress: e.target.value })}>{PROGRESS.map((status) => <option key={status}>{status}</option>)}</NativeSelect></FormField>
-        <p className="text-xs text-muted">Progress is a manual workflow record; it does not schedule or publish a post.</p>
-        <Input className="w-full" value={f.title} maxLength={200} onChange={(e) => setF({ ...f, title: e.target.value })} aria-label="Title" />
-        <Textarea className="min-h-24 w-full" placeholder="Brief" value={f.brief} onChange={(e) => setF({ ...f, brief: e.target.value })} aria-label="Brief" />
-        <div className="grid grid-cols-2 gap-2">
-          <NativeSelect value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })} aria-label="Type">{KINDS.map((k) => <option key={k} value={k}>{KIND_NAME[k]}</option>)}</NativeSelect>
-          <Input className="w-auto" type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} aria-label="Planned date" />
-          <NativeSelect className="col-span-2" value={f.owner} onChange={(e) => setF({ ...f, owner: e.target.value ? Number(e.target.value) : "" })} aria-label="Owner">
-            <option value="">No owner</option>{owners.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-          </NativeSelect>
-          <NativeSelect className="col-span-2" value={f.post} onChange={(e) => setF({ ...f, post: e.target.value ? Number(e.target.value) : "" })} aria-label="Linked Publish post">
-            <option value="">No linked post</option>
-            {card.post_id != null && <option value={card.post_id}>Post #{card.post_id} ({POST_STATUS[card.post_status ?? "draft"]?.label})</option>}
-            {(linkable.data?.posts ?? []).map((p) => <option key={p.id} value={p.id}>#{p.id} {POST_STATUS[p.status]?.label}: {p.caption || KIND_NAME[p.kind]}</option>)}
-          </NativeSelect>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <FormField label="Pillar"><Input className="w-full" value={f.pillar} onChange={(e) => setF({ ...f, pillar: e.target.value })} /></FormField>
-          <FormField label="Project">
-            <NativeSelect className="w-full" value={projectId} onChange={(e) => setProjectId(e.target.value)}>
-              <option value="">No project</option>
-              {options.data?.projects.filter((x) => x.client_id === card.client_id).map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}
-            </NativeSelect>
-          </FormField>
-          <FormField label="Campaign"><Input className="w-full" value={f.campaign} onChange={(e) => setF({ ...f, campaign: e.target.value })} /></FormField>
-          <FormField label="Platforms"><Input className="w-full" value={f.platforms} onChange={(e) => setF({ ...f, platforms: e.target.value })} placeholder="Instagram, Meta Ads…" /></FormField>
-          <FormField label="Posted date"><Input className="w-full" type="date" value={f.posted} onChange={(e) => setF({ ...f, posted: e.target.value })} /></FormField>
-          <FormField label="Reference link"><Input className="w-full" type="url" value={f.reference} onChange={(e) => setF({ ...f, reference: e.target.value })} /></FormField>
-          <FormField label="Final link"><Input className="w-full" type="url" value={f.final} onChange={(e) => setF({ ...f, final: e.target.value })} /></FormField>
-        </div>
-        {card.post_id != null && <p className="text-xs text-muted">Linked card moves forward by itself when its post is scheduled or published. Moving or deleting the card never changes the post.</p>}
-        <div className="flex flex-wrap items-center gap-2">
-          <Btn tone="primary" className="min-h-11" onClick={save} loading={busy} disabled={!f.title.trim()}>Save</Btn>
-          <ConfirmBtn label="Delete card" onConfirm={() => run(() => api(`/admin/plan/cards/${card.id}`, { method: "DELETE" }), "Card deleted")} />
-        </div>
-      </div>
-      <CardConversation id={card.id} notify={notify} />
-    </Sheet>
-  );
-}
-
-function CardConversation({ id, notify }: { id: number; notify: (message: string, kind?: "ok" | "err") => void }) {
-  const details = useApi<{ comments: { id: number; author_name: string; body: string; created_at: string }[]; links: { id: number; title: string; url: string }[] }>(`/admin/plan/cards/${id}/details`);
-  const [comment, setComment] = useState("");
-  const [title, setTitle] = useState("");
-  const [url, setUrl] = useState("");
-  const [busy, setBusy] = useState(false);
-  async function add(path: string, body: object, reset: () => void) {
-    setBusy(true);
-    try { await api(`/admin/plan/cards/${id}/${path}`, { body }); reset(); details.reload(); }
-    catch (e: any) { notify(e.message || "Could not save", "err"); }
-    finally { setBusy(false); }
-  }
-  return <section className="mt-6 space-y-4 border-t border-border pt-5" aria-label="Discussion and links">
-    <div><h3 className="text-base font-semibold">Links</h3><p className="text-xs text-muted">Add a link to a file or reference. Files are not uploaded here.</p></div>
-    {details.loading && !details.data ? <CardSkeleton lines={2} /> : details.error ? <ErrorState message={details.error} onRetry={details.reload} /> : <>
-      {details.data?.links.length ? <ul className="space-y-2">{details.data.links.map((link) => <li key={link.id}><a className="text-sm text-musawara-ink underline" href={link.url} target="_blank" rel="noopener noreferrer">{link.title} ↗</a></li>)}</ul> : <p className="text-xs text-muted">No links yet.</p>}
-      <FormField label="Link title"><Input className="w-full" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} /></FormField>
-      <FormField label="Link URL"><Input className="w-full" type="url" value={url} onChange={(e) => setUrl(e.target.value)} /></FormField>
-      <Btn onClick={() => add("links", { title, url }, () => { setTitle(""); setUrl(""); })} disabled={busy || !title.trim() || !url.trim()}>Add link</Btn>
-      <h3 className="pt-3 text-base font-semibold">Discussion</h3>
-      {details.data?.comments.length ? <ul className="space-y-3">{details.data.comments.map((item) => <li key={item.id} className="rounded-2xl bg-surface2 p-3"><p className="text-xs text-muted">{item.author_name} · {item.created_at} UTC</p><p className="mt-1 whitespace-pre-wrap text-sm">{item.body}</p></li>)}</ul> : <p className="text-xs text-muted">No comments yet.</p>}
-      <FormField label="Add comment"><Textarea className="w-full" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={5000} /></FormField>
-      <Btn onClick={() => add("comments", { body: comment }, () => setComment(""))} disabled={busy || !comment.trim()}>Add comment</Btn>
-    </>}
-  </section>;
-}
-
 function KanbanBoard({ cards, onChanged, onOpen, notify, onAdd }: { cards: Card[]; onChanged: () => void; onOpen: (id: number) => void; notify: (t: string, k?: "ok" | "err") => void; onAdd: () => void }) {
   const move = async (card: Card, progress: string) => {
     try {
@@ -411,7 +325,7 @@ function KanbanBoard({ cards, onChanged, onOpen, notify, onAdd }: { cards: Card[
         canDrag={() => true}
         onMove={(c, to) => move(c, to)}
         renderCard={(c) => {
-          const idx = PROGRESS.indexOf(c.progress);
+          const idx = (PROGRESS as readonly string[]).indexOf(c.progress);
           const ps = c.post_status ? POST_STATUS[c.post_status] : null;
           return (
             <article className="rounded-2xl bg-surface shadow-[var(--shadow-soft)]">
