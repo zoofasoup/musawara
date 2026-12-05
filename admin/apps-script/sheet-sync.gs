@@ -11,10 +11,10 @@
  */
 
 const CONFIG = {
-  url: "https://musawara-web.grabsite.workers.dev/api/sheet-sync",
+  url: "https://musawara.id/api/sheet-sync",
   clientId: 1, // Musafar Tour & Travel
-  // Tabs to read. "Juni" is left out on purpose (Juni_MSWR is the one in use); add a tab here when a new month starts.
-  tabs: ["Mei", "Juni_MSWR", "Juli", "Agustus", "September", "Oktober", "November"],
+  // Tabs to read, every month listed ahead; a tab that does not exist yet is skipped. "Juni" is left out on purpose (Juni_MSWR is the one in use).
+  tabs: ["Januari", "Februari", "Maret", "April", "Mei", "Juni_MSWR", "Juli", "Agustus", "September", "Oktober", "November", "Desember"],
 };
 
 function syncSales() {
