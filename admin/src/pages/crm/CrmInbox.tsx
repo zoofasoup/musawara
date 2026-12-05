@@ -1,6 +1,7 @@
 // WhatsApp inbox: conversation list and thread, polled through the platform proxy
 // (no websocket). List every 5 s, open thread every 3 s, connection status 3 s / 15 s.
 
+import { useT } from "../../context/LangContext";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PanelRightOpen } from "@/lib/icons";
 import { Callout } from "../../components/Callout";
@@ -15,6 +16,7 @@ import { classify, fmtPhone, tagList, useLive, useWaStatus, type Conv, type Sync
 import { Skeleton } from "../../components/ui";
 
 export function CrmInbox() {
+  const t = useT();
   const [params, setParams] = useSearchParams();
   const phone = params.get("c");
   const [filters, setFilters] = useState<Filters>({ q: "", tag: "", status: "all" });
@@ -71,10 +73,10 @@ export function CrmInbox() {
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
       {convs.error != null && (
-        <Callout tone="warn" compact>Lost contact with the WhatsApp gateway. Showing the last data loaded; retrying every few seconds.</Callout>
+        <Callout tone="warn" compact>{t("Lost contact with the WhatsApp gateway. Showing the last data loaded; retrying every few seconds.")}</Callout>
       )}
       {syncError && (
-        <Callout tone="crit" compact action={<Btn tone="ghost" size="sm" onClick={() => setSyncError(undefined)}>Dismiss</Btn>}>Sync failed: {syncError}</Callout>
+        <Callout tone="crit" compact action={<Btn tone="ghost" size="sm" onClick={() => setSyncError(undefined)}>Dismiss</Btn>}>{t("Sync failed")}: {syncError}</Callout>
       )}
       <Panel className={`flex min-h-0 overflow-hidden ${height}`}>
         <div className={`${phone ? "hidden md:flex" : "flex"} min-h-0 w-full shrink-0 flex-col border-border md:w-[340px] md:border-r lg:w-[380px]`}>
@@ -122,18 +124,18 @@ export function CrmInbox() {
         </div>
         {phone && (
           panelOpen ? (
-            <aside aria-label="Contact details" className="hidden min-h-0 w-[320px] shrink-0 border-l border-border xl:block 2xl:w-[360px]">
+            <aside aria-label={t("Contact details")} className="hidden min-h-0 w-[320px] shrink-0 border-l border-border xl:block 2xl:w-[360px]">
               <ContactPanel key={phone} phone={phone} name={active?.name || fmtPhone(phone)} tags={active ? tagList(active) : []} onCollapse={() => setPanel(false)} />
             </aside>
           ) : (
-            <aside aria-label="Contact details (hidden)" className="hidden w-12 shrink-0 flex-col items-center border-l border-border py-2 xl:flex">
-              <Btn tone="ghost" size="sm" aria-label="Show details" onClick={() => setPanel(true)}><PanelRightOpen className="h-4 w-4" /></Btn>
+            <aside aria-label={t("Contact details")} className="hidden w-12 shrink-0 flex-col items-center border-l border-border py-2 xl:flex">
+              <Btn tone="ghost" size="sm" aria-label={t("Show details")} onClick={() => setPanel(true)}><PanelRightOpen className="h-4 w-4" /></Btn>
             </aside>
           )
         )}
       </Panel>
       {details && phone && (
-        <Sheet title="Contact details" onClose={() => setDetails(false)}>
+        <Sheet title={t("Contact details")} onClose={() => setDetails(false)}>
           <div className="-mx-4 h-[75dvh]"><ContactPanel key={phone} phone={phone} name={active?.name || fmtPhone(phone)} tags={active ? tagList(active) : []} /></div>
         </Sheet>
       )}

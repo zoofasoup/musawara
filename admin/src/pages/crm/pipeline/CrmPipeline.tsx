@@ -1,4 +1,5 @@
 // The pipeline board: one card per contact on the number picked in the switcher, columns are the stages. Drag a card to move it.
+import { useT } from "../../../context/LangContext";
 import { useEffect, useMemo, useState } from "react";
 import { Search, Settings2 } from "@/lib/icons";
 import { Input } from "@/components/ui/input";
@@ -19,6 +20,7 @@ const daysIn = (sql: string) => Math.max(0, Math.floor((Date.now() - Date.parse(
 const compactRp = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(1).replace(/\.0$/, "")} M` : n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(/\.0$/, "")} jt` : fmtRp(n));
 
 export function CrmPipeline() {
+  const t = useT();
   const { notify, node } = useNotify();
   const board = usePipeline();
   const vals = useFieldValues(board.account);
@@ -66,17 +68,17 @@ export function CrmPipeline() {
       {node}
       <PageHead
         title="Pipeline"
-        hint={`${data.leads.length} card(s) · open ${fmtRp(openValue)} · won ${fmtRp(wonValue)}`}
+        hint={`${data.leads.length} ${t("cards")} · ${t("open")} ${fmtRp(openValue)} · ${t("won")} ${fmtRp(wonValue)}`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-              <Input aria-label="Search the board" placeholder="Search" className="w-44 pl-9" value={q} onChange={(e) => setQ(e.target.value)} />
+              <Input aria-label={t("Search the board")} placeholder={t("Search")} className="w-44 pl-9" value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
             <Segmented label="View" value={view} onChange={setView} options={[{ value: "board", label: "Board" }, { value: "funnel", label: "Funnel" }]} />
             {view === "board" && <Btn tone={mine ? "primary" : "secondary"} aria-pressed={mine} onClick={() => setMine(!mine)}>My cards</Btn>}
             <Btn tone="secondary" icon="plus" onClick={() => setAdding(true)}>Add contacts</Btn>
-            <Btn tone="ghost" onClick={() => setCustomizing(true)}><Settings2 className="h-4 w-4" />Customize</Btn>
+            <Btn tone="ghost" onClick={() => setCustomizing(true)}><Settings2 className="h-4 w-4" />{t("Customize")}</Btn>
           </div>
         }
       />
@@ -84,7 +86,7 @@ export function CrmPipeline() {
       {view === "funnel" && <Funnel call={board.call} version={data.leads.length + ":" + data.leads.map((l) => l.stage_id).join(",")} />}
       {view === "board" && data.leads.length > 0 && (
         <Kanban<Lead>
-          columns={data.stages.map((s) => ({ id: String(s.id), label: colSum(s.id) ? `${s.name} · ${compactRp(colSum(s.id))}` : s.name, color: STAGE_BAR[s.color], empty: "Drop a card here" }))}
+          columns={data.stages.map((s) => ({ id: String(s.id), label: colSum(s.id) ? `${s.name} · ${compactRp(colSum(s.id))}` : s.name, color: STAGE_BAR[s.color], empty: t("Drop a card here") }))}
           items={leads}
           // one row that scrolls sideways, however many stages there are
           className="lg:grid-cols-none! lg:grid-flow-col lg:auto-cols-[minmax(16rem,1fr)] lg:overflow-x-auto lg:pb-2"
@@ -100,9 +102,9 @@ export function CrmPipeline() {
                 {c?.name && <span className="block truncate text-xs text-muted">{fmtPhone(l.phone)}</span>}
                 {l.value_idr != null && <span className="mt-1.5 block text-sm font-semibold text-ink">{fmtRp(l.value_idr)}</span>}
                 <span className="mt-1.5 flex flex-wrap items-center gap-1">
-                  {(c?.tags ?? []).slice(0, 2).map((t) => <TagChip key={t}>{t}</TagChip>)}
-                  <span className="text-[11px] text-muted">{daysIn(l.stage_changed_at)} d in stage</span>
-                  {l.owner_user_id != null && <span className="text-[11px] text-ink2" title="Owner">· {data.owners.find((o) => o.id === l.owner_user_id)?.name.split(" ")[0] ?? "?"}</span>}
+                  {(c?.tags ?? []).slice(0, 2).map((tag) => <TagChip key={tag}>{tag}</TagChip>)}
+                  <span className="text-[11px] text-muted">{daysIn(l.stage_changed_at)} {t("d in stage")}</span>
+                  {l.owner_user_id != null && <span className="text-[11px] text-ink2" title={t("Owner")}>· {data.owners.find((o) => o.id === l.owner_user_id)?.name.split(" ")[0] ?? "?"}</span>}
                   {late && <Pill tone="crit" size="sm" dot={false}>Overdue</Pill>}
                 </span>
               </button>

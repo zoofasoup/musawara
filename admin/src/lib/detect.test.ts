@@ -53,3 +53,9 @@ test("one total answering 'how many (adults, children, elderly)?' is the head co
   assert.deepEqual(run([us("Berapa orang (dewasa, anak, lansia)?"), them("4")]), { "Jumlah Jamaah": "4" });
   assert.deepEqual(run([us("1. Dewasa: berapa?\n2. Anak: berapa?\n3. Lansia: berapa?"), them("1. 2\n2. 1\n3. 0")]), { Dewasa: "2", Anak: "1", Lansia: "0" });
 });
+
+test("a full stop ends the city, except after an abbreviation", () => {
+  assert.deepEqual(found([them("Domisili di Bandung.")]), { Domisili: "Bandung" });
+  assert.deepEqual(found([them("saya tinggal di depok. hotelnya jauh tidak")]), { Domisili: "Depok" });
+  assert.deepEqual(found([them("domisili di kab. bogor.")]), { Domisili: "Kab. Bogor" });
+});

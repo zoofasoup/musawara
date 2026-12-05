@@ -1,4 +1,5 @@
 import { NativeSelect } from "@/components/ui/native-select";
+import { useT } from "../../../context/LangContext";
 import { Avatar } from "./Avatar";
 import { Segmented } from "../../../components/Segmented";
 import { Input } from "@/components/ui/input";
@@ -83,6 +84,7 @@ export function ConversationList({
   setNewChat: (v: string) => void;
   onNewChat: () => void;
 }) {
+  const t = useT();
   const all = convs ?? [];
   const list = useMemo(() => all.filter((c) => matches(c, filters)), [all, filters]);
   const tagOptions = useMemo(() => {
@@ -94,9 +96,9 @@ export function ConversationList({
   const notContact = all.filter((c) => !c.is_contact).length;
   const filtering = Boolean(filters.q || filters.tag || filters.status !== "all");
   const syncText = sync?.running
-    ? `Syncing ${sync.done} of ${sync.chats} chats...`
+    ? t("Syncing {done} of {all} chats...").replace("{done}", String(sync.done)).replace("{all}", String(sync.chats))
     : sync?.finishedAt
-      ? `Last sync added ${sync.added} message${sync.added === 1 ? "" : "s"}`
+      ? t("Last sync added {n} messages").replace("{n}", String(sync.added))
       : "";
 
   return (
@@ -104,13 +106,13 @@ export function ConversationList({
       <div className="space-y-2 p-3 shadow-[0_8px_24px_-20px_rgba(20,24,36,0.25)]">
         <div className="flex gap-2">
           <label className="relative min-w-0 flex-1">
-            <span className="sr-only">Search conversations</span>
+            <span className="sr-only">{t("Search conversations")}</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <Input
               type="search"
               value={filters.q}
               onChange={(e) => setFilters({ ...filters, q: e.target.value })}
-              placeholder="Search name, number or message"
+              placeholder={t("Search name, number or message")}
               autoComplete="off"
               className="pl-9"
             />
@@ -118,9 +120,9 @@ export function ConversationList({
           <button
             type="button"
             onClick={toggleNewChat}
-            aria-label="New chat by number"
+            aria-label={t("New chat by number")}
             aria-expanded={newChatOpen}
-            title="New chat by number"
+            title={t("New chat by number")}
             className="press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-surface text-ink2 shadow-[var(--shadow-soft)] hover:text-ink hover:shadow-[var(--shadow-panel)]"
           >
             <Plus className="h-4 w-4" />
@@ -129,8 +131,8 @@ export function ConversationList({
             type="button"
             onClick={onSync}
             disabled={!canSync || syncing || sync?.running}
-            aria-label="Sync history from WhatsApp"
-            title={canSync ? "Pull earlier messages from WhatsApp" : "Connect WhatsApp to sync history"}
+            aria-label={t("Sync history from WhatsApp")}
+            title={t(canSync ? "Pull earlier messages from WhatsApp" : "Connect WhatsApp to sync history")}
             className="press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-surface text-ink2 shadow-[var(--shadow-soft)] hover:text-ink hover:shadow-[var(--shadow-panel)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${sync?.running || syncing ? "animate-spin" : ""}`} />
@@ -148,34 +150,34 @@ export function ConversationList({
               inputMode="tel"
               value={newChat}
               onChange={(e) => setNewChat(e.target.value)}
-              placeholder="Phone number, e.g. 0812... or 62812..."
-              aria-label="Phone number"
+              placeholder={t("Phone number, e.g. 0812... or 62812...")}
+              aria-label={t("Phone number")}
              
             />
             <button type="submit" disabled={!newChat.trim()} className="press min-h-11 shrink-0 rounded-2xl bg-[var(--accent)] text-[var(--on-accent)] shadow-[0_6px_16px_-6px_color-mix(in_srgb,var(--accent)_60%,transparent)] hover:brightness-105 px-4 text-xs font-semibold disabled:opacity-50">
-              Open
+              {t("Open")}
             </button>
           </form>
         )}
         <NativeSelect
           value={filters.tag}
           onChange={(e) => setFilters({ ...filters, tag: e.target.value })}
-          aria-label="Filter by tag"
+          aria-label={t("Filter by tag")}
           className="w-full"
         >
-          <option value="">All tags ({all.length})</option>
+          <option value="">{t("All tags")} ({all.length})</option>
           {tagOptions.map(([t, n]) => (
             <option key={t} value={t}>
               {t} ({n})
             </option>
           ))}
-          {noTag > 0 && <option value={NO_TAG}>Contacts without a tag ({noTag})</option>}
-          {notContact > 0 && <option value={NOT_CONTACT}>Not in contacts ({notContact})</option>}
+          {noTag > 0 && <option value={NO_TAG}>{t("Contacts without a tag")} ({noTag})</option>}
+          {notContact > 0 && <option value={NOT_CONTACT}>{t("Not in contacts")} ({notContact})</option>}
         </NativeSelect>
         <Segmented fill label="Status" value={filters.status} onChange={(v) => setFilters({ ...filters, status: v })} options={STATUS.map((s) => ({ value: s.v, label: s.label }))} />
         {(syncText || filtering) && (
           <p className="text-xs text-muted" aria-live="polite">
-            {filtering && `${list.length} of ${all.length} conversations`}
+            {filtering && t("{n} of {all} conversations").replace("{n}", String(list.length)).replace("{all}", String(all.length))}
             {filtering && syncText && " · "}
             {syncText}
           </p>
@@ -195,9 +197,9 @@ export function ConversationList({
           </div>
         ) : !list.length ? (
           <div className="p-6 text-center text-xs text-muted">
-            No conversation matches.{" "}
+            {t("No conversation matches.")}{" "}
             <button type="button" className="min-h-11 font-medium text-musawara-ink underline" onClick={() => setFilters({ q: "", tag: "", status: "all" })}>
-              Clear filters
+              {t("Clear filters")}
             </button>
           </div>
         ) : (
@@ -214,16 +216,16 @@ export function ConversationList({
                   <span className="block min-w-0 flex-1">
                   <span className="flex items-baseline justify-between gap-2">
                     <span className={`min-w-0 truncate text-sm ${c.unread ? "font-bold text-ink" : "font-medium text-ink"}`}>{convTitle(c)}</span>
-                    <span className="shrink-0 text-xs text-muted">{fmtListTime(c.ts)}</span>
+                    <span className="shrink-0 text-xs text-muted">{t(fmtListTime(c.ts))}</span>
                   </span>
                   {c.name && <span className="block truncate text-xs text-muted">{fmtPhone(c.phone)}</span>}
                   <span className="mt-0.5 flex items-center justify-between gap-2">
                     <span className="min-w-0 truncate text-xs text-ink2">
-                      {c.from_me ? "You: " : ""}
-                      {c.body || mediaLabel(c.media_type)}
+                      {c.from_me ? `${t("You")}: ` : ""}
+                      {c.body || t(mediaLabel(c.media_type))}
                     </span>
                     {c.unread > 0 && (
-                      <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-medium text-primary-foreground" aria-label={`${c.unread} unread`}>
+                      <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-medium text-primary-foreground" aria-label={`${c.unread} ${t("unread")}`}>
                         {c.unread}
                       </span>
                     )}

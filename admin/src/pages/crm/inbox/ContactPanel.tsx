@@ -1,5 +1,6 @@
 // Contact details beside the chat (like Kommo's side panel): stage, owner, deal, the number's custom fields, follow-ups and notes.
 // Everything saves by itself: stage and owner at once, the rest a moment after typing stops, so there is no Save button to forget.
+import { useT } from "../../../context/LangContext";
 import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -19,6 +20,7 @@ import { todayYmd, useFieldValues, usePipeline, type FieldDef, type Lead } from 
 type Call = <T = any>(method: string, sub: string, body?: unknown) => Promise<T>;
 
 function Body({ phone, lead, board, saved, notify, reload }: { phone: string; lead: Lead | undefined; board: NonNullable<ReturnType<typeof usePipeline>["data"]> & { call: Call }; saved: Record<string, string>; notify: Notify; reload: () => void }) {
+  const t = useT();
   const { stages, owners, fields } = board;
   const [vals, setVals] = useState(saved);
   const persisted = useRef(saved);
@@ -59,7 +61,7 @@ function Body({ phone, lead, board, saved, notify, reload }: { phone: string; le
     <div className="space-y-4">
       <Field label="Stage">
         <NativeSelect className="w-full" value={lead ? String(lead.stage_id) : ""} onChange={(e) => e.target.value && void saveLead({ stage_id: Number(e.target.value) })}>
-          {!lead && <option value="">Not on the board yet</option>}
+          {!lead && <option value="">{t("Not on the board yet")}</option>}
           {stages.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </NativeSelect>
       </Field>
@@ -67,14 +69,14 @@ function Body({ phone, lead, board, saved, notify, reload }: { phone: string; le
         <>
           <Field label="Owner">
             <NativeSelect className="w-full" value={lead.owner_user_id == null ? "" : String(lead.owner_user_id)} onChange={(e) => void saveLead({ owner_user_id: e.target.value ? Number(e.target.value) : null })}>
-              <option value="">Nobody yet</option>
+              <option value="">{t("Nobody yet")}</option>
               {owners.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
             </NativeSelect>
           </Field>
           <div className="grid grid-cols-2 gap-2">
             <Field label="Deal value (Rp)">
               <Input inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} placeholder="28000000"
-                onBlur={() => { const n = value.trim() === "" ? null : Number(value.replace(/[^\d]/g, "")); if (n === (lead.value_idr ?? null)) return; if (n !== null && !Number.isInteger(n)) return notify("The deal value must be a whole amount in Rp.", "err"); void saveLead({ value_idr: n }); }} />
+                onBlur={() => { const n = value.trim() === "" ? null : Number(value.replace(/[^\d]/g, "")); if (n === (lead.value_idr ?? null)) return; if (n !== null && !Number.isInteger(n)) return notify(t("The deal value must be a whole amount in Rp."), "err"); void saveLead({ value_idr: n }); }} />
             </Field>
             <Field label="Expected close">
               <Input type="date" value={close} onChange={(e) => setClose(e.target.value)} onBlur={() => { if ((close || null) !== (lead.expected_close ?? null)) void saveLead({ expected_close: close || null }); }} />
@@ -84,8 +86,8 @@ function Body({ phone, lead, board, saved, notify, reload }: { phone: string; le
       )}
       {fields.length === 0 && (
         <div className="space-y-2 rounded-2xl bg-surface2/60 p-3">
-          <p className="text-sm font-medium text-ink">No details to fill in yet</p>
-          <p className="text-xs text-muted">Add the details this number keeps on every contact (for example how many people and the departure plan). You can also build your own under Pipeline → Customize.</p>
+          <p className="text-sm font-medium text-ink">{t("No details to fill in yet")}</p>
+          <p className="text-xs text-muted">{t("Add the details this number keeps on every contact (for example how many people and the departure plan). You can also build your own under Pipeline → Customize.")}</p>
           <Presets call={board.call} done={reload} notify={notify} />
         </div>
       )}
@@ -97,6 +99,7 @@ function Body({ phone, lead, board, saved, notify, reload }: { phone: string; le
 }
 
 export function ContactPanel({ phone, name, tags, onCollapse }: { phone: string; name: string; tags: string[]; onCollapse?: () => void }) {
+  const t = useT();
   const board = usePipeline();
   const vals = useFieldValues(board.account);
   const { notify, node } = useNotify();
@@ -109,15 +112,15 @@ export function ContactPanel({ phone, name, tags, onCollapse }: { phone: string;
         <div className="min-w-0 flex-1">
           <p className="truncate text-base font-semibold text-ink">{name}</p>
           <p className="text-sm text-ink2">{fmtPhone(phone)}</p>
-          {tags.length > 0 && <div className="mt-1.5 flex flex-wrap gap-1">{tags.map((t) => <TagChip key={t}>{t}</TagChip>)}</div>}
+          {tags.length > 0 && <div className="mt-1.5 flex flex-wrap gap-1">{tags.map((tag) => <TagChip key={tag}>{tag}</TagChip>)}</div>}
         </div>
-        {onCollapse && <Btn tone="ghost" size="sm" aria-label="Hide details" onClick={onCollapse}><PanelRightClose className="h-4 w-4" /></Btn>}
+        {onCollapse && <Btn tone="ghost" size="sm" aria-label={t("Hide details")} onClick={onCollapse}><PanelRightClose className="h-4 w-4" /></Btn>}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
         {board.data && vals.data ? (
           <Body key={phone} phone={phone} lead={lead} board={{ ...board.data, call: board.call }} saved={vals.data.values[phone] ?? {}} notify={notify} reload={reload} />
         ) : board.error ? (
-          <p className="text-sm text-muted">The pipeline could not be loaded.</p>
+          <p className="text-sm text-muted">{t("The pipeline could not be loaded.")}</p>
         ) : (
           <div className="space-y-3"><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /><Skeleton className="h-24 w-full" /></div>
         )}

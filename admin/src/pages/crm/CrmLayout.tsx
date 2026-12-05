@@ -1,4 +1,5 @@
 import { NavLink, useLocation, useSearchParams } from "react-router-dom";
+import { useT } from "../../context/LangContext";
 import { useCallback, useEffect, useMemo, type ReactNode } from "react";
 import { setAccountId, useAccountId } from "./crmApi";
 import { AccountsContext, type Account, type Client } from "./accounts";
@@ -30,6 +31,7 @@ const TABS = [
 /** Shared frame for every CRM page: the number switcher, the section tabs, then the page. */
 export function CrmLayout({ children }: { children: ReactNode }) {
   useAppLock();
+  const tr = useT();
   const stored = useAccountId();
   const owner = useCan()("settings");
   const due = useTaskSummary();
@@ -117,7 +119,7 @@ export function CrmLayout({ children }: { children: ReactNode }) {
           {TABS.filter((t) => owner || t.to !== "/crm/connection").map((t) => (
             <NavLink key={t.to} to={t.to} className={({ isActive }) => pillTabCls(isActive)}>
               <t.Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
-              {t.label}
+              {tr(t.label)}
               {t.to === "/crm/tasks" && dueCount > 0 && <span className="ml-1.5 rounded-full bg-crit px-1.5 text-[11px] font-semibold text-white">{dueCount}</span>}
             </NavLink>
           ))}

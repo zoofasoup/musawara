@@ -1,4 +1,5 @@
 import { Textarea } from "@/components/ui/textarea";
+import { useT } from "../../../context/LangContext";
 import { Linkified } from "../../../components/Linkified";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, ArrowDown, ArrowLeft, Check, CheckCheck, Clock3, NotebookPen, Paperclip, UserRound, SendHorizontal, X } from "@/lib/icons";
@@ -25,13 +26,14 @@ const PENDING = "pending-";
 const NO_VALUES: Record<string, string> = {};
 
 function Ticks({ m }: { m: Msg }) {
+  const t = useT();
   const cls = "h-3.5 w-3.5";
-  if (m.wa_id.startsWith(PENDING)) return <Clock3 className={cls} aria-label="Sending" />;
-  if (m.ack < 0) return <AlertCircle className={`${cls} text-crit`} aria-label="Failed to send" />;
-  if (m.ack >= 3) return <CheckCheck className={`${cls} text-chart-4`} aria-label={m.ack === 4 ? "Played" : "Read"} />;
-  if (m.ack === 2) return <CheckCheck className={cls} aria-label="Delivered" />;
-  if (m.ack === 1) return <Check className={cls} aria-label="Sent" />;
-  return <Clock3 className={cls} aria-label="Waiting to send" />;
+  if (m.wa_id.startsWith(PENDING)) return <Clock3 className={cls} aria-label={t("Sending")} />;
+  if (m.ack < 0) return <AlertCircle className={`${cls} text-crit`} aria-label={t("Failed to send")} />;
+  if (m.ack >= 3) return <CheckCheck className={`${cls} text-chart-4`} aria-label={t(m.ack === 4 ? "Played" : "Read")} />;
+  if (m.ack === 2) return <CheckCheck className={cls} aria-label={t("Delivered")} />;
+  if (m.ack === 1) return <Check className={cls} aria-label={t("Sent")} />;
+  return <Clock3 className={cls} aria-label={t("Waiting to send")} />;
 }
 
 
@@ -61,10 +63,11 @@ export function Bubble({ m, demo }: { m: Msg; demo?: MediaDemo }) {
 
 /** An internal note in the thread: only the team sees it, it is never sent to the customer. */
 function NoteBubble({ note }: { note: Note }) {
+  const t = useT();
   return (
     <div className="flex justify-center">
       <div className={`max-w-[90%] rounded-2xl px-3 py-2 sm:max-w-[70%] ${TONE.warn.soft}`}>
-        <p className="flex items-center gap-1 text-xs font-medium"><NotebookPen className="h-3.5 w-3.5" aria-hidden />Internal note, not sent to the customer</p>
+        <p className="flex items-center gap-1 text-xs font-medium"><NotebookPen className="h-3.5 w-3.5" aria-hidden />{t("Internal note, not sent to the customer")}</p>
         <p className="mt-0.5 whitespace-pre-wrap break-words text-sm text-ink"><Linkified text={note.text} /></p>
         <p className="mt-0.5 text-xs text-ink2">{note.user_name ? `${note.user_name} · ` : ""}{fmtClock(note.ts)}</p>
       </div>
@@ -79,6 +82,7 @@ const sqlUtcToUnix = (at: string) => Math.floor(Date.parse(at.replace(" ", "T") 
 type QuickReply = { id: number; name: string; body: string; category: string; use_count: number; media_name: string | null; media_mime: string | null };
 
 function Composer({ disabled, reason, onSend, onNote, replies, fill }: { disabled: boolean; reason: string; onSend: (text: string, file: File | null) => Promise<void>; onNote: (text: string) => Promise<void>; replies: QuickReply[]; fill: (body: string) => string }) {
+  const t = useT();
   const [mode, setMode] = useState<"reply" | "note">("reply");
   const [text, setText] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -90,19 +94,19 @@ function Composer({ disabled, reason, onSend, onNote, replies, fill }: { disable
   const [hi, setHi] = useState(0);
   const [closed, setClosed] = useState(false);
   const query = !noting && !closed && text.startsWith("/") && !text.includes("\n") ? text.slice(1).trim().toLowerCase() : null;
-  const options = query === null ? [] : replies.filter((t) => !query || `${t.name} ${t.category} ${t.body}`.toLowerCase().includes(query)).slice(0, 8);
+  const options = query === null ? [] : replies.filter((r) => !query || `${r.name} ${r.category} ${r.body}`.toLowerCase().includes(query)).slice(0, 8);
   const menu = query !== null && replies.length > 0;
-  const pick = (t: QuickReply) => {
-    setText(fill(t.body)); setHi(0); setClosed(false); setErr(undefined);
-    if (t.media_name) templateFile(t).then(setFile).catch((e) => setErr(e.message));
-    void crm(`/templates/${t.id}/used`, { method: "POST" }).catch(() => {});
+  const pick = (r: QuickReply) => {
+    setText(fill(r.body)); setHi(0); setClosed(false); setErr(undefined);
+    if (r.media_name) templateFile(r).then(setFile).catch((e) => setErr(e.message));
+    void crm(`/templates/${r.id}/used`, { method: "POST" }).catch(() => {});
   };
   const blocked = disabled && !noting; // a note works even when WhatsApp is not connected
   const canSend = !blocked && !busy && (text.trim() !== "" || (!noting && file !== null));
 
   async function submit() {
     if (!canSend) return;
-    const t = text;
+    const draft = text;
     const f = file;
     setErr(undefined);
     setBusy(true);
@@ -110,10 +114,10 @@ function Composer({ disabled, reason, onSend, onNote, replies, fill }: { disable
     setFile(null);
     if (fileRef.current) fileRef.current.value = "";
     try {
-      if (noting) await onNote(t.trim()); else await onSend(t.trim(), f);
+      if (noting) await onNote(draft.trim()); else await onSend(draft.trim(), f);
     } catch (e) {
       setErr(classify(e).message);
-      setText((cur) => cur || t);
+      setText((cur) => cur || draft);
       setFile((cur) => cur ?? f);
     } finally {
       setBusy(false);
@@ -123,32 +127,32 @@ function Composer({ disabled, reason, onSend, onNote, replies, fill }: { disable
   return (
     <div className="relative bg-surface p-3 shadow-[0_-8px_24px_-16px_rgba(20,24,36,0.18)]">
       {menu && (
-        <ul role="listbox" aria-label="Templates" className="absolute inset-x-3 bottom-full z-20 mb-1 max-h-64 overflow-y-auto rounded-2xl bg-surface p-1.5 shadow-[var(--shadow-panel)]">
-          {options.length === 0 && <li className="px-3 py-2 text-xs text-muted">No template matches "{query}".</li>}
-          {options.map((t, i) => (
-            <li key={t.id} role="option" aria-selected={i === hi}>
-              <button type="button" onMouseDown={(e) => { e.preventDefault(); pick(t); }} onMouseEnter={() => setHi(i)} className={`block w-full min-h-11 rounded-xl px-3 py-1.5 text-left ${i === hi ? "bg-surface2" : ""}`}>
-                <span className="flex items-center gap-2"><span className="truncate text-sm font-medium text-ink">/{t.name}</span>{t.media_name && <Paperclip className="h-3.5 w-3.5 shrink-0 text-muted" aria-label="Has an attachment" />}{t.category && <span className="shrink-0 rounded-lg bg-surface3 px-1.5 py-0.5 text-[11px] text-ink2">{t.category}</span>}</span>
-                <span className="block truncate text-xs text-muted">{t.body.replace(/\s+/g, " ")}</span>
+        <ul role="listbox" aria-label={t("Templates")} className="absolute inset-x-3 bottom-full z-20 mb-1 max-h-64 overflow-y-auto rounded-2xl bg-surface p-1.5 shadow-[var(--shadow-panel)]">
+          {options.length === 0 && <li className="px-3 py-2 text-xs text-muted">{t("No template matches")} "{query}".</li>}
+          {options.map((r, i) => (
+            <li key={r.id} role="option" aria-selected={i === hi}>
+              <button type="button" onMouseDown={(e) => { e.preventDefault(); pick(r); }} onMouseEnter={() => setHi(i)} className={`block w-full min-h-11 rounded-xl px-3 py-1.5 text-left ${i === hi ? "bg-surface2" : ""}`}>
+                <span className="flex items-center gap-2"><span className="truncate text-sm font-medium text-ink">/{r.name}</span>{r.media_name && <Paperclip className="h-3.5 w-3.5 shrink-0 text-muted" aria-label={t("Has an attachment")} />}{r.category && <span className="shrink-0 rounded-lg bg-surface3 px-1.5 py-0.5 text-[11px] text-ink2">{r.category}</span>}</span>
+                <span className="block truncate text-xs text-muted">{r.body.replace(/\s+/g, " ")}</span>
               </button>
             </li>
           ))}
         </ul>
       )}
       <div className="mb-2">
-        <Segmented label="Reply or note" value={mode} onChange={setMode} options={[{ value: "reply", label: "Reply" }, { value: "note", label: "Internal note", icon: <NotebookPen className="h-3.5 w-3.5" aria-hidden /> }]} />
+        <Segmented label={t("Reply or note")} value={mode} onChange={setMode} options={[{ value: "reply", label: "Reply" }, { value: "note", label: "Internal note", icon: <NotebookPen className="h-3.5 w-3.5" aria-hidden /> }]} />
       </div>
       {disabled && !noting && (
         <Callout tone="warn" compact className="mb-2">
-          {reason}{" "}
+          {t(reason)}{" "}
           <Link to="/crm/connection" className="font-medium underline">
-            Open WhatsApp status
+            {t("Open WhatsApp status")}
           </Link>
         </Callout>
       )}
       {err && (
         <Callout tone="crit" compact className="mb-2">
-          {noting ? "Not saved" : "Not sent"}: {err}
+          {t(noting ? "Not saved" : "Not sent")}: {err}
         </Callout>
       )}
       {file && !noting && (
@@ -157,7 +161,7 @@ function Composer({ disabled, reason, onSend, onNote, replies, fill }: { disable
           <span className="min-w-0 truncate">{file.name}</span>
           <button
             type="button"
-            aria-label="Remove attachment"
+            aria-label={t("Remove attachment")}
             onClick={() => {
               setFile(null);
               if (fileRef.current) fileRef.current.value = "";
@@ -187,8 +191,8 @@ function Composer({ disabled, reason, onSend, onNote, replies, fill }: { disable
           type="button"
           disabled={blocked || busy || noting}
           onClick={() => fileRef.current?.click()}
-          aria-label="Attach a file"
-          title="Attach a file (max 64 MB)"
+          aria-label={t("Attach a file")}
+          title={t("Attach a file (max 64 MB)")}
           className="press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-surface text-ink2 shadow-[var(--shadow-soft)] hover:text-ink hover:shadow-[var(--shadow-panel)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Paperclip className="h-4 w-4" />
@@ -210,14 +214,14 @@ function Composer({ disabled, reason, onSend, onNote, replies, fill }: { disable
           }}
           rows={1}
           disabled={blocked}
-          aria-label={noting ? "Internal note" : "Message"}
-          placeholder={noting ? "Write a note for the team (the customer never sees it)" : disabled ? "Sending is off" : replies.length ? "Write a message, or type / for templates" : "Write a message"}
+          aria-label={t(noting ? "Internal note" : "Message")}
+          placeholder={t(noting ? "Write a note for the team (the customer never sees it)" : disabled ? "Sending is off" : replies.length ? "Write a message, or type / for templates" : "Write a message")}
           className="max-h-32 min-h-11 resize-none rounded-2xl py-2.5 disabled:cursor-not-allowed disabled:opacity-60"
         />
         <button
           type="submit"
           disabled={!canSend}
-          aria-label={noting ? "Save note" : "Send"}
+          aria-label={t(noting ? "Save note" : "Send")}
           className="press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent)] text-[var(--on-accent)] shadow-[0_6px_16px_-6px_color-mix(in_srgb,var(--accent)_60%,transparent)] hover:brightness-105 disabled:opacity-50"
         >
           <SendHorizontal className="h-4 w-4" />
@@ -246,6 +250,7 @@ export function ThreadView({
   onSent: () => void;
   onDetails?: () => void;
 }) {
+  const t = useT();
   // Opening a conversation marks it read on the gateway (GET /conversations/:phone), and so does every poll while it is open.
   const { data, error, loaded, reload } = useLive<Thread>(`/conversations/${encodeURIComponent(phone)}`, 3000);
   const [pending, setPending] = useState<Msg[]>([]);
@@ -346,7 +351,7 @@ export function ThreadView({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center gap-2 px-2 py-2 shadow-[0_8px_24px_-18px_rgba(20,24,36,0.2)] md:px-4">
-        <button type="button" onClick={onBack} aria-label="Back to conversations" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink2 hover:bg-surface2 md:hidden">
+        <button type="button" onClick={onBack} aria-label={t("Back to conversations")} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink2 hover:bg-surface2 md:hidden">
           <ArrowLeft className="h-5 w-5" />
         </button>
         <Avatar phone={data?.phone ?? phone} name={data?.name || listName} size={36} />
@@ -354,15 +359,15 @@ export function ThreadView({
           <p className="truncate text-sm font-medium text-ink">{title}</p>
           <p className="flex flex-wrap items-center gap-1 text-xs text-muted">
             {(data?.name || listName) && <span>{fmtPhone(data?.phone ?? phone)}</span>}
-            {tags.map((t) => (
-              <span key={t} className="rounded-lg bg-surface3 px-2 py-0.5 text-ink2">
-                {t}
+            {tags.map((tag) => (
+              <span key={tag} className="rounded-lg bg-surface3 px-2 py-0.5 text-ink2">
+                {tag}
               </span>
             ))}
           </p>
         </div>
         {onDetails && (
-          <button type="button" onClick={onDetails} aria-label="Contact details" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink2 hover:bg-surface2 xl:hidden">
+          <button type="button" onClick={onDetails} aria-label={t("Contact details")} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink2 hover:bg-surface2 xl:hidden">
             <UserRound className="h-5 w-5" />
           </button>
         )}
@@ -387,7 +392,7 @@ export function ThreadView({
           ) : !data && error ? (
             <GatewayNotice error={error} onRetry={reload} compact />
           ) : entries.length === 0 && !data?.ad ? (
-            <p className="py-10 text-center text-xs text-muted">No messages recorded for this number yet. Messages you send below start the conversation.</p>
+            <p className="py-10 text-center text-xs text-muted">{t("No messages recorded for this number yet. Messages you send below start the conversation.")}</p>
           ) : (
             <>
               {data?.ad && <AdCard ad={data.ad} account={account} />}
@@ -395,7 +400,7 @@ export function ThreadView({
                 <Fragment key={e.key}>
                   {(i === 0 || dayKey(entries[i - 1].ts) !== dayKey(e.ts)) && (
                     <p className="py-2 text-center">
-                      <span className="rounded-full bg-surface3 px-3 py-1 text-xs text-ink2">{fmtDayLabel(e.ts)}</span>
+                      <span className="rounded-full bg-surface3 px-3 py-1 text-xs text-ink2">{t(fmtDayLabel(e.ts))}</span>
                     </p>
                   )}
                   {e.msg ? <Bubble m={e.msg} /> : <NoteBubble note={e.note!} />}
@@ -406,13 +411,13 @@ export function ThreadView({
         </div>
         {data && error != null && (
           <p className="absolute inset-x-3 top-2 rounded-2xl bg-warn/12 px-3 py-2 text-xs text-warn shadow-sm backdrop-blur" role="status">
-            Connection to the gateway lost. Showing the last messages loaded; retrying.
+            {t("Connection to the gateway lost. Showing the last messages loaded; retrying.")}
           </p>
         )}
         {unseen > 0 && (
           <button type="button" onClick={toBottom} className="absolute bottom-3 left-1/2 inline-flex min-h-11 -translate-x-1/2 items-center gap-1.5 rounded-2xl bg-[var(--accent)] text-[var(--on-accent)] shadow-[0_6px_16px_-6px_color-mix(in_srgb,var(--accent)_60%,transparent)] hover:brightness-105 px-4 text-xs font-semibold">
             <ArrowDown className="h-3.5 w-3.5" />
-            {unseen} new message{unseen === 1 ? "" : "s"}
+            {t("{n} new messages").replace("{n}", String(unseen))}
           </button>
         )}
       </div>

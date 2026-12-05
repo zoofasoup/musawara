@@ -8,6 +8,7 @@ import { useCan } from "../../lib/can";
 import { CRM_ONLY } from "../../lib/product";
 import { clientName, statusInfo, useAccounts, type Account, type Client } from "./accounts";
 import { fmtPhone } from "./inbox/util";
+import { useT } from "../../context/LangContext";
 
 /** The brand's logo (or its initial in the brand colour) with the number's connection status as a dot on its corner. */
 function Logo({ a, clients }: { a: Account; clients: Client[] }) {
@@ -21,17 +22,19 @@ function Logo({ a, clients }: { a: Account; clients: Client[] }) {
 }
 
 function Text({ a, clients, sub = true }: { a: Account; clients: Client[]; sub?: boolean }) {
+  const t = useT();
   const brand = CRM_ONLY ? null : clientName(clients, a.client_id);
   return (
     <span className="min-w-0 text-left">
       <span className="block truncate text-sm font-medium text-ink">{a.name}</span>
-      {sub && <span className="block truncate text-xs text-muted">{[brand, a.phone ? fmtPhone(a.phone) : null, statusInfo(a.status).short].filter(Boolean).join(" · ")}</span>}
+      {sub && <span className="block truncate text-xs text-muted">{[brand, a.phone ? fmtPhone(a.phone) : null, t(statusInfo(a.status).short)].filter(Boolean).join(" · ")}</span>}
     </span>
   );
 }
 
 export function AccountSwitcher() {
   const { accounts, clients, selectedId, select } = useAccounts();
+  const t = useT();
   const owner = useCan()("settings");
   const current = accounts.find((a) => a.id === selectedId) ?? accounts[0];
   if (!current) return null;
@@ -41,7 +44,7 @@ export function AccountSwitcher() {
       <div className="flex min-h-11 max-w-xs items-center gap-2.5 rounded-2xl bg-surface px-2.5 py-1 shadow-[var(--shadow-soft)]" aria-label="WhatsApp number" title={statusInfo(current.status).label}>
         <Logo a={current} clients={clients} />
         <Text a={current} clients={clients} />
-        {owner && <Link to="/crm/connection" className="ml-1 shrink-0 text-xs font-medium text-musawara-ink hover:underline">Add</Link>}
+        {owner && <Link to="/crm/connection" className="ml-1 shrink-0 text-xs font-medium text-musawara-ink hover:underline">{t("Add")}</Link>}
       </div>
     );
   }

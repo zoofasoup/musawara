@@ -1,4 +1,5 @@
 // One input per custom field of the number, typed (number, date, choice, yes/no, link). Values are strings keyed by field id.
+import { useT } from "../../../context/LangContext";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -6,6 +7,7 @@ import { Field } from "../data/shared";
 import type { FieldDef } from "./api";
 
 export function FieldsForm({ fields, values, onChange }: { fields: FieldDef[]; values: Record<string, string>; onChange: (id: number, v: string) => void }) {
+  const t = useT();
   if (!fields.length) return null;
   return (
     <div className="space-y-3">
@@ -16,7 +18,7 @@ export function FieldsForm({ fields, values, onChange }: { fields: FieldDef[]; v
           return (
             <label key={f.id} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
               <Checkbox checked={v === "1"} onCheckedChange={(on) => onChange(f.id, on ? "1" : "")} />
-              {f.label}{f.required && <span className="text-crit" title="Required to mark as won"> *</span>}
+              {f.label}{f.required && <span className="text-crit" title={t("Required to mark as won")}> *</span>}
             </label>
           );
         }
@@ -24,7 +26,7 @@ export function FieldsForm({ fields, values, onChange }: { fields: FieldDef[]; v
           <Field key={f.id} label={f.required ? `${f.label} *` : f.label}>
             {f.type === "select" ? (
               <NativeSelect id={id} className="w-full" value={v} onChange={(e) => onChange(f.id, e.target.value)}>
-                <option value="">Not set</option>
+                <option value="">{t("Not set")}</option>
                 {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
               </NativeSelect>
             ) : (

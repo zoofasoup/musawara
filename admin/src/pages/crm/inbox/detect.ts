@@ -102,7 +102,8 @@ export function valueFrom(f: DetectField, answer: string, asked: boolean, now = 
     const m = /(?:domisili(?: saya)?(?: di)?|tinggal di|saya di|saya dari|asal(?: dari)?)\s*:?\s*([\p{L} .'-]{3,40})/u.exec(answer.toLowerCase());
     const raw = m ? m[1] : asked && /^(?:di |dari )?[\p{L} .'-]{3,30}$/u.test(t) && !/^(iya|ya|ok|oke|baik|siap|belum|sudah|halo|hai|terima kasih|makasih)\b/.test(t) ? t.replace(/^(di|dari) /, "") : null;
     if (!raw) return null;
-    const city = raw.replace(/\b(kak|ya|min|aja|saja)\b.*$/, "").trim().replace(/(^|[ -])\p{L}/gu, (c) => c.toUpperCase());
+    // A full stop ends the answer ("Bandung. Hotelnya…"), except after a place abbreviation ("Kab. Bogor").
+    const city = raw.split(/(?<!\b(?:kab|kec|kel|st))\.(?:\s|$)/)[0].replace(/\b(kak|ya|min|aja|saja)\b.*$/, "").replace(/[\s.'-]+$/, "").trim().replace(/(^|[ -])\p{L}/gu, (c) => c.toUpperCase());
     return city.length >= 3 ? option(city) : null;
   }
   if (f.type === "select") return f.options.find((o) => new RegExp(`(^|\\W)${o.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|\\W)`).test(t)) ?? null;
