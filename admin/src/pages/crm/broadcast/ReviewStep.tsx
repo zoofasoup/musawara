@@ -11,10 +11,15 @@ import { AudienceSummary } from "./AudienceSummary";
 import { emptyCounts, renderMessage, unknownTokens, type Contact, type Names, type Rules } from "./audience";
 import type { AudienceData } from "./useAudienceData";
 import { WaPreview } from "./WaPreview";
+import { T } from "../../../context/LangContext";
+import { BAN_RISK, type LimitUsage } from "../NumberSettings";
 
-export function ReviewStep({ data, rules, names, people, skipped, setSkipped, template, file, name, setName, delayMin, delayMax, extraCount, total }: {
+/** From the gateway's recipient check: how many never wrote to this number, and today's use of the daily limit. */
+export type ColdInfo = { cold: number; usage: LimitUsage };
+
+export function ReviewStep({ data, rules, names, people, skipped, setSkipped, template, file, name, setName, delayMin, delayMax, extraCount, total, coldInfo }: {
   data: AudienceData; rules: Rules; names: Names; people: Contact[]; skipped: Set<number>; setSkipped: (s: Set<number>) => void; template: string; file: File | null;
-  name: string; setName: (v: string) => void; delayMin: number; delayMax: number; extraCount: number; total: number;
+  name: string; setName: (v: string) => void; delayMin: number; delayMax: number; extraCount: number; total: number; coldInfo?: ColdInfo | null;
 }) {
   const [q, setQ] = useState("");
   const [at, setAt] = useState(0);
@@ -29,7 +34,9 @@ export function ReviewStep({ data, rules, names, people, skipped, setSkipped, te
   const usesName = /\{\s*(nama|name)\s*\}/i.test(template);
   const skip = (id: number) => { const s = new Set(skipped); if (s.has(id)) s.delete(id); else s.add(id); setSkipped(s); };
   const shownText = who ? renderMessage(template, { name: who.name, phone: who.phone, vars: data.valuesOfPerson(who.phone) }) : template;
-  const hasWarnings = unknown.length > 0 || gaps.length > 0 || (usesName && noName > 0) || total > 1000;
+  // People who never wrote count toward the daily limit; past it they wait for the next days (people who wrote still go today).
+  const overLimit = coldInfo && coldInfo.usage.remaining !== null && coldInfo.cold > coldInfo.usage.remaining ? coldInfo : null;
+  const hasWarnings = unknown.length > 0 || gaps.length > 0 || (usesName && noName > 0) || total > 1000 || overLimit !== null;
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -58,6 +65,11 @@ export function ReviewStep({ data, rules, names, people, skipped, setSkipped, te
               </Callout>
             ))}
             {usesName && noName > 0 && <Callout tone="info" compact>{fmtNum(noName)} {noName === 1 ? "person has" : "people have"} no saved name; {"{nama}"} becomes "Kak" for them.</Callout>}
+            {overLimit && (
+              <Callout tone="warn" compact title="Over today's limit for new people">
+                {fmtNum(overLimit.cold)} of these people never wrote to this number; {fmtNum(overLimit.usage.remaining ?? 0)} more can be sent to new people today ({fmtNum(overLimit.usage.used)} of {fmtNum(overLimit.usage.limit ?? 0)} used). The rest wait and go out automatically on the next days. People who already wrote are sent today.
+              </Callout>
+            )}
             {total > 1000 && <Callout tone="warn" compact>{fmtNum(total)} messages is a lot for one number. Consider splitting it over several days and keep the pause long, so the number is not flagged as spam.</Callout>}
           </div>
         )}
@@ -92,7 +104,9 @@ export function ReviewStep({ data, rules, names, people, skipped, setSkipped, te
 
         <p className="rounded-xl bg-surface2 px-3 py-2 text-xs text-ink2">
           This sends real WhatsApp messages as soon as you confirm. Only message people who know your business; reports as spam can get the number blocked. You can pause or cancel from the broadcast page, but messages already sent cannot be recalled.
+          {coldInfo && coldInfo.cold > 0 && <> {fmtNum(coldInfo.cold)} of the recipients never wrote to this number.</>}
         </p>
+        <p className="text-xs text-muted"><T>{BAN_RISK}</T></p>
       </div>
 
       <aside className="lg:sticky lg:top-2 lg:self-start">

@@ -238,3 +238,20 @@ test("new chats (contacts tagged inbox) join the first stage once, and a card th
     assert.equal((await call(3, "POST", "/sync-inbox?account=2")).status, 403, "Ads has no CRM feature");
   } finally { globalThis.fetch = gw; done(); }
 });
+
+test("export: an Owner downloads the board as CSV with custom fields; others are refused", async () => {
+  const { call, done } = await setup();
+  try {
+    await call(1, "POST", "/fields?account=2", { label: "Paket", type: "text" });
+    const field = (await json(await call(1, "GET", "?account=2"))).fields[0];
+    await call(1, "PUT", "/leads/6281917403797?account=2", { value_idr: 15000000 });
+    await call(1, "PUT", "/values/6281917403797?account=2", { values: { [field.id]: "=Umroh, Plus" } });
+    const r = await call(1, "GET", "/export.csv?account=2");
+    assert.equal(r.status, 200);
+    assert.match(r.headers.get("content-disposition") ?? "", /pipeline-2\.csv/);
+    const lines = (await r.text()).replace(/^\ufeff/, "").trim().split("\r\n");
+    assert.equal(lines[0], "phone,stage,deal_value_idr,expected_close,owner,added,stage_changed,Paket");
+    assert.match(lines[1], /^6281917403797,New,15000000,,,.*,"'=Umroh, Plus"$/);
+    assert.equal((await call(2, "GET", "/export.csv?account=2")).status, 403, "a CRM member cannot export everything");
+  } finally { done(); }
+});

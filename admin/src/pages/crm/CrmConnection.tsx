@@ -12,6 +12,8 @@ import { CRM_ONLY } from "../../lib/product";
 import { useCan } from "../../lib/can";
 import { classify, fmtPhone, fmtSince, useLive } from "./inbox/util";
 import { clientName, statusInfo, useAccounts, type Account, type AccountStatusDetail, type Client } from "./accounts";
+import { BAN_RISK, NumberSettings } from "./NumberSettings";
+import { T } from "../../context/LangContext";
 
 const MAX_COPY =
   "This gateway is at its limit of WhatsApp numbers. Every number runs its own WhatsApp Web session and each session needs server memory, so the limit is set on the server. Remove a number you no longer use, or ask whoever runs the gateway to raise MAX_ACCOUNTS and add memory.";
@@ -59,6 +61,8 @@ function useCanManageNumbers() {
 function AccountCard({ account, notify }: { account: Account; notify: Notify }) {
   const { clients, reload, selectedId, select } = useAccounts();
   const manage = useCanManageNumbers();
+  const owner = useCan()("settings"); // limits, automatic replies and export: Owners only (the proxy enforces it)
+  const [showSettings, setShowSettings] = useState(false);
   const [fast, setFast] = useState(account.status !== "ready");
   const live = useLive<AccountStatusDetail>(manage ? `/accounts/${account.id}/status` : null, fast ? 3000 : 15000);
   const status = live.data?.status ?? account.status;
@@ -206,6 +210,11 @@ function AccountCard({ account, notify }: { account: Account; notify: Notify }) 
             Use in CRM
           </Btn>
         )}
+        {owner && (
+          <Btn icon="sliders" aria-expanded={showSettings} onClick={() => setShowSettings(!showSettings)}>
+            {showSettings ? "Hide settings" : "Limits, replies, export"}
+          </Btn>
+        )}
         {manage && !renaming && (
           <Btn icon="tag" onClick={() => setRenaming(true)}>
             Rename
@@ -231,6 +240,12 @@ function AccountCard({ account, notify }: { account: Account; notify: Notify }) 
             <ConfirmBtn label="Delete" confirmLabel="Tap again to delete" onConfirm={() => remove(false)} />
           ))}
       </div>
+
+      {owner && showSettings && (
+        <div className="mt-4 border-t border-border pt-4">
+          <NumberSettings accountId={account.id} notify={notify} />
+        </div>
+      )}
 
       {delProblem && (
         <div className="mt-4 rounded-xl border border-crit/30 bg-crit/5 p-3" role="alert">
@@ -339,6 +354,8 @@ export function CrmConnection() {
           </Btn>
         )}
       </div>
+
+      <Callout tone="warn" compact title="WhatsApp can block a number"><T>{BAN_RISK}</T></Callout>
 
       {adding && <AddNumber notify={notify} onClose={() => setAdding(false)} />}
 

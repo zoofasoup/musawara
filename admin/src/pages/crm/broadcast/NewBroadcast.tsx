@@ -14,7 +14,7 @@ import { StepBar } from "./StepBar";
 import { useAudienceData } from "./useAudienceData";
 import { RecipientsStep } from "./RecipientsStep";
 import { MessageStep, type Template } from "./MessageStep";
-import { ReviewStep } from "./ReviewStep";
+import { ReviewStep, type ColdInfo } from "./ReviewStep";
 
 const STEPS = ["Recipients", "Message", "Review"];
 const MAX_FILE = 64 * 1024 * 1024;
@@ -33,6 +33,7 @@ export function NewBroadcast({ initialIds, ready, notify, onCancel, onCreated }:
   const [delayMax, setDelayMax] = useState("25");
   const [serverCount, setServerCount] = useState<number | null>(null);
   const [serverInvalid, setServerInvalid] = useState<string[]>([]);
+  const [coldInfo, setColdInfo] = useState<ColdInfo | null>(null);
   const [problem, setProblem] = useState<string>();
   const [busy, setBusy] = useState(false);
 
@@ -74,8 +75,8 @@ export function NewBroadcast({ initialIds, ready, notify, onCancel, onCreated }:
     if (step !== 2) return;
     let alive = true;
     setServerCount(null);
-    crm<{ count: number; invalid: string[] }>("/campaigns/recipients", { method: "POST", body: { tags: [], contactIds: active.map((p) => p.id), numbers } })
-      .then((r) => { if (alive) { setServerCount(r.count); setServerInvalid(r.invalid); } })
+    crm<{ count: number; invalid: string[] } & Partial<ColdInfo>>("/campaigns/recipients", { method: "POST", body: { tags: [], contactIds: active.map((p) => p.id), numbers } })
+      .then((r) => { if (alive) { setServerCount(r.count); setServerInvalid(r.invalid); setColdInfo(r.usage && typeof r.cold === "number" ? { cold: r.cold, usage: r.usage } : null); } })
       .catch((e) => alive && setProblem(e.message));
     return () => { alive = false; };
   }, [step, activeKey, numbers]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -143,7 +144,7 @@ export function NewBroadcast({ initialIds, ready, notify, onCancel, onCreated }:
       {data.error && <Callout tone="crit" compact>Could not load contacts: {String((data.error as Error).message ?? data.error)}</Callout>}
       {step === 0 && <RecipientsStep data={data} rules={rules} setRules={setRules} numbers={numbers} setNumbers={setNumbers} extraCount={extraCount} invalid={typed.bad} names={names} />}
       {step === 1 && <MessageStep data={data} templates={templates} template={template} setTemplate={setTemplate} file={file} setFile={setFile} delayMin={delayMin} delayMax={delayMax} setDelayMin={setDelayMin} setDelayMax={setDelayMax} sample={sample} count={count} />}
-      {step === 2 && <ReviewStep data={data} rules={rules} names={names} people={picked} skipped={skipped} setSkipped={setSkipped} template={template} file={file} name={name} setName={setName} delayMin={min} delayMax={max} extraCount={extraCount} total={serverCount ?? count} />}
+      {step === 2 && <ReviewStep data={data} rules={rules} names={names} people={picked} skipped={skipped} setSkipped={setSkipped} template={template} file={file} name={name} setName={setName} delayMin={min} delayMax={max} extraCount={extraCount} total={serverCount ?? count} coldInfo={coldInfo} />}
       {step === 2 && serverInvalid.length > 0 && <Callout tone="warn" compact>{fmtNum(serverInvalid.length)} typed lines are not valid numbers and will be skipped: {serverInvalid.slice(0, 4).join(", ")}{serverInvalid.length > 4 ? ", ..." : ""}</Callout>}
       {problem && <Callout tone="crit" compact>{problem}</Callout>}
 

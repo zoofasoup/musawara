@@ -499,4 +499,41 @@ pipeline.put("/values/:phone", async (c) => {
   return c.json({ ok: true });
 });
 
+// ------------------------------------------------------------------ export
+/** One CSV cell: quoted when needed; a leading = + - @ is defused so a spreadsheet never runs it as a formula. */
+const csvCell = (v: unknown) => {
+  let s = v === null || v === undefined ? "" : String(v);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+
+/** The number's board as CSV (Owners only: a whole export is for leaving or backing up). Contacts and chats come from the gateway. */
+pipeline.get("/export.csv", async (c) => {
+  if (c.get("user").client_ids !== null) return c.json({ error: "Only an Owner can export data." }, 403);
+  const account = acct(c);
+  const [leads, fields, values] = await Promise.all([
+    c.env.DB.prepare(
+      `SELECT l.phone, s.name AS stage, l.value_idr, l.expected_close, u.name AS owner, l.created_at, l.stage_changed_at
+       FROM crm_leads l LEFT JOIN crm_stages s ON s.id=l.stage_id LEFT JOIN users u ON u.id=l.owner_user_id
+       WHERE l.wa_account_id=? ORDER BY s.position, l.stage_changed_at DESC`
+    ).bind(account).all<Record<string, unknown>>(),
+    c.env.DB.prepare("SELECT id, label FROM crm_field_defs WHERE wa_account_id=? ORDER BY position, id").bind(account).all<{ id: number; label: string }>(),
+    c.env.DB.prepare("SELECT phone, field_id, value FROM crm_field_values WHERE wa_account_id=?").bind(account).all<{ phone: string; field_id: number; value: string }>(),
+  ]);
+  const byPhone = new Map<string, Map<number, string>>();
+  for (const v of values.results) {
+    if (!byPhone.has(v.phone)) byPhone.set(v.phone, new Map());
+    byPhone.get(v.phone)!.set(v.field_id, v.value);
+  }
+  const head = ["phone", "stage", "deal_value_idr", "expected_close", "owner", "added", "stage_changed", ...fields.results.map((f) => f.label)];
+  const lines = [head, ...leads.results.map((l) => {
+    const own = byPhone.get(String(l.phone));
+    return [l.phone, l.stage, l.value_idr, l.expected_close, l.owner, l.created_at, l.stage_changed_at, ...fields.results.map((f) => own?.get(f.id) ?? "")];
+  })];
+  const body = "\ufeff" + lines.map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  return new Response(body, {
+    headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="pipeline-${account}.csv"`, "cache-control": "no-store" },
+  });
+});
+
 export default pipeline;
