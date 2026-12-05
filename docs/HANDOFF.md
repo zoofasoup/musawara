@@ -72,10 +72,11 @@ Data produksi yang pernah diisi: 28 template di nomor Musafar (per 25 Nov).
 ## Terbuka
 **Produk**
 - Sinkron lead ke sistem Musafar (Halo AI): belum dirancang final; token diisi pemilik.
-- Salam dan balasan di luar jam, batas kirim, ekspor data: belum dibuat.
+- Salam dan balasan di luar jam, batas kirim ke nomor baru, ekspor data (kontak, chat, pipeline), teks risiko blokir: **dibuat 6 Des 2026**, sudah di-commit (platform `5b61204`, gateway `dd4128b`), **belum di-deploy**. Urutan: deploy gateway dulu, lalu platform.
+- Gateway punya `EVENT_PAGES=off` untuk mematikan halaman acara Nobar yang masih publik (daftar nama peserta). Belum dinyalakan di VPS; tunggu keputusan pemilik.
 
 **Rencana jual ke bisnis lain** (`docs/plan-crm-for-others.md`, riset di `docs/research-crm-competitors-2026-11.md`)
-- Belum ada yang dibangun. Minggu 1: workspace demo, daftar payment gateway, batas kirim, ekspor, salam otomatis, status langganan, setup salinan terpisah, cek keamanan.
+- Sudah dibangun: workspace demo (`npm run demo`), batas kirim, ekspor, salam otomatis. Sisa Minggu 1: daftar payment gateway, status langganan, setup salinan terpisah, cek keamanan server (riwayat Git sudah dicek bersih 6 Des).
 - Harga di dokumen rencana (199k/399k) sudah dibahas ulang di chat (usulan 299k/499k, founder 199k) dan **belum diperbarui di dokumen** serta belum disetujui final.
 - Belum diputuskan: bisnis pertama, penyedia payment gateway, biaya AI, ukuran server, teks perjanjian, pemegang saham lain dan pembagian hasil.
 
