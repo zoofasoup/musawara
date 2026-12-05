@@ -1,0 +1,83 @@
+# Handoff: platform musawara.id (CRM WhatsApp)
+
+Dibuat 26 Nov 2026. Tidak berisi password, token, atau data pelanggan.
+
+## Lokasi
+| Apa | Di mana |
+|---|---|
+| Platform (web, API, D1) | `~/Projects/musawara-platform`, branch `feat/platform`; CRM di `admin/` |
+| Gateway WhatsApp | `~/Projects/wa-crm`, branch `main`, remote `github.com/zoofasoup/wa-crm` |
+| Gateway di VPS | `root@103.247.8.88`, SSH key `~/.ssh/musawara_vps`, kode `/opt/wa-gateway`, data `/var/lib/wa-gateway`, service `wa-gateway` (user `wacrm`) |
+| URL | `app.musawara.id` (tim), `portal.` (klien), `go.`, `wa-gateway.` (mesin ke mesin) |
+| Aturan UI | `admin/CLAUDE.md` (wajib dibaca sebelum mengubah layar) |
+
+Ada worktree lain milik pekerjaan lain (`git worktree list`). Jangan diubah atau dihapus tanpa tanya.
+
+## Keadaan saat ini (dicek 26 Nov)
+- Platform: commit terakhir `e9f96c2`, sama dengan origin. Deploy terakhir versi `ffb2989f` (25 Nov 16:42 WIB). Semua migrasi D1 sudah diterapkan (sampai `0032`).
+- Commit terbaru di platform (Jubelio, Shopee per jam, dashboard sales, migrasi 0031 dan 0032) **dari sesi lain**; di sini hanya terlihat dari pesan commit.
+- Gateway: file di VPS identik dengan lokal, service aktif. **10 commit belum di-push ke GitHub.**
+- Belum di-commit: dua dokumen bisnis di `docs/` dan file ini.
+- Tes terakhir yang saya jalankan: 199 lulus (sebelum commit sesi lain). Belum dijalankan ulang.
+
+## Deploy platform
+Hanya setelah pemilik bilang "ya, deploy". Cek dulu tidak ada sesi lain yang sedang deploy.
+
+```bash
+cd ~/Projects/musawara-platform && npm run build
+```
+
+Kalau ada migrasi baru, backup lalu terapkan:
+
+```bash
+bash scripts/backup-d1.sh && npx wrangler d1 migrations apply musawara-ads --remote -c wrangler.noR2.jsonc
+```
+
+```bash
+npx wrangler deploy -c wrangler.noR2.jsonc
+```
+
+Selalu jalankan wrangler dari root repo (bukan `admin/`). `wrangler.noR2.jsonc` tidak di-track: R2 belum aktif, jadi Publish media belum jalan.
+
+## Deploy gateway
+Restart memutus WhatsApp sebentar; NurAlive biasanya minta scan QR lagi.
+
+1. Backup di VPS: salin `db.js wa.js server.js campaigns.js` ke `/root/wa-gateway-backup-<tanggal>/`, dan snapshot DB lewat `node:sqlite` `VACUUM INTO` (CLI `sqlite3` tidak ada).
+2. `scp` keempat file ke `/opt/wa-gateway/`, `chown wacrm:`, `systemctl restart wa-gateway`.
+3. Cek `journalctl -u wa-gateway`: tiap nomor harus `ready` (atau `qr`).
+
+Perubahan skema DB gateway berjalan otomatis saat start (`db.js`).
+
+## Yang sudah ada di CRM
+Inbox (foto profil, nama dokumen, catatan internal, panel kontak yang bisa dilipat, `/` untuk template), pipeline dan funnel, follow-up, kontak dan impor, custom field (wajib sebelum Won; set Musafar dan NurAlive), template (kategori, lampiran), broadcast (filter, placeholder, preview), deteksi jawaban field "From the chat" (berbasis aturan), autosave chat masuk ke kontak dan pipeline, kartu iklan Click-to-WhatsApp, role dan 2FA.
+
+Data produksi yang pernah diisi: 28 template di nomor Musafar (per 25 Nov).
+
+## Belum diverifikasi
+- Kartu iklan belum pernah dites dengan klik iklan asli; nama field data iklan WhatsApp Web bisa berbeda (`extractAd` di `wa.js`).
+- Sebagian besar perombakan UI 24 sampai 25 Nov belum dicek di browser oleh saya (templates, broadcast, panel kontak).
+- Peningkatan kecepatan pindah menu baru diukur di server, belum di browser.
+- Status QR NurAlive saat ini tidak diketahui.
+
+## Jebakan
+- Jangan ubah `JWT_SECRET` (mengenkripsi 2FA dan token Meta/Shopee).
+- `REQUIRE_STAFF_MFA` belum diaktifkan; nyalakan hanya setelah semua Owner punya 2FA dan backup code.
+- Route admin baru harus masuk `gate(...)` dan matrix di `worker/routes/roles.test.ts`.
+- Tes admin butuh Node 24+ (`/opt/homebrew/bin`).
+- Data yang di-memo di UI harus stabil referensinya (pernah menyebabkan loop hitung penerima broadcast).
+- WhatsApp Web di gateway di-pin versinya; versi baru pernah membuat QR tidak muncul.
+- Koneksi WhatsApp tidak resmi: ada risiko nomor diblokir.
+- Jangan kirim pesan WhatsApp tanpa penerima dan teks yang disetujui pemilik.
+
+## Terbuka
+**Produk**
+- Sinkron lead ke sistem Musafar (Halo AI): belum dirancang final; token diisi pemilik.
+- Salam dan balasan di luar jam, batas kirim, ekspor data: belum dibuat.
+
+**Rencana jual ke bisnis lain** (`docs/plan-crm-for-others.md`, riset di `docs/research-crm-competitors-2026-11.md`)
+- Belum ada yang dibangun. Minggu 1: workspace demo, daftar payment gateway, batas kirim, ekspor, salam otomatis, status langganan, setup salinan terpisah, cek keamanan.
+- Harga di dokumen rencana (199k/399k) sudah dibahas ulang di chat (usulan 299k/499k, founder 199k) dan **belum diperbarui di dokumen** serta belum disetujui final.
+- Belum diputuskan: bisnis pertama, penyedia payment gateway, biaya AI, ukuran server, teks perjanjian, pemegang saham lain dan pembagian hasil.
+
+## Cara kerja yang disepakati
+Bahasa Indonesia dengan pemilik; minta persetujuan eksplisit sebelum deploy, push, kirim pesan, atau hapus; rahasia tidak pernah ditulis di chat.
