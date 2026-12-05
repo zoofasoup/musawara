@@ -1,19 +1,20 @@
-// Frame around every page of one client: who it is, when it was last synced, and the client's menu bar.
+// Frame around every page of one client: one frozen bar with the client's menu at the left and the client (with its last
+// sync) at the right, like the CRM. It stays on screen while the page scrolls.
 // The bar lists what the client HAS: Sales for the team, Organic only when an Instagram account is tracked,
 // Shopee only when a shop is connected. Working material (approvals, assets, brand, onboarding) sits under "More".
 // Pages inside it render underneath and keep their own content only.
 
-import { Suspense } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { TONE } from "../lib/tone";
 import { NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useApi } from "../lib/api";
 import { fmtDateTime } from "../lib/format";
 import { useAuth } from "../context/AuthContext";
 import { ClientScopeOverride } from "../context/ClientScope";
-import { ClientAvatar } from "./Layout";
+import { ClientSwitcher } from "./ClientSwitcher";
 import type { Alert } from "./AlertFeed";
 import { CardSkeleton } from "./ui";
-import { Icon } from "./icons";
+import { Icon, type IconName } from "./icons";
 import { useT } from "../context/LangContext";
 import { useCan } from "../lib/can";
 import { PillNav, pillTabCls } from "./PillNav";
@@ -23,7 +24,7 @@ type Meta = {
   client: { id: number; name: string; logo_url: string | null; brand_color: string };
   accounts: Array<{ last_sync: string | null }>;
 };
-type Tab = { to: string; label: string; end?: boolean; badge?: number; tone?: "crit" | "accent" };
+type Tab = { to: string; label: string; icon?: IconName; end?: boolean; badge?: number; tone?: "crit" | "accent" };
 
 function Badge({ tab }: { tab: Tab }) {
   if (!tab.badge) return null;
@@ -55,12 +56,12 @@ export function ClientFrame() {
   const hasOrganic = can("content") && !!organic.data?.accounts.some((a) => a.client_id === clientId);
   const hasShopee = can("sales") && !!shopee.data?.connected;
   const tabs: Tab[] = [
-    ...(!admin || can("ads") ? [{ to: base, label: "Overview", end: true }, { to: `${base}/creatives`, label: "Ads" }] : []),
-    ...(can("sales") ? [{ to: `${base}/sales`, label: "Sales" }] : []),
-    ...(hasOrganic ? [{ to: `${base}/organic`, label: "Organic" }] : []),
-    ...(can("sales") && jubelio.data?.connected ? [{ to: `${base}/orders`, label: "Orders" }] : []),
-    ...(hasShopee ? [{ to: `${base}/shopee`, label: "Shopee" }] : []),
-    ...(!admin || can("ads") ? [{ to: `${base}/alerts`, label: "Alerts", badge: open, tone: "crit" as const }] : []),
+    ...(!admin || can("ads") ? [{ to: base, label: "Overview", icon: "chart" as const, end: true }, { to: `${base}/creatives`, label: "Ads", icon: "image" as const }] : []),
+    ...(can("sales") ? [{ to: `${base}/sales`, label: "Sales", icon: "spend" as const }] : []),
+    ...(hasOrganic ? [{ to: `${base}/organic`, label: "Organic", icon: "camera" as const }] : []),
+    ...(can("sales") && jubelio.data?.connected ? [{ to: `${base}/orders`, label: "Orders", icon: "board" as const }] : []),
+    ...(hasShopee ? [{ to: `${base}/shopee`, label: "Shopee", icon: "tag" as const }] : []),
+    ...(!admin || can("ads") ? [{ to: `${base}/alerts`, label: "Alerts", icon: "alert" as const, badge: open, tone: "crit" as const }] : []),
   ];
   // A source this client has not connected yet has no tab of its own; its setup page is reached from here.
   const more: Tab[] = admin
@@ -79,6 +80,16 @@ export function ClientFrame() {
   const lastSync = meta.data?.accounts.map((a) => a.last_sync).filter(Boolean).sort().at(-1) ?? null;
   const accent = meta.data?.client.brand_color ?? "var(--accent)";
 
+  // The bar gets a backing only once the page has scrolled under it, so at the top it looks like the CRM's.
+  const top = useRef<HTMLDivElement>(null);
+  const [frozen, setFrozen] = useState(false);
+  useEffect(() => {
+    if (!top.current) return;
+    const io = new IntersectionObserver(([e]) => setFrozen(!e.isIntersecting));
+    io.observe(top.current);
+    return () => io.disconnect();
+  }, [admin]);
+
   if (!admin) {
     return (
       <ClientScopeOverride clientId={clientId}>
@@ -92,25 +103,12 @@ export function ClientFrame() {
   return (
     <ClientScopeOverride clientId={clientId}>
       <div style={{ ["--accent" as any]: accent }}>
-        <div className="mb-3 flex items-center gap-3">
-          {meta.data ? (
-            <>
-              <ClientAvatar name={meta.data.client.name} logoUrl={meta.data.client.logo_url} color={accent} size={10} />
-              <div className="min-w-0">
-                <h1 className="truncate text-lg font-semibold leading-tight text-ink">{meta.data.client.name}</h1>
-                <p className="tnum text-xs text-muted">
-                  {lastSync ? `${tr("Updated")} ${fmtDateTime(lastSync)}` : tr("Not synced yet")} · {meta.data.accounts.length} {tr(meta.data.accounts.length === 1 ? "account" : "accounts")}
-                </p>
-              </div>
-            </>
-          ) : (
-            <div className="h-10 w-48 skeleton" />
-          )}
-        </div>
-
-        <PillNav label="Client menu" className="mb-2">
+        <div ref={top} aria-hidden className="h-px -mt-px" />
+        <div className={`sticky top-[3.75rem] z-20 -mx-4 -mt-3 mb-2 flex items-center gap-3 px-4 py-3 transition-[background-color,box-shadow] duration-200 md:top-0 md:-mx-6 md:-mt-1 md:justify-between md:px-6 print:static ${frozen ? "bg-bg/85 shadow-[0_8px_20px_-14px_rgba(20,24,36,0.35)] backdrop-blur-xl md:rounded-b-2xl" : ""}`}>
+          <PillNav label="Client menu" pinned={false} className="min-w-0 flex-1 md:flex-initial">
             {tabs.map((t) => (
               <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => pillTabCls(isActive)}>
+                {t.icon && <Icon name={t.icon} className="hidden h-4 w-4 sm:block" />}
                 {tr(t.label)}
                 <Badge tab={t} />
               </NavLink>
@@ -131,7 +129,19 @@ export function ClientFrame() {
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
-        </PillNav>
+          </PillNav>
+          {meta.data ? (
+            <>
+              <h1 className="sr-only">{meta.data.client.name}</h1>
+              <ClientSwitcher
+                current={{ ...meta.data.client, brand_color: accent }}
+                subtitle={`${lastSync ? `${tr("Updated")} ${fmtDateTime(lastSync)}` : tr("Not synced yet")} · ${meta.data.accounts.length} ${tr(meta.data.accounts.length === 1 ? "account" : "accounts")}`}
+              />
+            </>
+          ) : (
+            <div className="h-11 w-14 shrink-0 rounded-2xl skeleton md:w-64" />
+          )}
+        </div>
 
         {/* its own boundary: a page that is still loading must not take the header and menu bar down with it */}
         <div key={pathname} className="swap-in">

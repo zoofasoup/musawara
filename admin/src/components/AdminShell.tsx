@@ -206,7 +206,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
       {/* The CRM is an app of its own: it fills the window, nothing around it scrolls, and each pane scrolls inside itself. */}
       <div className={crm ? "flex min-h-0 flex-1 flex-col overflow-hidden md:rounded-3xl md:border md:border-white/70 md:bg-white/45 md:shadow-[var(--shadow-soft)]" : "md:min-h-[calc(100dvh-1.5rem)] md:rounded-3xl md:border md:border-white/70 md:bg-white/45 md:shadow-[var(--shadow-soft)]"}>
-        {!crm && <Crumb pathname={pathname} />}
+        {!crm && !clientRoute && <Crumb pathname={pathname} />}{/* the CRM and client pages start with their own bar */}
         {crm ? (
           <main className="min-h-0 flex-1 overflow-hidden px-3 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-3 md:px-4 md:pb-4"><div key={sectionKey} className="swap-in h-full">{children}</div></main>
         ) : (
