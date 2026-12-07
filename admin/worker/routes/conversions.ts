@@ -12,14 +12,15 @@ import { encryptString } from "../lib/secretbox";
 import { canDelete, planEdit } from "../lib/saleEdit";
 import { HEX64, saveSales, todayWib, validateSale } from "../lib/sales";
 import { syncKey } from "../lib/sheetSync";
-import { CAPI_TOKEN_KEY, getCapiToken, MAX_EVENT_AGE_DAYS, SEND_CHUNK, sendCapiEvents, type CapiEvent } from "../lib/capi";
+import { CAPI_TOKEN_KEY, getCapiToken, SEND_CHUNK } from "../lib/capi";
+import { ACTION_SOURCES, markSalesSent, sendEventRows, validateRow, type InRow } from "../lib/capiSend";
 import { fetchAccountInfo, getMetaToken, metaGetAll } from "../lib/meta";
+import { loadDest, planSaved, sendSaved } from "../lib/savedSend";
 import { canReachClient, reachClient, reachVia, requirePerm, scopeSql } from "../middleware";
 import type { Env, Vars } from "../types";
 
 const conv = new Hono<{ Bindings: Env; Variables: Vars }>();
 
-const ACTION_SOURCES = ["physical_store", "chat", "phone_call", "email", "other", "system_generated", "business_messaging"];
 const UNCERTAIN_AFTER_MIN = 10;
 
 // ------------------------------------------------------------------ settings & token
@@ -102,6 +103,74 @@ conv.post("/check", async (c) => {
   return c.json({ existing });
 });
 
+/**
+ * Who else may be sending this client's sales to Meta. This app cannot see another tool's events, and the same closing sent twice
+ * (by two tools) counts twice in ads reporting, so a live send needs one of: a day up to which another tool already sent, or the
+ * owner's word that no other tool sends. Kept apart from the destination so saving one never clears the other.
+ */
+conv.put("/settings/:clientId/sender", reachClient("clientId"), async (c) => {
+  const body = await c.req.json().catch(() => ({}));
+  const has = (k: string) => Object.prototype.hasOwnProperty.call(body, k);
+  if (has("sent_elsewhere_until") && body.sent_elsewhere_until !== null && !/^\d{4}-\d{2}-\d{2}$/.test(String(body.sent_elsewhere_until))) return c.json({ error: "Use a date like 2026-11-30, or leave it empty" }, 400);
+  if (has("no_other_sender") && typeof body.no_other_sender !== "boolean") return c.json({ error: "no_other_sender must be true or false" }, 400);
+  const clientId = Number(c.req.param("clientId"));
+  await c.env.DB.prepare("INSERT INTO capi_settings (client_id) VALUES (?) ON CONFLICT(client_id) DO NOTHING").bind(clientId).run();
+  await c.env.DB.prepare(
+    `UPDATE capi_settings SET sent_elsewhere_until=CASE WHEN ?1=1 THEN ?2 ELSE sent_elsewhere_until END, no_other_sender=CASE WHEN ?3=1 THEN ?4 ELSE no_other_sender END WHERE client_id=?5`
+  ).bind(has("sent_elsewhere_until") ? 1 : 0, body.sent_elsewhere_until ?? null, has("no_other_sender") ? 1 : 0, body.no_other_sender ? 1 : 0, clientId).run();
+  return c.json({ ok: true });
+});
+
+// ------------------------------------------------------------------ send what is already saved
+const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
+/** The range to look at: by default the last 62 days (older sales are refused by Meta anyway). */
+function savedRange(from: unknown, to: unknown) {
+  const today = todayWib();
+  const back = new Date(Date.parse(today) - 62 * 86400_000).toISOString().slice(0, 10);
+  const r = { from: from ? String(from) : back, to: to ? String(to) : today };
+  return YMD_RE.test(r.from) && YMD_RE.test(r.to) && r.from <= r.to ? r : null;
+}
+
+conv.get("/saved-send", async (c) => {
+  const clientId = Number(c.req.query("client_id"));
+  if (!clientId) return c.json({ error: "client_id is required" }, 400);
+  if (!canReachClient(c.get("user"), clientId)) return c.json({ error: "Forbidden" }, 403);
+  const range = savedRange(c.req.query("from"), c.req.query("to"));
+  if (!range) return c.json({ error: "Bad date range" }, 400);
+  const dest = await loadDest(c.env, clientId);
+  const tokenOk = Boolean(await getCapiToken(c.env));
+  if (!dest) return c.json({ dest: null, tokenOk, range, test: null, live: null });
+  const [test, live] = await Promise.all([planSaved(c.env, clientId, range, dest, true), planSaved(c.env, clientId, range, dest, false)]);
+  return c.json({ dest, tokenOk, range, test: test.preview, live: live.preview });
+});
+
+/** Plans again from the database and sends up to a few hundred bookings. The page repeats the call while `remaining` is above zero. */
+conv.post("/saved-send", async (c) => {
+  const { client_id, from, to, is_test, test_event_code, batch_id } = await c.req.json().catch(() => ({}));
+  const clientId = Number(client_id);
+  if (!clientId) return c.json({ error: "client_id is required" }, 400);
+  if (!canReachClient(c.get("user"), clientId)) return c.json({ error: "Forbidden" }, 403);
+  const range = savedRange(from, to);
+  if (!range) return c.json({ error: "Bad date range" }, 400);
+  const dest = await loadDest(c.env, clientId);
+  if (!dest) return c.json({ error: "Save the dataset as this client's default first." }, 400);
+  const token = await getCapiToken(c.env);
+  if (!token) return c.json({ error: "No Conversions API token configured. Add one in Settings, Meta connection." }, 400);
+  const test = Boolean(is_test);
+  const code = test ? String(test_event_code ?? "").trim().slice(0, 40) : "";
+  if (test && !code) return c.json({ error: "A test event code is required for test sends" }, 400);
+  if (!test && !dest.sent_elsewhere_until && !dest.no_other_sender) {
+    return c.json({ error: "Say first whether another tool also sends these sales to Meta (a date it already sent up to, or that nothing else sends), so nothing is counted twice." }, 409);
+  }
+  let batchId: number | undefined;
+  if (batch_id != null) {
+    const b = await c.env.DB.prepare("SELECT client_id, is_test FROM offline_batches WHERE id=?").bind(Number(batch_id)).first<{ client_id: number; is_test: number }>();
+    if (!b || b.client_id !== clientId || Boolean(b.is_test) !== test) return c.json({ error: "Unknown batch" }, 400);
+    batchId = Number(batch_id);
+  }
+  return c.json(await sendSaved(c.env, token, clientId, c.get("user").id, range, dest, { on: test, code: code || null }, batchId));
+});
+
 // ------------------------------------------------------------------ batches
 conv.post("/batches", async (c) => {
   const { client_id, dataset_id, filename, is_test, test_event_code } = await c.req.json().catch(() => ({}));
@@ -115,42 +184,6 @@ conv.post("/batches", async (c) => {
     .first<{ id: number }>();
   return c.json({ id: row!.id });
 });
-
-type InRow = {
-  row_key: string;
-  event_name: string;
-  event_time: number;
-  action_source: string;
-  value: number | null;
-  currency: string | null;
-  order_id: string | null;
-  num_items?: number | null;
-  sale_keys?: string[] | null;
-  user_data: Record<string, string[]>;
-};
-
-function validateRow(r: any): string | null {
-  if (!r || !HEX64.test(r.row_key ?? "")) return "bad row_key";
-  if (typeof r.event_name !== "string" || !r.event_name || r.event_name.length > 50) return "bad event_name";
-  if (!ACTION_SOURCES.includes(r.action_source)) return "bad action_source";
-  const now = Math.floor(Date.now() / 1000);
-  if (!Number.isInteger(r.event_time) || r.event_time > now + 300 || r.event_time < now - MAX_EVENT_AGE_DAYS * 86400) return "event_time outside the allowed window";
-  if (r.value != null && (typeof r.value !== "number" || !isFinite(r.value) || r.value < 0)) return "bad value";
-  if (r.currency != null && !/^[A-Z]{3}$/.test(r.currency)) return "bad currency";
-  if (r.num_items != null && !(Number.isInteger(r.num_items) && r.num_items >= 1 && r.num_items <= 1000)) return "bad num_items";
-  if (r.sale_keys != null && !(Array.isArray(r.sale_keys) && r.sale_keys.length <= 300 && r.sale_keys.every((k: unknown) => typeof k === "string" && HEX64.test(k)))) return "bad sale_keys";
-  const ud = r.user_data;
-  if (!ud || typeof ud !== "object") return "missing user_data";
-  let ids = 0;
-  for (const [k, v] of Object.entries(ud)) {
-    if (!Array.isArray(v) || v.length === 0 || v.length > 5 || !v.every((h) => typeof h === "string" && HEX64.test(h))) {
-      return `user_data.${k} must be SHA-256 hashes`; // raw personal data is refused, never stored
-    }
-    if (k === "ph" || k === "em") ids++;
-  }
-  if (ids === 0) return "needs a hashed phone or email";
-  return null;
-}
 
 /**
  * Claim and send one chunk (<= 200 rows) of an upload. Safe to call again with
@@ -171,58 +204,7 @@ conv.post("/batches/:id/send", async (c) => {
     const bad = validateRow(r);
     if (bad) return c.json({ error: `Row rejected: ${bad}` }, 400);
   }
-  const seen = new Set<string>();
-  const input = (rows as InRow[]).filter((r) => (seen.has(r.row_key) ? false : (seen.add(r.row_key), true)));
-
-  // 1. claim: insert new rows; re-queue only FAILED ones (changes = 1 means ours).
-  const claimStmts = input.map((r) =>
-    c.env.DB.prepare(
-      `INSERT INTO offline_events (batch_id, client_id, dataset_id, is_test, row_key, event_name, event_time, action_source, value, currency, order_id, user_data_json, sale_keys_json, status)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?, 'pending')
-       ON CONFLICT(dataset_id, is_test, row_key) DO UPDATE SET
-         status='pending', batch_id=excluded.batch_id, error=NULL, updated_at=datetime('now')
-       WHERE offline_events.status='failed'`
-    ).bind(batchId, batch.client_id, batch.dataset_id, batch.is_test, r.row_key, r.event_name, r.event_time, r.action_source, r.value ?? null, r.currency ?? null, r.order_id ?? null, JSON.stringify(r.user_data), r.sale_keys ? JSON.stringify(r.sale_keys) : null)
-  );
-  const claimed = await c.env.DB.batch(claimStmts);
-  const mine = input.filter((_, i) => (claimed[i].meta.changes ?? 0) > 0);
-  const skipped = input.length - mine.length;
-  if (mine.length === 0) return c.json({ sent: 0, failed: 0, uncertain: 0, skipped });
-
-  // 2. mark in-flight BEFORE the request, so a crash leaves them 'sending' (uncertain), never 'pending'.
-  await c.env.DB.batch(
-    mine.map((r) =>
-      c.env.DB.prepare("UPDATE offline_events SET status='sending', updated_at=datetime('now') WHERE dataset_id=? AND is_test=? AND row_key=? AND status='pending'")
-        .bind(batch.dataset_id, batch.is_test, r.row_key)
-    )
-  );
-
-  const events: CapiEvent[] = mine.map((r) => ({
-    event_name: r.event_name,
-    event_time: r.event_time,
-    action_source: r.action_source,
-    event_id: r.row_key, // lets Meta de-duplicate too
-    user_data: r.user_data,
-    custom_data: { ...(r.currency ? { currency: r.currency } : {}), ...(r.value != null ? { value: r.value } : {}), ...(r.order_id ? { order_id: r.order_id } : {}), ...(r.num_items ? { num_items: r.num_items } : {}) },
-  }));
-  const result = await sendCapiEvents(c.env, token, batch.dataset_id, events, batch.test_event_code);
-
-  // 3. record the outcome.
-  const mark = (sql: string, ...extra: unknown[]) =>
-    c.env.DB.batch(mine.map((r) => c.env.DB.prepare(sql).bind(...extra, batch.dataset_id, batch.is_test, r.row_key)));
-  if (result.kind === "ok" && result.received === mine.length) {
-    await mark("UPDATE offline_events SET status='sent', sent_at=datetime('now'), updated_at=datetime('now'), fbtrace_id=? WHERE dataset_id=? AND is_test=? AND row_key=?", result.fbtrace_id ?? null);
-    if (!batch.is_test) await markSalesSent(c.env, batch.client_id, mine.map((r) => ({ key: r.row_key, sale_keys: r.sale_keys ?? [] })));
-    return c.json({ sent: mine.length, failed: 0, uncertain: 0, skipped });
-  }
-  if (result.kind === "rejected") {
-    await mark("UPDATE offline_events SET status='failed', error=?, updated_at=datetime('now'), fbtrace_id=? WHERE dataset_id=? AND is_test=? AND row_key=?", result.error.slice(0, 500), result.fbtrace_id ?? null);
-    return c.json({ sent: 0, failed: mine.length, uncertain: 0, skipped, error: result.error });
-  }
-  // unknown outcome, or Meta accepted fewer than we sent: keep 'sending' and say so.
-  const why = result.kind === "ok" ? `Meta accepted ${result.received} of ${mine.length}` : result.error;
-  await mark("UPDATE offline_events SET error=?, updated_at=datetime('now') WHERE dataset_id=? AND is_test=? AND row_key=?", `Uncertain: ${why}`.slice(0, 500));
-  return c.json({ sent: 0, failed: 0, uncertain: mine.length, skipped, error: why });
+  return c.json(await sendEventRows(c.env, token, batch, rows as InRow[]));
 });
 
 /** Settle rows stuck in 'sending' after the user checked Events Manager. */
@@ -255,21 +237,6 @@ conv.post("/uncertain/resolve", requirePerm("settings"), async (c) => {
   return c.json({ ok: true });
 });
 
-
-async function markSalesSent(env: Env, clientId: number, events: Array<{ key: string; sale_keys: string[] }>) {
-  const stmts: D1PreparedStatement[] = [];
-  for (const ev of events) {
-    for (let i = 0; i < ev.sale_keys.length; i += 90) {
-      const part = ev.sale_keys.slice(i, i + 90);
-      stmts.push(
-        env.DB.prepare(
-          `UPDATE sales SET meta_state='sent', meta_event_key=?, updated_at=datetime('now') WHERE client_id=? AND sale_key IN (${part.map(() => "?").join(",")})`
-        ).bind(ev.key, clientId, ...part)
-      );
-    }
-  }
-  for (let i = 0; i < stmts.length; i += 80) await env.DB.batch(stmts.slice(i, i + 80));
-}
 
 // ------------------------------------------------------------------ sales (the dashboard's source of truth)
 

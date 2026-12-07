@@ -22,6 +22,7 @@ import {
 } from "../lib/conversions";
 import { Btn, Empty, Panel, Pill, useNotify, type Notify, type Tone } from "../components/kit";
 import { SalesGrid, type SavedSale } from "./SalesGrid";
+import { SavedSend } from "./SavedSend";
 
 const EVENTS = [
   { v: "Purchase", l: "Purchase (a paid sale)" },
@@ -210,6 +211,9 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
   const tokenOk = Boolean(conf.data?.tokenConfigured);
   const metaDestOk = /^\d{5,20}$/.test(datasetId) && (!test || testCode.trim().length > 0);
   const ready = Boolean(clientId) && (mode === "dashboard" || metaDestOk);
+  // What is saved for this client, so the button can say "Saved" instead of staying silent after a click.
+  const savedDest = conf.data?.settings.find((x) => String(x.client_id) === clientId);
+  const destSaved = Boolean(savedDest) && savedDest.dataset_id === datasetId && savedDest.event_name === eventName && savedDest.action_source === actionSource && (savedDest.currency ?? "IDR") === currency;
 
   const pickClient = (id: string) => {
     setClientId(id);
@@ -234,7 +238,7 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
     try {
       await api(`/admin/conversions/settings/${clientId}`, { method: "PUT", body: { dataset_id: datasetId, action_source: actionSource, event_name: eventName, currency } });
       conf.reload();
-      notify("Saved as this client's default.");
+      notify("Saved as this client's default (dataset, event, where the sale happened and currency). The test code is not saved.");
     } catch (e: any) { notify(e.message, "err"); }
   };
   const unionHeaders = (list: Sheet[]) => [...new Set(list.flatMap((s) => s.headers).filter(Boolean))];
@@ -332,7 +336,7 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
     try {
       // 1. dashboard
       let inserted = 0, updated = 0;
-      const payload = toSave.map((r) => ({ sale_key: r.sale_key, sale_date: r.date, value: r.value, label: r.label, source: r.source, consultant: r.consultant, group_key: r.group_key, has_contact: r.has_contact, departure_date: r.departure, package_name: r.package, room_type: r.room, down_payment: r.dp, pay_status: r.pay_status }));
+      const payload = toSave.map((r) => ({ sale_key: r.sale_key, sale_date: r.date, value: r.value, label: r.label, source: r.source, consultant: r.consultant, group_key: r.group_key, has_contact: r.has_contact, departure_date: r.departure, package_name: r.package, room_type: r.room, down_payment: r.dp, pay_status: r.pay_status, contact: Object.keys(r.hashes).length ? r.hashes : null }));
       for (let i = 0; i < payload.length; i += 300) {
         setProgress({ done: i, total: payload.length, label: "Saving to dashboard" });
         const res = await api<{ inserted: number; updated: number }>("/admin/conversions/sales/import", { method: "POST", body: { client_id: Number(clientId), rows: payload.slice(i, i + 300) } });
@@ -435,7 +439,7 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
               ) : (
                 <p className="flex items-center gap-1.5 text-xs text-warn"><Icon name="alert" className="h-4 w-4" /> Live: events count for ads reporting and optimisation.</p>
               )}
-              <div className="flex justify-end"><Btn disabled={!/^\d{5,20}$/.test(datasetId) || !clientId} onClick={saveDestination}>Save as default</Btn></div>
+              <div className="flex justify-end"><Btn icon={destSaved ? "check" : undefined} disabled={!/^\d{5,20}$/.test(datasetId) || !clientId || destSaved} onClick={saveDestination}>{destSaved ? "Saved as default" : "Save as default"}</Btn></div>
             </div>
           )}
         </Panel>
@@ -582,6 +586,14 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
             </Panel>
           )}
         </Step>
+      )}
+
+      {clientId && (
+        <section className="space-y-3">
+          <h2 className="text-base font-bold text-ink">Send saved sales to Meta</h2>
+          <p className="-mt-1 text-xs text-muted">No file needed: sends the sales already saved here (for example from the Google Sheet).</p>
+          <SavedSend clientId={clientId} refreshKey={refreshKey} notify={notify} onChanged={() => setRefreshKey((k) => k + 1)} />
+        </section>
       )}
 
       <section className="space-y-3">

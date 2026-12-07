@@ -46,6 +46,7 @@ export async function sheetsToSales(raw: RawSheet[], clientId: number, nowSec?: 
       sale_key: r.sale_key, sale_date: r.date, value: r.value, label: r.label, source: r.source, consultant: r.consultant,
       group_key: r.group_key, has_contact: r.has_contact, departure_date: r.departure, package_name: r.package, room_type: r.room,
       down_payment: r.dp, pay_status: r.pay_status,
+      contact: Object.keys(r.hashes).length ? r.hashes : null, // hashes only; stored encrypted so a saved sale can go to Meta later
     };
     if (row.sale_date > today) { future++; continue; }
     if (validateSale(row, today)) { skipped++; continue; }

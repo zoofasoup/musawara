@@ -50,6 +50,9 @@ const MATRIX: Array<[string, string, Who[]]> = [
   ["POST", "/api/admin/spend/import", ["owner", "ads"]],
   ["GET", "/api/admin/conversions/sales?client_id=1", ["owner", "ads", "crm"]],
   ["POST", "/api/admin/conversions/token", ["owner"]],
+  ["GET", "/api/admin/conversions/saved-send?client_id=1", ["owner", "ads", "crm"]],
+  ["POST", "/api/admin/conversions/saved-send", ["owner", "ads", "crm"]],
+  ["PUT", "/api/admin/conversions/settings/1/sender", ["owner", "ads", "crm"]],
   ["GET", "/api/admin/plan/board", ["owner", "content"]],
   ["GET", "/api/admin/plan/projects", ["owner", "content"]],
   ["GET", "/api/admin/plan/today", ["owner", "content"]],
@@ -112,6 +115,9 @@ test("a team member never reaches a client they are not assigned to", async () =
     [IDS.content, "POST", "/api/admin/tasks", { client_id: 2, title: "x" }],
     [IDS.content, "GET", "/api/approvals/2/assets"],
     [IDS.crm, "GET", "/api/admin/conversions/sales?client_id=2"],
+    [IDS.ads, "GET", "/api/admin/conversions/saved-send?client_id=2"],
+    [IDS.ads, "POST", "/api/admin/conversions/saved-send", { client_id: 2 }],
+    [IDS.ads, "PUT", "/api/admin/conversions/settings/2/sender", { no_other_sender: true }],
   ];
   for (const [id, method, path, body] of cases) {
     const res = await call(id, method, path, body);
