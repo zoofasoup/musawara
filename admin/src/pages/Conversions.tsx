@@ -323,6 +323,13 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
     return c;
   }, [rows, units]);
   const sendValue = units.reduce((s, u) => s + u.value, 0);
+  // who travels together, numbered in file order, so a wrong guess is visible before anything is sent
+  const bookings = new Map<string, { n: number; people: number }>();
+  for (const r of rows ?? []) {
+    if (!r.group_key || (r.status !== "new" && r.status !== "saved")) continue;
+    const b = bookings.get(r.group_key) ?? bookings.set(r.group_key, { n: bookings.size + 1, people: 0 }).get(r.group_key)!;
+    b.people++;
+  }
   const toSave = (rows ?? []).filter((r) => r.status === "new" || (r.status === "saved" && (r.group_key || r.has_contact)));
 
   const mapOk = map && REQUIRED.every((f) => map[f]);
@@ -496,7 +503,9 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
                 </label>
               ))}
             </div>
-            {mode === "meta" && !map.group && <Callout tone="warn" compact className="mt-3">No booking column: each person is sent to Meta as a separate purchase, and only people with a phone or email can be sent.</Callout>}
+            {mode === "meta" && !map.group && (map.departure
+              ? <Callout tone="info" compact className="mt-3">No booking column: travellers with the same closing date, departure date, source and closer are sent as one purchase. Check the Booking column below, and add a booking code to the file to correct it.</Callout>
+              : <Callout tone="warn" compact className="mt-3">No booking column: each person is sent to Meta as a separate purchase, and only people with a phone or email can be sent.</Callout>)}
             <div className="mt-3 flex justify-end"><Btn tone="primary" disabled={!mapOk || busy !== null} loading={busy !== null} onClick={() => evaluate(selectedList, map)}>Check rows</Btn></div>
           </Panel>
         </Step>
@@ -530,13 +539,16 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
             <Panel className="overflow-x-auto">
               <table className="w-full min-w-[860px] text-left text-xs">
                 <thead className="border-b border-border text-xs uppercase tracking-wider text-muted">
-                  <tr><th className="px-3 py-2">Row</th><th className="px-3 py-2">Who</th><th className="px-3 py-2">Date</th><th className="px-3 py-2 text-right">Value</th><th className="px-3 py-2">Closer</th><th className="px-3 py-2">Departure</th><th className="px-3 py-2">Source</th><th className="px-3 py-2">Dashboard</th>{mode === "meta" && <th className="px-3 py-2">Meta</th>}</tr>
+                  <tr><th className="px-3 py-2">Row</th><th className="px-3 py-2">Who</th>{bookings.size > 0 && <th className="px-3 py-2">Booking</th>}<th className="px-3 py-2">Date</th><th className="px-3 py-2 text-right">Value</th><th className="px-3 py-2">Closer</th><th className="px-3 py-2">Departure</th><th className="px-3 py-2">Source</th><th className="px-3 py-2">Dashboard</th>{mode === "meta" && <th className="px-3 py-2">Meta</th>}</tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {shown.slice(0, 200).map((r, i) => (
                     <tr key={i}>
                       <td className="px-3 py-2 text-muted"><span className="tnum">{r.sheet !== "CSV" ? `${r.sheet} · ` : ""}{r.line}</span></td>
                       <td className="px-3 py-2 text-ink">{r.label || "–"}</td>
+                      {bookings.size > 0 && (
+                        <td className="tnum whitespace-nowrap px-3 py-2 text-ink2">{r.group_key && bookings.has(r.group_key) ? `#${bookings.get(r.group_key)!.n} · ${bookings.get(r.group_key)!.people} ${bookings.get(r.group_key)!.people === 1 ? "person" : "people"}` : "–"}</td>
+                      )}
                       <td className="tnum px-3 py-2 text-ink2">{r.date ? fmtDayFull(r.date) : "–"}</td>
                       <td className="tnum px-3 py-2 text-right text-ink2">{r.value != null ? fmtRp(r.value) : "–"}</td>
                       <td className="px-3 py-2 text-ink">{r.consultant || "–"}</td>

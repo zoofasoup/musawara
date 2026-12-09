@@ -35,7 +35,7 @@ export const FIELD_LABEL: Record<Field, string> = {
 
 export const FIELD_HINT: Partial<Record<Field, string>> = {
   name: "Used to tell sales apart. Only a short label (Budi S.) is stored.",
-  group: "Same value on every member of one booking: they become one Meta event with the summed value.",
+  group: "Same value on every member of one booking: they become one Meta event with the summed value. Left empty, travellers with the same closing date, departure date, source and closer count as one booking.",
   discount: "Subtracted from the package price.",
   consultant: "The sales person who closed it (Umroh Consultant). Used for per-closer results.",
   status: "dp, lunas or batal. Cancelled sales stop counting in the dashboard.",
@@ -353,6 +353,8 @@ export type SaleRow = {
   source: string;
   consultant: string;
   group_key: string | null;
+  /** The booking was worked out from the row, not typed in the sheet. */
+  group_auto?: boolean;
   has_contact: boolean;
   hashes: { ph?: string; em?: string; fn?: string; ln?: string };
   departure: string | null;   // YYYY-MM-DD
@@ -436,9 +438,12 @@ export async function buildSales(sheets: Sheet[], map: Mapping, opt: BuildOption
       if (fn) hashes.fn = await sha256Hex(fn);
       if (ln) hashes.ln = await sha256Hex(ln);
       const grp = normName(cell(r.cells, "group"));
-      const group_key = grp ? await sha256Hex(`v2|g|${opt.clientId}|${grp}`) : null;
+      // No code typed: for travel (a departure date), people who closed the same day, for the same departure, from the same
+      // source with the same closer booked together. Without it Meta would count one purchase per traveller.
+      const together = !grp && base.departure ? `v2|auto|${opt.clientId}|${date}|${base.departure}|${normName(base.source)}|${normName(base.consultant)}` : null;
+      const group_key = grp ? await sha256Hex(`v2|g|${opt.clientId}|${grp}`) : together ? await sha256Hex(together) : null;
 
-      out.push({ ...base, date, time, value, sale_key, group_key, has_contact: Boolean(phone || email), hashes, status: "new" });
+      out.push({ ...base, date, time, value, sale_key, group_key, ...(together ? { group_auto: true } : {}), has_contact: Boolean(phone || email), hashes, status: "new" });
     }
   }
   return out;
