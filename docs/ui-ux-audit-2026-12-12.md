@@ -16,7 +16,7 @@ Rujukan audit sebelumnya: `docs/ux-audit-2026-12-07.md`, ditulis "**A#n**". Temu
 - **Masalah 1: satu angka tinggal di 4–6 halaman.** Spend ada di 7 halaman, Sales di 6, CPA/ROAS di 5. Overview klien dan tab Ads hampir sama isinya (`MetaSections`). Orang tidak tahu angka mana yang "resmi".
 - **Masalah 2: menu disusun per sumber data, bukan per pertanyaan.** Sales, Orders, Shopee = tiga tab untuk "berapa penjualan". Today, Tasks, Projects, Content Plan, Approvals = lima pintu untuk "apa kerjaanku".
 - **Masalah 3: tiap halaman punya kepala, filter tanggal, dan kartu angka sendiri.** 4 jenis filter tanggal, 3 komponen kartu KPI, 3 nama untuk ROAS, 2 komponen judul halaman.
-- **Usulan:** sidebar dari 9 menjadi 7 item, tab klien dari 7 + 6 di More menjadi 6 + Lainnya, 4 template halaman.
+- **Usulan:** sidebar dari 9 menjadi 8 item, tab klien dari 7 + 6 di More menjadi 6 + Lainnya, 4 template halaman.
 - **Waktu perbaikan total: ±13–16 hari kerja**, dipecah jadi 17 PR (maks ±1 hari per PR). Fix now ±4,5 hari.
 
 ---
@@ -79,7 +79,7 @@ Hitungan: Spend 7 halaman, Sales/purchases 7, ROAS 5, Tugas 4, Alert 4, Approval
 | Alert | **Klien › Iklan** (strip "Perlu tindakan" di atas) | Beranda (jumlah), Ringkasan (callout) |
 | Tugas tim, kartu konten saya, revisi approval, follow-up saya | **Tugasku** | – |
 | Kartu konten (semua) | **Konten** | Proyek (per proyek) |
-| Approval | **Konten** (view "Menunggu klien") + **Klien › Persetujuan** (view per klien, sama datanya) | Tugasku |
+| Approval | **Persetujuan** (menu sendiri, antrean semua klien) + **Klien › Persetujuan** (data sama, satu klien) | Tugasku, Konten (status kartu) |
 | Follow-up lead | **CRM › Follow-up** | Tugasku (milik saya, terlambat) |
 | Input biaya, import laporan iklan, upload sales | **Input data** | Tombol "Upload" di Penjualan membuka alat yang sama |
 | File dan panduan brand | **Klien › Brand** (2 tab: Panduan, File) | – |
@@ -99,7 +99,8 @@ Kerja                                         Ringkasan        /c/:id
   Klien            /clients                   Konten           /c/:id/konten     (organic + jadwal klien ini)
 Produksi                                      Persetujuan      /c/:id/persetujuan
   Konten           /konten                    Brand            /c/:id/brand      (Panduan | File)
-  Proyek           /projects                  ⋯ Lainnya: Laporan, Setup (onboarding + koneksi)
+  Persetujuan      /approvals                 ⋯ Lainnya: Laporan, Setup (onboarding + koneksi)
+  Proyek           /projects
 Penjualan
   CRM              /crm                       PORTAL CLIENT (login klien)
 Data                                          Ringkasan · Iklan · Laporan · Persetujuan · Brand
@@ -111,7 +112,7 @@ CRM (sub-menu, 5 + pengaturan)
   Inbox · Pipeline · Follow-up · Kontak · Broadcast · ⚙ Pengaturan CRM (Template, Nomor)
 ```
 
-7 item di sidebar (Beranda, Tugasku, Klien, Konten, Proyek, CRM, Input data). Grup maks 3 item. Tab klien 6 + "Lainnya".
+8 item di sidebar (Beranda, Tugasku, Klien, Konten, Persetujuan, Proyek, CRM, Input data). Grup maks 3 item. Persetujuan tetap menu sendiri sebagai akses cepat (keputusan owner #3). Tab klien 6 + "Lainnya".
 
 ### 3b. Fungsi tiap halaman (tes 1 kalimat)
 
@@ -120,7 +121,8 @@ CRM (sub-menu, 5 + pengaturan)
 | **Beranda** | Klien mana yang butuh perhatianku hari ini? | Owner, Ads | Tabel klien: spend, sales, CPA/ROAS vs target, alert terbuka, status sync | Grafik "Spend overview" dan "Spend share" (pindah ke Ringkasan klien / dihapus) |
 | **Tugasku** | Apa yang harus aku kerjakan sekarang? | Semua staf | Tugas, kartu konten milikku, revisi dari klien, follow-up CRM milikku; tampilan Daftar / Board | `/today` dan `/board` digabung ke sini |
 | **Klien** | Klien mana yang mau aku buka? | Semua staf | Daftar klien + tombol "Tambah klien" (A#15) | – |
-| **Konten** | Konten apa dibuat, kapan tayang, dan mana yang menunggu klien? | Content | Kalender, board ide, view "Menunggu klien" | Approvals global pindah ke sini sebagai view |
+| **Konten** | Konten apa dibuat dan kapan tayang? | Content | Kalender, board ide | – |
+| **Persetujuan** | Apa yang menunggu keputusan klien, di semua klien? | Content, Owner | Antrean approval semua klien, buat permintaan, link langsung ke item (A#16) | – |
 | **Proyek** | Proyek besar bulan ini on track atau tidak? | Owner, Content | Proyek, progres, kesehatan | – |
 | **CRM** | Siapa yang harus dibalas atau di-follow up? | Sales/CS | Chat, pipeline, follow-up, kontak, broadcast | Template dan Nomor pindah ke pengaturan CRM |
 | **Input data** | Data apa yang harus aku masukkan atau sinkronkan? | Ads, Sales, Owner | Biaya marketplace manual, import laporan iklan, upload sales, status sync tiap sumber | Bagian baca di `/spend` dihapus (angkanya ada di Ringkasan) |
@@ -145,7 +147,7 @@ Tidak ada dua kalimat yang mirip; tidak ada "dan juga".
 | Today `/today` | Tugasku `/tugas` (view Daftar) | Ditambah revisi approval + follow-up CRM | `/today` → `/tugas` |
 | Tasks `/board` | Tugasku `/tugas?view=board` | Board jadi view | `/board` → `/tugas?view=board` |
 | Content Plan `/planning` | Konten `/konten` | Ganti label | `/planning`, `/planning/:id` → `/konten…` |
-| Approvals `/approvals` | Konten `/konten?view=approval` | Jadi view | `/approvals` → view itu |
+| Approvals `/approvals` | Persetujuan `/approvals` | Tetap menu sendiri, rename label | – |
 | Spend `/spend` | Input data `/input` (bagian input) + Ringkasan klien (bagian baca) | Bagian baca dihapus | `/spend` → `/input` |
 | CRM › Templates, Numbers | CRM › Pengaturan | Pindah ke satu halaman pengaturan | `/crm/templates`, `/crm/connection` tetap hidup sebagai tab |
 | Klien › Overview | Klien › Ringkasan | Dipangkas jadi cerita bisnis; Meta & marketplace satu komponen | – |
@@ -167,12 +169,13 @@ Catatan teknis: path lama di `App.tsx:153-165` sudah memakai pola `ScopedRedirec
 | Overview (klien) | Ringkasan | Menjawab "untung atau rugi", bukan "semua angka" |
 | Ads (tim) / Creatives (client) | Iklan (keduanya) | Satu nama (A#19) |
 | Today + Tasks | Tugasku | Tugas milik saya, satu pintu |
-| Content Plan | Konten | Lebih pendek, mencakup approval |
+| Content Plan | Konten | Lebih pendek |
+| Approvals | Persetujuan | Bahasa Indonesia (keputusan owner #4) |
 | Spend | Input data | Menyebut aksinya, bukan angkanya |
 | Sales / Orders / Shopee | Penjualan | Pertanyaan, bukan sumber |
 | Brand knowledge + Assets | Brand | Satu tempat materi brand |
 | More | Lainnya | Bahasa yang sama dengan menu lain |
-| Winners and boncos | Pemenang dan yang lemah (tim) / disembunyikan (client) | Slang internal (A#18) |
+| Winners and boncos | Winners & Losers (tim dan client) | Istilah Inggris yang umum, bukan slang (A#18, keputusan owner #6) |
 | Ack | Tandai selesai | A#9 |
 
 Bahasa label: Indonesia (lihat 5f). Nama metrik tetap Inggris.
@@ -184,7 +187,7 @@ Bahasa label: Indonesia (lihat 5f). Nama metrik tetap Inggris.
 Aturan untuk **semua** template:
 
 - **Judul = label menu**, selalu lewat `PageHeader` (`components/PageHeader.tsx`). CRM memakai `PageHead` sendiri (`pages/crm/data/shared.tsx`) → disatukan.
-- **Filter tanggal:** satu komponen, `RangeBar` (`components/RangeBar.tsx`), **default 30 hari terakhir** (keputusan owner #7), posisi kanan atas di filter bar, rentang dibawa ke halaman lain lewat `lib/range.ts`. Halaman tanpa angka periode tidak punya filter tanggal.
+- **Filter tanggal:** satu komponen, `RangeBar` (`components/RangeBar.tsx`), **default bulan ini** (keputusan owner #7), posisi kanan atas di filter bar, rentang dibawa ke halaman lain lewat `lib/range.ts`. Halaman tanpa angka periode tidak punya filter tanggal.
 - **Filter klien:** di halaman global pakai `ClientFilter` di filter bar; di dalam `/c/:id` tidak ada filter klien (sudah benar).
 - **State:** loading = `CardSkeleton` dengan bentuk konten; kosong = `Empty` dengan satu kalimat "apa yang harus dilakukan" + tombol; error = `ErrorState` dengan "Coba lagi". CRM memakai `ListSkeleton` / `ErrorPanel` → disatukan.
 - **Satu tombol primary per halaman**, di kanan header.
@@ -196,7 +199,7 @@ Aturan untuk **semua** template:
 │ Judul                                   [Aksi sekunder]    │  PageHeader
 │ Subjudul: pertanyaan yang dijawab                          │
 ├───────────────────────────────────────────────────────────┤
-│ [Filter klien]                       [ 30 hari terakhir ▾ ]│  Filter bar
+│ [Filter klien]                       [ Bulan ini ▾        ]│  Filter bar
 ├───────────────────────────────────────────────────────────┤
 │ ! Callout (maks 2: alert, approval)                        │
 ├──────────┬──────────┬──────────┬──────────┬───────────────┤
@@ -407,7 +410,7 @@ PR kecil, maks ±1 hari. File adalah titik awal; sentuh juga i18n (`lib/i18n.ts`
 
 | # | PR | File utama | Jam | Bergantung pada |
 |---|---|---|---|---|
-| 1 | Satu filter tanggal: `RangeBar` default 30 hari di Overview global, Spend, Report, Shopee | `lib/range.ts`, `pages/AdminHome.tsx`, `pages/Spend.tsx`, `components/report/ReportView.tsx`, `pages/Shopee.tsx` | 6 | Keputusan owner #7 |
+| 1 | Satu filter tanggal: `RangeBar` default bulan ini di Overview global, Spend, Report, Shopee | `lib/range.ts`, `pages/AdminHome.tsx`, `pages/Spend.tsx`, `components/report/ReportView.tsx`, `pages/Shopee.tsx` | 6 | Keputusan owner #7 |
 | 2 | Satu kartu KPI + satu nama ROAS/CPL | `components/KpiCard.tsx`, `StatTile.tsx`, `Shopee.tsx:64`, `Orders.tsx:64`, `ReportView.tsx:204`, `MetaSections.tsx:111` | 5 | – |
 | 3 | Ringkasan klien: pangkas `MetaSections full` jadi KPI cerita uang + tren; satukan dengan `PlatformOverview` | `pages/ClientDashboard.tsx`, `components/MetaSections.tsx`, `components/PlatformOverview.tsx` | 8 | 2 |
 | 4 | Iklan: strip "Perlu tindakan" (alert + iklan Lemah, link ke kartu), hapus tab Alerts + redirect | `pages/CreativeView.tsx`, `components/AlertFeed.tsx`, `pages/ClientAlerts.tsx`, `ClientFrame.tsx`, `App.tsx` | 8 | 3 |
@@ -420,11 +423,11 @@ PR kecil, maks ±1 hari. File adalah titik awal; sentuh juga i18n (`lib/i18n.ts`
 |---|---|---|---|---|
 | 7 | Input data: pindah form spend + import laporan + wizard upload sales ke `/input`; redirect `/spend` | `pages/Spend.tsx` → `pages/Input.tsx`, `components/AdReportImport.tsx`, `pages/Conversions.tsx`, `App.tsx` | 8 | 5 |
 | 8 | Penjualan: satu tabel dengan filter sumber (CS sheet, Jubelio, Shopee); redirect `/sales`, `/orders`, `/shopee` | `pages/Conversions.tsx`, `SalesGrid.tsx`, `Orders.tsx`, `Shopee.tsx` | 8 | 7 |
-| 9 | Tugasku: gabung Today + Board, tambah revisi approval dan follow-up CRM milikku | `pages/projects/Today.tsx`, `pages/Board.tsx`, `worker/routes/projects.ts` (`/plan/today`), `worker/routes/crmTasks.ts` | 8 | Keputusan owner #8 |
+| 9 | Tugasku: gabung Today + Board, tambah revisi approval dan follow-up CRM milikku; isi disaring per peran (owner #8) | `pages/projects/Today.tsx`, `pages/Board.tsx`, `worker/routes/projects.ts` (`/plan/today`), `worker/routes/crmTasks.ts` | 8 | Keputusan owner #8 |
 | 10 | Tugasku: view Board + edit kartu (A#10) | `pages/Board.tsx`, `components/Kanban.tsx` | 6 | 9 |
-| 11 | Konten: rename, kelompokkan 11 progres jadi 5 kolom, aksi Notion ke menu ⋯, view "Menunggu klien" | `pages/Planning.tsx`, `worker/lib/planning.ts` (hanya pengelompokan tampilan) | 8 | Keputusan owner #3 |
+| 11 | Konten: rename, kelompokkan 11 progres jadi 5 kolom, aksi Notion ke menu ⋯; Persetujuan: rename + link langsung ke item | `pages/Planning.tsx`, `worker/lib/planning.ts` (hanya pengelompokan tampilan) | 8 | Keputusan owner #3 |
 | 12 | Brand: gabung Assets sebagai tab File; Setup: gabung Onboarding + Connect | `pages/BrandKnowledge.tsx`, `pages/Assets.tsx`, `pages/Onboarding.tsx`, `ClientFrame.tsx` | 6 | 6 |
-| 13 | Portal client: label sama dengan tim, tooltip jargon, sembunyikan Winners | `components/Layout.tsx`, `components/KpiCard.tsx`, `components/MetaSections.tsx` | 4 | 2, keputusan owner #1 |
+| 13 | Portal client: label sama dengan tim, tooltip jargon, Spend/CPA/ROAS/campaign tetap terlihat (owner #1) | `components/Layout.tsx`, `components/KpiCard.tsx`, `components/MetaSections.tsx` | 4 | 2, keputusan owner #1 |
 
 ### Polish — ±2,5 hari
 
@@ -445,11 +448,11 @@ Klik dihitung dari halaman awal user setelah login. **Simulasi dari kode**, buka
 
 | # | Skenario | Sekarang: klik / halaman | Usulan: klik / halaman | Catatan |
 |---|---|---|---|---|
-| 1 | Owner: "Klien X bulan ini untung atau rugi dari iklan?" | 3–4 klik / 2–3 halaman (Overview → Clients atau baris → Overview klien, lalu Orders atau Report untuk marketplace); tidak ada angka profit | **1 klik / 1–2 halaman** (Beranda sudah menunjukkan ROAS vs target; klik baris → Ringkasan) | Profit butuh margin: keputusan owner #2 |
+| 1 | Owner: "Klien X bulan ini untung atau rugi dari iklan?" | 3–4 klik / 2–3 halaman (Overview → Clients atau baris → Overview klien, lalu Orders atau Report untuk marketplace); tidak ada angka profit | **1 klik / 1–2 halaman** (Beranda sudah menunjukkan ROAS vs target; klik baris → Ringkasan) | Profit tampil setelah margin per klien diisi (owner #2) |
 | 2 | Ads: "Iklan mana yang harus dimatikan hari ini?" | 3+ klik / 2–3 halaman per klien (Overview → klien → Ads, gulir lewat KPI, tren, campaign; Alerts di tab lain tanpa link) | **2 klik / 2 halaman** (Beranda → Iklan klien, strip "Perlu tindakan" paling atas) | Lintas klien sekaligus belum ada; bisa jadi daftar di Beranda nanti |
-| 3 | Content: "Konten apa yang harus aku kerjakan hari ini dan mana yang nunggu approval?" | 3 klik / 3–4 halaman (Content Plan sebagai home → Today → Approvals → Tasks) | **0–1 klik / 1 halaman** (Tugasku; bagian "Menunggu klien") | – |
+| 3 | Content: "Konten apa yang harus aku kerjakan hari ini dan mana yang nunggu approval?" | 3 klik / 3–4 halaman (Content Plan sebagai home → Today → Approvals → Tasks) | **0–1 klik / 1 halaman** (Tugasku; bagian "Menunggu klien") | Antrean lengkap tetap di menu Persetujuan |
 | 4 | Sales/CS: "Lead dari iklan kemarin sudah di-follow up belum?" | 4+ klik / 2–3 halaman (CRM → Inbox, buka chat satu per satu untuk lihat kartu iklan, lalu Follow-ups); tidak bisa disaring "dari iklan + kemarin" | **2 klik / 1 halaman** (CRM → Pipeline, filter tersimpan "Dari iklan · kemarin · belum dibalas") | Filter ini fitur baru (data iklan sudah ada di thread, `inbox/AdCard.tsx`); tambah ke roadmap setelah PR 16 |
-| 5 | Client: "Uang iklanku dipakai untuk apa dan hasilnya berapa penjualan?" | 0–1 klik / 1–2 halaman, tapi istilah CPA/ROAS tanpa penjelasan dan "Winners and boncos" terlihat | **0 klik / 1 halaman** (Ringkasan: "Rp X untuk iklan → Y chat → Z penjualan senilai Rp W", tooltip jargon) | Tergantung keputusan owner #1 |
+| 5 | Client: "Uang iklanku dipakai untuk apa dan hasilnya berapa penjualan?" | 0–1 klik / 1–2 halaman, tapi istilah CPA/ROAS tanpa penjelasan dan "Winners and boncos" terlihat | **0 klik / 1 halaman** (Ringkasan: "Rp X untuk iklan → Y chat → Z penjualan senilai Rp W", tooltip jargon) | Spend, CPA, ROAS boleh terlihat (owner #1) |
 
 Semua skenario ≤3 klik dan ≤2 halaman di IA baru. Skenario 4 butuh satu fitur baru (filter), bukan hanya pindah menu.
 
@@ -457,16 +460,18 @@ Semua skenario ≤3 klik dan ≤2 halaman di IA baru. Skenario 4 butuh satu fitu
 
 ## Keputusan untuk owner
 
-Jangan ditebak; jawab dulu sebelum PR yang bergantung.
+Dijawab owner 12 Desember 2026. Roadmap dan struktur menu di atas sudah mengikuti jawaban ini.
 
-1. **Client boleh lihat Spend, CPA, ROAS dan tabel campaign?** Atau cukup "uang iklan → chat → penjualan"? (PR 13)
-2. **Profit:** ada margin / HPP per klien yang boleh disimpan? Tanpa itu, "untung/rugi" = ROAS dibanding ROAS impas yang owner tentukan per klien. (PR 3, skenario 1)
-3. **Approvals global dihapus jadi view di Konten?** Atau tetap menu sendiri? (PR 11)
-4. **Bahasa label:** menu, judul, tombol full Indonesia untuk tim juga? Nama metrik tetap Inggris? (PR 5)
-5. **Siapa boleh input biaya marketplace dan biaya "company-wide"?** Kalau company-wide tidak dipakai, dihapus saja (A#13). (PR 7)
-6. **"Winners and boncos" untuk tim:** tetap slang internal, atau "Pemenang dan yang lemah"? (PR 4)
-7. **Default rentang tanggal:** 30 hari terakhir (usulan) atau bulan ini? (PR 1)
-8. **Follow-up CRM masuk Tugasku?** Ini menampilkan tugas lead ke staf Content/Ads yang tidak punya akses CRM; perlu aturan siapa melihat apa. (PR 9)
+| # | Pertanyaan | Jawaban | Dampak |
+|---|---|---|---|
+| 1 | Client boleh lihat Spend, CPA, ROAS dan tabel campaign? | **Boleh** | PR 13: angka tidak disembunyikan; cukup tooltip jargon |
+| 2 | Margin / HPP per klien boleh disimpan untuk hitung profit? | **Boleh** | PR 3: Ringkasan menampilkan profit. Butuh kolom margin per klien (tambahan ±0,5 hari) |
+| 3 | Approvals global jadi view di Konten? | **Tetap menu sendiri, akses cepat** | Sidebar 8 item; PR 11 hanya rename + link langsung ke item |
+| 4 | Label full Indonesia, metrik tetap Inggris? | **Ya** | PR 5 jalan sesuai usulan |
+| 5 | Siapa boleh input biaya; company-wide dipakai? | **Company-wide tidak dipakai; input hanya Owner dan Ads** | PR 7: hapus opsi company-wide, klien wajib dipilih; role Ads sudah punya fitur `spend` (`shared/permissions.ts`) |
+| 6 | Nama "Winners and boncos"? | **Istilah Inggris yang umum** | PR 4: "Winners & Losers", sama untuk tim dan client |
+| 7 | Default rentang tanggal? | **Bulan ini** | PR 1: default `month` (sudah default di `lib/range.ts:21`; Report dan Overview global ikut) |
+| 8 | Follow-up CRM masuk Tugasku? | **Apa pun tugasnya, disesuaikan dengan role** | PR 9: Tugasku menampilkan tiap jenis tugas hanya ke role yang punya fiturnya (follow-up untuk CRM/Owner, kartu konten untuk Content, dst.) |
 
 ---
 
