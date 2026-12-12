@@ -1,5 +1,5 @@
 // Meta ads for one period: numbers, trend, winners, campaigns, pacing. Used by the Ads page, and with `full` (sales numbers and top
-// creatives too) as the whole Overview of a client that sells no marketplace goods, and as the read-only share link.
+// creatives too) as the read-only share link. A client's Ringkasan is MoneyStory, not this.
 import { useMemo, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useApi } from "../lib/api";
@@ -16,7 +16,7 @@ import type { Platforms } from "./PlatformOverview";
 import { CardSkeleton, ErrorState } from "./ui";
 
 export type Meta = {
-  client: { id: number; name: string; slug: string; logo_url: string | null; brand_color: string; target_cpa: number | null };
+  client: { id: number; name: string; slug: string; logo_url: string | null; brand_color: string; target_cpa: number | null; margin_pct: number | null };
   accounts: Array<{
     id: number;
     account_name: string | null;
@@ -29,12 +29,12 @@ export type Meta = {
   marketplace: boolean;
 };
 
-type Summary = {
+export type Summary = {
   range: { from: string; to: string; prevFrom: string; prevTo: string };
   current: Totals;
   previous: Totals;
 };
-type Totals = {
+export type Totals = {
   spend: number;
   results: number;
   leads: number;

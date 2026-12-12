@@ -41,11 +41,13 @@ function range(c: any): { from: string; to: string; prevFrom: string; prevTo: st
 clients.get("/:clientId/meta", async (c) => {
   const clientId = c.get("access").clientId;
   const client = await c.env.DB.prepare(
-    "SELECT id, name, slug, logo_url, brand_color, target_cpa FROM clients WHERE id=?"
+    "SELECT id, name, slug, logo_url, brand_color, target_cpa, margin_pct FROM clients WHERE id=?"
   )
     .bind(clientId)
-    .first();
+    .first<Record<string, unknown>>();
   if (!client) return c.json({ error: "Client not found" }, 404);
+  // the margin is the brand's own business data: share-link visitors do not get it
+  if (c.get("access").type === "share") client.margin_pct = null;
   const accounts = await c.env.DB.prepare(
     `SELECT a.id, a.account_name, a.meta_account_id, a.currency, a.timezone, a.status,
             s.primary_result_label, s.monthly_budget_idr, s.cpr_target,

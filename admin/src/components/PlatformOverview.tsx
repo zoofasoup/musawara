@@ -1,4 +1,4 @@
-// The Overview's business view: ad spend, sales, ROAS and CPA for all platforms or one, how spend and sales split per platform,
+// The Ringkasan of a client that sells through marketplaces: the same money story as every client (MoneyStory) for all platforms or one, how spend and sales split per platform,
 // and their trend. "All" compares every ad rupiah with every recorded sale. One platform compares its cost with what came from its
 // ads (Shopee and TikTok report that themselves; for Meta it is the CS sheet). Those per-platform claims are never added up.
 import { useState } from "react";
@@ -8,7 +8,7 @@ import { addDays } from "../lib/dates";
 import { fmtDateTime, fmtNum, fmtRp } from "../lib/format";
 import type { SharedRange } from "../lib/range";
 import { Callout } from "./Callout";
-import { KpiCard } from "./KpiCard";
+import { MoneyStory } from "./MoneyStory";
 import { Bento, Empty } from "./kit";
 import { MetricTrend } from "./MetricTrend";
 import { Segmented } from "./Segmented";
@@ -90,7 +90,7 @@ function SplitTable({ data }: { data: Platforms }) {
   );
 }
 
-export function PlatformOverview({ clientId, period, targetCpa, reloadKey }: { clientId: number; period: SharedRange; targetCpa: number | null; reloadKey: number }) {
+export function PlatformOverview({ clientId, period, targetCpa, marginPct, reloadKey }: { clientId: number; period: SharedRange; targetCpa: number | null; marginPct: number | null; reloadKey: number }) {
   const [view, setView] = useState<View>("all");
   const { range, compare } = period;
   const now = useApi<Platforms>(`/clients/${clientId}/platforms?from=${range.from}&to=${range.to}&v=${reloadKey}`);
@@ -103,30 +103,20 @@ export function PlatformOverview({ clientId, period, targetCpa, reloadKey }: { c
   const p = compare && before.data ? totalsOf(before.data, view) : null;
   const name = view === "all" ? "" : PLATFORM_NAME[view];
 
-  // Break-even ROAS = average sale / the most a sale may cost, so it follows the real prices.
-  const need = view === "all" && targetCpa && t.count > 0 ? t.sales / t.count / targetCpa : null;
-  const cpaNote = view !== "all" || !targetCpa ? undefined
-    : t.cpa == null ? { text: `Target ${fmtRp(targetCpa)}`, tone: "muted" as const }
-    : t.cpa <= targetCpa ? { text: `On target (${fmtRp(targetCpa)})`, tone: "good" as const }
-    : { text: `${fmtNum((t.cpa / targetCpa - 1) * 100)}% over target ${fmtRp(targetCpa)}`, tone: "crit" as const };
-  const roasNote = !need ? undefined : t.roas != null && t.roas >= need ? { text: `Above the ${fmtNum(need, 1)}x needed`, tone: "good" as const } : { text: `Needs ${fmtNum(need, 1)}x to break even`, tone: "crit" as const };
-
-  const cards = [
-    { label: "Ad spend", value: money(t.spend), cur: t.spend, prev: p?.spend, dir: "neutral" as const, prevText: p ? money(p.spend) : undefined, note: undefined },
-    { label: view === "all" ? "Sales" : "Sales from its ads", value: money(t.sales), cur: t.sales, prev: p?.sales, dir: "higher-better" as const, prevText: p ? money(p.sales) : undefined, note: t.count ? { text: `${fmtNum(t.count)} ${t.count === 1 ? "purchase" : "purchases"}`, tone: "muted" as const } : undefined },
-    { label: "ROAS", value: times(t.roas), cur: t.roas, prev: p?.roas, dir: "higher-better" as const, prevText: p ? times(p.roas) : undefined, note: roasNote },
-    { label: "CPA", value: fmtRp(t.cpa), cur: t.cpa, prev: p?.cpa, dir: "lower-better" as const, prevText: p ? fmtRp(p.cpa) : undefined, note: cpaNote },
-  ];
   const estimated = data.estimated.filter((k) => view === "all" || k === view);
 
   return (
     <div className="grid gap-4">
       <div><Segmented label="Platform" value={view} onChange={setView} options={VIEWS} /></div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {cards.map((c) => (
-          <KpiCard key={c.label} label={c.label} value={c.value} current={c.cur} previous={c.prev} previousText={c.prevText} direction={c.dir} note={c.note} compare={!!compare} />
-        ))}
-      </div>
+      {/* one platform's sales are what its ads claim, so target and margin apply to the whole shop only */}
+      <MoneyStory
+        now={{ spend: t.spend, leads: null, purchases: t.count, value: t.sales }}
+        before={p ? { spend: p.spend, leads: null, purchases: p.count, value: p.sales } : null}
+        targetCpa={view === "all" ? targetCpa : null}
+        marginPct={view === "all" ? marginPct : null}
+        compare={!!compare}
+        salesLabel={view === "all" ? "Sales" : "Sales from its ads"}
+      />
 
       <Bento title="Spend and sales by platform" subtitle="In the chosen period">
         {data.ads.length || data.shop.length ? <SplitTable data={data} /> : <Empty title="No spend or sales in this period" />}

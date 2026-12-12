@@ -170,12 +170,19 @@ admin.put("/clients/:id", async (c) => {
   if (hasTarget && target !== null && !(typeof target === "number" && isFinite(target) && target > 0 && target < 1e11)) {
     return c.json({ error: "Target CPA must be a positive amount in Rp, or empty to clear it" }, 400);
   }
+  // margin_pct: gross margin in % (above 0, below 100), null clears it, absent leaves it alone.
+  const hasMargin = Object.prototype.hasOwnProperty.call(body, "margin_pct");
+  const margin = body.margin_pct;
+  if (hasMargin && margin !== null && !(typeof margin === "number" && isFinite(margin) && margin > 0 && margin < 100)) {
+    return c.json({ error: "Margin must be a percentage above 0 and below 100, or empty to clear it" }, 400);
+  }
   const row = await c.env.DB.prepare(
     `UPDATE clients SET name=COALESCE(?,name), slug=COALESCE(?,slug),
      logo_url=COALESCE(?,logo_url), brand_color=COALESCE(?,brand_color),
-     target_cpa=CASE WHEN ?=1 THEN ? ELSE target_cpa END WHERE id=? RETURNING *`
+     target_cpa=CASE WHEN ?=1 THEN ? ELSE target_cpa END,
+     margin_pct=CASE WHEN ?=1 THEN ? ELSE margin_pct END WHERE id=? RETURNING *`
   )
-    .bind(name ?? null, slug ?? null, logo_url ?? null, brand_color ?? null, hasTarget ? 1 : 0, hasTarget ? target : null, c.req.param("id"))
+    .bind(name ?? null, slug ?? null, logo_url ?? null, brand_color ?? null, hasTarget ? 1 : 0, hasTarget ? target : null, hasMargin ? 1 : 0, hasMargin ? margin : null, c.req.param("id"))
     .first();
   if (!row) return c.json({ error: "Client not found" }, 404);
   return c.json({ client: row });

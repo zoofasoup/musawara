@@ -1,17 +1,22 @@
-// A client's Overview. A brand that sells through marketplaces gets the per-platform view (PlatformOverview); everyone else, and the
-// read-only share link, gets the Meta view with every number (MetaSections).
+// A client's Ringkasan (Overview): did the ads pay off in this period? Money story (MoneyStory), one trend, and callouts for open
+// alerts and approvals. A brand that sells through marketplaces gets the same story per platform (PlatformOverview). Campaigns,
+// winners, creatives and pacing live on the Ads tab. The read-only share link still shows the Meta view with every number (MetaSections).
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api, useApi } from "../lib/api";
 import { onAccent } from "../lib/color";
-import { fmtDateTime, hoursSince } from "../lib/format";
+import { fmtDateTime, fmtRp, hoursSince } from "../lib/format";
 import { useSharedRange } from "../lib/range";
 import { useAuth } from "../context/AuthContext";
 import { Callout } from "../components/Callout";
 import type { Alert } from "../components/AlertFeed";
 import { ClientAvatar } from "../components/Layout";
-import { MetaSections, type Meta } from "../components/MetaSections";
+import { MetaSections, type Meta, type Summary } from "../components/MetaSections";
+import { MoneyStory, type MoneyTotals } from "../components/MoneyStory";
+import { MetricTrend, type TrendDay } from "../components/MetricTrend";
+import { Bento } from "../components/kit";
+import type { SharedRange } from "../lib/range";
 import { PlatformOverview } from "../components/PlatformOverview";
 import { RangeBar } from "../components/RangeBar";
 import { CardSkeleton, ErrorState } from "../components/ui";
@@ -29,6 +34,48 @@ function StaleBanner({ accounts }: { accounts: Meta["accounts"] }) {
       Data may be stale: {oldest.account_name ?? "an account"} {oldest.last_sync ? `last synced ${fmtDateTime(oldest.last_sync)}` : "has not synced yet"}
       {oldest.last_sync_status === "failed" ? " and the last sync failed" : ""}.
     </Callout>
+  );
+}
+
+const money = (t: Summary["current"] | undefined): MoneyTotals | null =>
+  t ? { spend: t.ad_spend, leads: t.leads, purchases: t.purchases, value: t.purchase_value } : null;
+
+/** Ringkasan of a client that sells no marketplace goods: Meta leads and the recorded sales against every ad rupiah. */
+function ClientSummary({ clientId, period, meta }: { clientId: number; period: SharedRange; meta: Meta }) {
+  const { query, compareOn } = period;
+  const summary = useApi<Summary>(`/clients/${clientId}/summary?${query}`);
+  const trend = useApi<{ days: TrendDay[]; compare?: TrendDay[]; bucket?: "day" | "week" | "month" }>(`/clients/${clientId}/trend?${query}`);
+  const c = summary.data?.current;
+  // Leads, CPL and the trend are Meta only; ad spend, CPA and ROAS count every ad platform. Say so when they differ.
+  const spendNote = c && c.ad_spend > c.spend ? { text: `Meta ${fmtRp(c.spend)}`, tone: "muted" as const } : undefined;
+  return (
+    <div className="grid gap-4">
+      {summary.error ? (
+        <ErrorState message={summary.error} onRetry={summary.reload} />
+      ) : (
+        <MoneyStory
+          now={money(c)}
+          before={money(summary.data?.previous)}
+          targetCpa={meta.client.target_cpa}
+          marginPct={meta.client.margin_pct}
+          compare={compareOn}
+          loading={summary.loading && !summary.data}
+          spendNote={spendNote}
+        />
+      )}
+      <Bento title={trend.data?.bucket === "month" ? "Monthly trend" : trend.data?.bucket === "week" ? "Weekly trend" : "Daily trend"} subtitle="Meta spend, leads and purchases">
+        {trend.loading && !trend.data ? (
+          <CardSkeleton lines={5} />
+        ) : trend.error ? (
+          <ErrorState message={trend.error} onRetry={trend.reload} />
+        ) : (
+          <MetricTrend days={trend.data?.days ?? []} compare={compareOn ? trend.data?.compare : undefined} />
+        )}
+      </Bento>
+      <p className="text-xs text-muted">
+        Campaigns, winners, creatives and budget pacing are on the <Link to={`/c/${clientId}/creatives`} className="font-medium text-musawara-ink underline">Ads tab</Link>.
+      </p>
+    </div>
   );
 }
 
@@ -128,9 +175,9 @@ export function ClientDashboard({ clientId, share = false }: { clientId: number;
       ) : !meta.data ? (
         <CardSkeleton lines={6} />
       ) : !meta.data.marketplace ? (
-        <MetaSections key={syncTick} clientId={clientId} period={period} full />
+        <ClientSummary key={syncTick} clientId={clientId} period={period} meta={meta.data} />
       ) : (
-        <PlatformOverview clientId={clientId} period={period} targetCpa={meta.data?.client.target_cpa ?? null} reloadKey={syncTick} />
+        <PlatformOverview clientId={clientId} period={period} targetCpa={meta.data.client.target_cpa} marginPct={meta.data.client.margin_pct} reloadKey={syncTick} />
       )}
     </div>
   );

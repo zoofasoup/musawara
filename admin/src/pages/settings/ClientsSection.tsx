@@ -56,6 +56,43 @@ function TargetCpa({ c, reload, notify }: { c: any; reload: () => void; notify: 
   );
 }
 
+/** Gross margin in %: what is left of a sale after the cost of the goods, before ads. The Ringkasan shows profit with it. */
+function Margin({ c, reload, notify }: { c: any; reload: () => void; notify: Notify }) {
+  const saved = c.margin_pct != null ? String(c.margin_pct) : "";
+  const [v, setV] = useState(saved);
+  const changed = v !== saved;
+  const save = async () => {
+    const n = v ? Number(v.replace(",", ".")) : null;
+    if (n != null && !(n > 0 && n < 100)) return notify("Margin must be above 0 and below 100%.", "err");
+    try {
+      await api(`/admin/clients/${c.id}`, { method: "PUT", body: { margin_pct: n } });
+      reload();
+      notify(n ? `Margin set to ${n}%.` : "Margin cleared.");
+    } catch (e: any) {
+      notify(e.message, "err");
+    }
+  };
+  return (
+    <div className="mt-2 flex items-center gap-2">
+      <label className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted">
+        <span className="shrink-0">Margin</span>
+        <span className="relative min-w-0 flex-1">
+          <Input
+            value={v}
+            onChange={(e) => setV(e.target.value.replace(/[^\d.,]/g, ""))}
+            inputMode="decimal"
+            placeholder="not set"
+            aria-label={`Gross margin in percent for ${c.name}`}
+            className="pr-8 text-right"
+          />
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted">%</span>
+        </span>
+      </label>
+      {changed && <Btn tone="primary" onClick={save}>Save</Btn>}
+    </div>
+  );
+}
+
 function ClientCard({ c, reload, notify }: { c: any; reload: () => void; notify: Notify }) {
   const setPhoto = async (file: File | undefined) => {
     if (!file) return;
@@ -114,6 +151,7 @@ function ClientCard({ c, reload, notify }: { c: any; reload: () => void; notify:
       </div>
       </div>
       <TargetCpa c={c} reload={reload} notify={notify} />
+      <Margin c={c} reload={reload} notify={notify} />
     </Panel>
   );
 }
