@@ -22,11 +22,47 @@ async function setup() {
 
 test("a second import replaces the first and keeps hand-typed entries", async () => {
   const { post, rows } = await setup();
-  const first = await post(1, { source: "tiktok", client_id: 1, rows: [{ date: "2026-09-01", amount: 100 }, { date: "2026-09-02", amount: 50 }] });
+  const first = await post(1, { source: "tiktok", client_id: 1, overlap: "keep", rows: [{ date: "2026-09-01", amount: 100 }, { date: "2026-09-02", amount: 50 }] });
   assert.equal(first.status, 200);
-  assert.deepEqual(await first.json(), { days: 2, total: 150, manual_days: 1 });
-  await post(1, { source: "tiktok", client_id: 1, rows: [{ date: "2026-09-01", amount: 120 }, { date: "2026-09-02", amount: 0 }] });
+  assert.deepEqual(await first.json(), { days: 2, total: 150, replaced: 0 });
+  await post(1, { source: "tiktok", client_id: 1, overlap: "keep", rows: [{ date: "2026-09-01", amount: 120 }, { date: "2026-09-02", amount: 0 }] });
   assert.deepEqual(await rows(), ["2026-09-01:7", "2026-09-01:120"]);
+});
+
+for (const source of ["shopee", "tiktok", "tokopedia", "other"]) {
+  test(`${source}: a month total over hand-typed days is not saved until the person chooses`, async () => {
+    const { post, DB } = await setup();
+    await DB.prepare("INSERT INTO spend_entries (client_id,source,category,date,amount) VALUES (1,?,'ads','2026-12-01',100),(1,?,'ads','2026-12-03',200),(1,?,'fee','2026-12-03',9)").bind(source, source, source).run();
+    const body = { source, client_id: 1, from: "2026-12-01", to: "2026-12-11", rows: [{ date: "2026-12-11", amount: 1100 }] };
+    const sum = async () => (await DB.prepare("SELECT SUM(amount) n FROM spend_entries WHERE client_id=1 AND source=? AND category='ads' AND date >= '2026-12-01'").bind(source).first<any>()).n;
+
+    const asked = await post(1, body);
+    assert.equal(asked.status, 409);
+    const answer: any = await asked.json();
+    assert.equal(answer.code, "overlap");
+    assert.deepEqual(answer.typed, { days: 2, total: 300 });
+    assert.equal(await sum(), 300, "nothing saved yet");
+
+    const replaced = await post(1, { ...body, overlap: "replace" });
+    assert.deepEqual(await replaced.json(), { days: 11, total: 1100, replaced: 2 });
+    assert.equal(await sum(), 1100, "counted once");
+    assert.equal((await DB.prepare("SELECT COUNT(*) n FROM spend_entries WHERE category='fee'").first<any>()).n, 1, "fees stay");
+    assert.equal((await post(1, body)).status, 200, "the same report again needs no choice");
+    assert.equal(await sum(), 1100);
+  });
+}
+
+test("the same days saved as company-wide, or under a client, are pointed out and never deleted", async () => {
+  const { post, DB } = await setup();
+  const rows = [{ date: "2026-09-05", amount: 80 }];
+  assert.equal((await post(1, { source: "shopee", client_id: null, rows })).status, 200);
+  const asClient = await post(1, { source: "shopee", client_id: 1, rows });
+  assert.equal(asClient.status, 409);
+  assert.deepEqual(((await asClient.json()) as any).other, { days: 1, total: 80 });
+  assert.equal((await post(1, { source: "shopee", client_id: 1, rows, overlap: "replace" })).status, 200);
+  assert.equal((await DB.prepare("SELECT COUNT(*) n FROM spend_entries WHERE source='shopee'").first<any>()).n, 2);
+  assert.equal((await post(1, { source: "shopee", client_id: null, rows })).status, 409);
+  assert.equal((await post(2, { source: "shopee", client_id: 1, rows })).status, 200, "someone limited to a client is not told about company-wide cost");
 });
 
 test("bad input and other people's clients are refused", async () => {

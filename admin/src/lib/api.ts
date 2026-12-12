@@ -11,10 +11,13 @@ export class ApiError extends Error {
   status: number;
   /** Machine-readable reason when the API sends one (the CRM proxy: gateway_unconfigured, gateway_down). */
   code?: string;
-  constructor(message: string, status: number, code?: string) {
+  /** The whole answer body, for errors that carry details to show. */
+  data?: any;
+  constructor(message: string, status: number, code?: string, data?: any) {
     super(message);
     this.status = status;
     this.code = code;
+    this.data = data;
   }
 }
 
@@ -32,7 +35,7 @@ export async function api<T = any>(
     body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
   });
   const data: any = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(data?.error || `Request failed (${res.status})`, res.status, data?.code);
+  if (!res.ok) throw new ApiError(data?.error || `Request failed (${res.status})`, res.status, data?.code, data);
   return data as T;
 }
 

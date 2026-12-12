@@ -108,8 +108,9 @@ const IMPORT_NOTE = "Imported from ad report";
 const MAX_IMPORT_DAYS = 400;
 
 /**
- * Daily ad cost from a marketplace report. Importing a day again replaces what an earlier import wrote for it;
- * entries typed by hand are never touched, and the number of days that also have one is reported so nobody counts twice.
+ * Daily ad cost from a marketplace report. Importing a day again replaces what an earlier import wrote for it.
+ * A cost that would be counted twice (typed by hand for the same client, or saved company-wide against a client's) is
+ * answered with 409 and nothing is saved until the person sends `overlap`: "replace" deletes the typed entries, "keep" adds on top.
  */
 spend.post("/import", async (c) => {
   const b: any = await c.req.json().catch(() => null);
@@ -132,16 +133,27 @@ spend.post("/import", async (c) => {
   const days = period && rows.length === 1 ? spreadOverDays(rows[0], b.from, b.to) : rows;
   const note = days === rows ? IMPORT_NOTE : SPREAD_NOTE;
 
-  const manual = await c.env.DB.prepare(
-    "SELECT date FROM spend_entries WHERE client_id IS ? AND source=? AND category='ads' AND COALESCE(note,'') NOT IN (?,?) AND date BETWEEN ? AND ?"
-  ).bind(clientId, b.source, IMPORT_NOTE, SPREAD_NOTE, rows.map((r) => r.date).sort()[0], rows.map((r) => r.date).sort().at(-1)).all<{ date: string }>();
-  const manualDates = new Set(manual.results.map((r) => r.date));
+  const costed = new Set(days.filter((r) => r.amount > 0).map((r) => r.date));
+  const sorted = [...costed].sort();
+  const saved = async (where: string, binds: unknown[]) =>
+    (await c.env.DB.prepare(`SELECT id, date, amount FROM spend_entries WHERE source=? AND category='ads' AND ${where} AND date BETWEEN ? AND ?`)
+      .bind(b.source, ...binds, sorted[0] ?? "", sorted.at(-1) ?? "").all<{ id: number; date: string; amount: number }>()
+    ).results.filter((e) => costed.has(e.date));
+  const typed = await saved("client_id IS ? AND COALESCE(note,'') NOT IN (?,?)", [clientId, IMPORT_NOTE, SPREAD_NOTE]);
+  // company-wide cost is only visible to people who are not limited to some clients
+  const other = c.get("user").client_ids !== null ? [] : await saved(clientId === null ? "client_id IS NOT NULL" : "client_id IS NULL", []);
+  if ((typed.length || other.length) && b.overlap !== "replace" && b.overlap !== "keep") {
+    const sum = (list: typeof typed) => ({ days: new Set(list.map((e) => e.date)).size, total: list.reduce((s, e) => s + e.amount, 0) });
+    return c.json({ error: "Some of these days already have a cost saved.", code: "overlap", typed: sum(typed), other: sum(other) }, 409);
+  }
+  const replaced = b.overlap === "replace" ? typed : [];
 
   const clear = (table: string, extra: string, extraBinds: unknown[], from: string, to: string) =>
     c.env.DB.prepare(`DELETE FROM ${table} WHERE client_id IS ? AND source=?${extra} AND date BETWEEN ? AND ?`).bind(clientId, b.source, ...extraBinds, from, to);
   const spans = period ? [[b.from, b.to]] : rows.map((r) => [r.date, r.date]);
   const results = clientId === null ? [] : days.filter((r) => r.revenue !== undefined);
   await c.env.DB.batch([
+    ...replaced.map((e) => c.env.DB.prepare("DELETE FROM spend_entries WHERE id=?").bind(e.id)),
     ...spans.map(([from, to]) => clear("spend_entries", " AND category='ads' AND note IN (?,?)", [IMPORT_NOTE, SPREAD_NOTE], from, to)),
     ...(results.length ? spans.map(([from, to]) => clear("ad_results", "", [], from, to)) : []),
     ...days.filter((r) => r.amount > 0).map((r) =>
@@ -149,7 +161,7 @@ spend.post("/import", async (c) => {
     ...results.filter((r) => r.revenue! > 0 || (r.orders ?? 0) > 0).map((r) =>
       c.env.DB.prepare("INSERT INTO ad_results (client_id, source, date, revenue, orders) VALUES (?,?,?,?,?)").bind(clientId, b.source, r.date, r.revenue, r.orders ?? 0)),
   ]);
-  return c.json({ days: rows.length, total: rows.reduce((s, r) => s + r.amount, 0), manual_days: rows.filter((r) => manualDates.has(r.date)).length });
+  return c.json({ days: days.length, total: rows.reduce((s, r) => s + r.amount, 0), replaced: replaced.length });
 });
 
 spend.delete("/entries/:id", reachVia("id", "SELECT client_id FROM spend_entries WHERE id=?"), async (c) => {
