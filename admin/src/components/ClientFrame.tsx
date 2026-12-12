@@ -56,12 +56,11 @@ export function ClientFrame() {
   const hasOrganic = can("content") && !!organic.data?.accounts.some((a) => a.client_id === clientId);
   const hasShopee = can("sales") && !!shopee.data?.connected;
   const tabs: Tab[] = [
-    ...(!admin || can("ads") ? [{ to: base, label: "Overview", icon: "chart" as const, end: true }, { to: `${base}/creatives`, label: "Ads", icon: "image" as const }] : []),
+    ...(!admin || can("ads") ? [{ to: base, label: "Overview", icon: "chart" as const, end: true }, { to: `${base}/creatives`, label: "Ads", icon: "image" as const, badge: open, tone: "crit" as const }] : []),
     ...(can("sales") ? [{ to: `${base}/sales`, label: "Sales", icon: "spend" as const }] : []),
     ...(hasOrganic ? [{ to: `${base}/organic`, label: "Organic", icon: "camera" as const }] : []),
     ...(can("sales") && jubelio.data?.connected ? [{ to: `${base}/orders`, label: "Orders", icon: "board" as const }] : []),
     ...(hasShopee ? [{ to: `${base}/shopee`, label: "Shopee", icon: "tag" as const }] : []),
-    ...(!admin || can("ads") ? [{ to: `${base}/alerts`, label: "Alerts", icon: "alert" as const, badge: open, tone: "crit" as const }] : []),
   ];
   // A source this client has not connected yet has no tab of its own; its setup page is reached from here.
   const more: Tab[] = admin

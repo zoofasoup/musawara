@@ -465,7 +465,7 @@ export function Styleguide() {
         <DashboardDemo />
       </Section>
 
-      <Section title="Winners and boncos" note="One rule, two views. An item is judged against the client's own typical cost per lead: winning is 20% or more cheaper, weak is 50% or more dearer, no leads is weak. The quadrant (team) shows every ad as a dot: spend across, cost per lead up, size = leads. The ranking (team and client) lists campaigns by spend with the verdict and one budget suggestion.">
+      <Section title="Winners & Losers" note="One rule, two views. An item is judged against the client's own typical cost per lead: winning is 20% or more cheaper, weak is 50% or more dearer, no leads is weak. The quadrant (team) shows every ad as a dot: spend across, cost per lead up, size = leads. The ranking (team and client) lists campaigns by spend with the verdict and one budget suggestion.">
         <div className="grid gap-4 lg:grid-cols-2">
           <Bento title="Creative quadrant" subtitle="Bottom right scales, top right burns money"><CreativeQuadrant ads={QUAD_ADS} onSelect={(id) => notify(`Selected ${id} (demo)`)} /></Bento>
           <Bento title="Campaign ranking" subtitle="By spend, judged against typical cost per lead"><CampaignRanking rows={CAMPAIGNS} /></Bento>

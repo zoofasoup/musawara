@@ -159,7 +159,7 @@ export function ClientDashboard({ clientId, share = false }: { clientId: number;
       {meta.data && <StaleBanner accounts={meta.data.accounts} />}
 
       {!share && (alerts.data?.alerts.filter((a) => !a.acknowledged).length ?? 0) > 0 && (
-        <Callout tone="crit" to={`/c/${clientId}/alerts`} className="mb-4">
+        <Callout tone="crit" to={`/c/${clientId}/creatives#needs-action`} className="mb-4">
           {(() => { const n = alerts.data!.alerts.filter((a) => !a.acknowledged).length; return n === 1 ? "1 open alert, review it" : `${n} open alerts, review them`; })()}
         </Callout>
       )}

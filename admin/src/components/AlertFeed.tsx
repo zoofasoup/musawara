@@ -10,6 +10,7 @@ export type Alert = {
   date: string | null;
   acknowledged: number;
   created_at: string;
+  entity_id?: string | null;
   entity_name?: string | null;
   account_name?: string | null;
   client_name?: string | null;

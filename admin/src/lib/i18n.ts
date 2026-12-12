@@ -31,7 +31,7 @@ export const ID: Record<string, string> = {
   "No ad accounts connected yet.": "Belum ada akun iklan yang terhubung.",
   // client dashboard
   "Key numbers": "Angka utama", "Daily trend": "Tren harian", "Weekly trend": "Tren mingguan", "Monthly trend": "Tren bulanan", "Spend, leads and purchases": "Spend, leads, dan pembelian",
-  "Top creatives by spend": "Kreatif teratas menurut spend", "All creatives": "Semua kreatif", Campaigns: "Kampanye", "Budget pacing": "Laju anggaran", "Winners and boncos": "Yang menang dan yang boncos", "Compare": "Bandingkan", "Previous period": "Periode sebelumnya", "Previous month": "Bulan sebelumnya", "Previous year": "Tahun sebelumnya", Off: "Mati",
+  "Top creatives by spend": "Kreatif teratas menurut spend", "All creatives": "Semua kreatif", Campaigns: "Kampanye", "Budget pacing": "Laju anggaran", "Compare": "Bandingkan", "Previous period": "Periode sebelumnya", "Previous month": "Bulan sebelumnya", "Previous year": "Tahun sebelumnya", Off: "Mati",
   "Custom range…": "Rentang kustom…",
   // date presets
   Yesterday: "Kemarin", "Today and yesterday": "Hari ini dan kemarin", "Last 3 days": "3 hari terakhir", "Last 7 days": "7 hari terakhir", "Last 14 days": "14 hari terakhir", "Last 28 days": "28 hari terakhir",

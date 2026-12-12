@@ -187,9 +187,9 @@ export function MetaSections({ clientId, period, share = false, full = share, ch
           </Bento>
         )}
 
-        {/* winners and boncos */}
+        {/* winners & losers */}
         {(campaigns.data?.entities.length ?? 0) > 0 && (
-          <Bento title="Winners and boncos" subtitle="Campaigns by spend, each judged on what it was run for" className="xl:col-span-12">
+          <Bento title="Winners & Losers" subtitle="Campaigns by spend, each judged on what it was run for" className="xl:col-span-12">
             <CampaignRanking rows={campaigns.data!.entities.map((e) => ({ id: e.entity_id, name: e.name ?? e.entity_id, spend: e.spend, leads: e.leads, objective: e.objective, link_clicks: e.link_clicks, reach: e.reach, impressions: e.impressions }))} />
           </Bento>
         )}

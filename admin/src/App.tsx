@@ -37,7 +37,6 @@ const Organic = lazy(() => import("./pages/Organic").then((m) => ({ default: m.O
 const ClientReport = lazy(() => import("./pages/ClientReport").then((m) => ({ default: m.ClientReport })));
 const ShareReport = lazy(() => import("./pages/ClientReport").then((m) => ({ default: m.ShareReport })));
 const Assets = lazy(() => import("./pages/Assets").then((m) => ({ default: m.Assets })));
-const ClientAlerts = lazy(() => import("./pages/ClientAlerts").then((m) => ({ default: m.ClientAlerts })));
 const Approvals = lazy(() => import("./pages/Approvals").then((m) => ({ default: m.Approvals })));
 const TeamApprovals = lazy(() => import("./pages/Approvals").then((m) => ({ default: m.TeamApprovals })));
 const CrmInbox = lazy(() => import("./pages/crm/CrmInbox").then((m) => ({ default: m.CrmInbox })));
@@ -70,6 +69,11 @@ function ClientRoute({ page: Page }: { page: React.ComponentType<{ clientId: num
   return <Page clientId={clientId} />;
 }
 
+/** Old address of the Alerts tab: alerts now sit in "Needs action" at the top of the Ads tab. */
+function AlertsMoved() {
+  return <Navigate to={`/c/${Number(useParams().id)}/creatives#needs-action`} replace />;
+}
+
 /** A client's front page: the dashboard for logins and roles with ads data; other team roles land on the first tab they have. */
 function ClientHome() {
   const { user } = useAuth();
@@ -90,7 +94,7 @@ function RootRedirect() {
 
 /** Fetch every page's code once the app is idle, so moving between menus never waits on a download. */
 const PAGES = [
-  () => import("./pages/AdminHome"), () => import("./pages/ClientDashboard"), () => import("./pages/CreativeView"), () => import("./pages/ClientAlerts"),
+  () => import("./pages/AdminHome"), () => import("./pages/ClientDashboard"), () => import("./pages/CreativeView"),
   () => import("./pages/Approvals"), () => import("./pages/Assets"), () => import("./pages/BrandKnowledge"), () => import("./pages/ClientReport"),
   () => import("./pages/Onboarding"), () => import("./pages/Spend"), () => import("./pages/SalesGrid"), () => import("./pages/Conversions"), () => import("./pages/Clients"),
   () => import("./pages/Planning"), () => import("./pages/Board"), () => import("./pages/Shopee"), () => import("./pages/Organic"),
@@ -119,7 +123,8 @@ export function App() {
                 <Route index element={<ClientHome />} />
                 <Route element={<Needs feature="ads" clients />}>
                   <Route path="creatives" element={<ClientRoute page={CreativeView} />} />
-                  <Route path="alerts" element={<ClientRoute page={ClientAlerts} />} />
+                  {/* the Alerts tab became "Needs action" at the top of Ads */}
+                  <Route path="alerts" element={<AlertsMoved />} />
                   <Route path="report" element={<ClientRoute page={ClientReport} />} />
                 </Route>
                 <Route path="brand" element={<ClientRoute page={BrandKnowledge} />} />

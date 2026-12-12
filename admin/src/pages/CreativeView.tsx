@@ -1,8 +1,10 @@
-// The Ads page: everything for a media buying decision in one period. Meta numbers, trend and campaigns (MetaSections), then every
+// The Ads page: everything for a media buying decision in one period. "Needs action" first (open alerts, weak running ads), then
+// Meta numbers, trend and campaigns (MetaSections), then every
 // ad with delivery and a verdict against the client's own ads, then the Shopee and TikTok totals (their reports have no campaigns).
 
 import { NativeSelect } from "@/components/ui/native-select";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useApi } from "../lib/api";
 import { fmtNum, fmtRp } from "../lib/format";
 import { useSharedRange } from "../lib/range";
@@ -13,6 +15,7 @@ import { CreativeGrid, type Creative } from "../components/CreativeCards";
 import { CardSkeleton, ErrorState, SectionTitle } from "../components/ui";
 import { Bento, Empty } from "../components/kit";
 import { CreativeQuadrant } from "../components/CreativeQuadrant";
+import { jumpToAd, NeedsAction, NEEDS_ACTION_ID } from "../components/NeedsAction";
 import { useAuth } from "../context/AuthContext";
 
 const SORTS: Record<string, [string, (a: Creative, b: Creative) => number]> = {
@@ -34,6 +37,11 @@ export function CreativeView({ clientId }: { clientId: number }) {
   const meta = useApi<Meta>(`/clients/${clientId}/meta`);
   const platforms = useApi<Platforms>(meta.data?.marketplace ? `/clients/${clientId}/platforms?from=${range.from}&to=${range.to}` : null);
   const ads = useMemo(() => [...(data?.ads ?? [])].sort(SORTS[sort][1]), [data, sort]);
+  // the old Alerts address and the Overview callout land on #needs-action
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === `#${NEEDS_ACTION_ID}`) document.getElementById(NEEDS_ACTION_ID)?.scrollIntoView({ block: "start" });
+  }, [hash]);
 
   return (
     <div>
@@ -41,18 +49,11 @@ export function CreativeView({ clientId }: { clientId: number }) {
         <h1 className="text-lg font-semibold text-ink">Ads</h1>
         <RangeBar value={period} />
       </div>
+      <NeedsAction clientId={clientId} ads={loading || error ? (error ? [] : undefined) : data?.ads ?? []} canAck={user?.role === "admin"} />
       <MetaSections clientId={clientId} period={period}>
       {user?.role === "admin" && !loading && !error && (data?.ads.length ?? 0) >= 3 && (
-        <Bento title="Winners and boncos" subtitle="Spend across, cost per lead up. Tap a dot to jump to its card." className="mb-6">
-          <CreativeQuadrant
-            ads={data!.ads}
-            onSelect={(id) => {
-              const el = document.getElementById(`creative-${id}`);
-              el?.scrollIntoView({ behavior: "smooth", block: "center" });
-              el?.classList.add("ring-2", "ring-[var(--accent)]");
-              window.setTimeout(() => el?.classList.remove("ring-2", "ring-[var(--accent)]"), 1600);
-            }}
-          />
+        <Bento title="Winners & Losers" subtitle="Spend across, cost per lead up. Tap a dot to jump to its card." className="mb-6">
+          <CreativeQuadrant ads={data!.ads} onSelect={jumpToAd} />
         </Bento>
       )}
       <SectionTitle
