@@ -1,11 +1,13 @@
 // Shopee sales dashboard, per client. Team only. Shows sales totals, daily revenue and top products
 // from orders synced out of Shopee. No buyer information is stored or shown (see worker/lib/shopee.ts).
 
-import { useEffect, useMemo, useState } from "react";
-import { Segmented } from "../components/Segmented";
+import { useEffect, useState } from "react";
+import { RangeBar } from "../components/RangeBar";
+import { KpiCard } from "../components/KpiCard";
+import { useSharedRange } from "../lib/range";
 import { useSearchParams } from "react-router-dom";
 import { api, useApi } from "../lib/api";
-import { addDays, todayJakarta } from "../lib/dates";
+import { addDays } from "../lib/dates";
 import { fmtDay, fmtNum, fmtRp } from "../lib/format";
 import { CardSkeleton, ErrorState } from "../components/ui";
 import { DataTable } from "../components/DataTable";
@@ -26,12 +28,6 @@ type Summary = {
   statuses: { status: string; orders: number }[];
 };
 
-const RANGES = [
-  { key: "7", label: "7 days" },
-  { key: "30", label: "30 days" },
-  { key: "month", label: "This month" },
-] as const;
-type RangeKey = (typeof RANGES)[number]["key"];
 
 const CALLBACK_NOTES: Record<string, { text: string; kind: "ok" | "err" }> = {
   connected: { text: "Shopee shop connected. Run a sync to pull orders.", kind: "ok" },
@@ -44,11 +40,6 @@ const CALLBACK_NOTES: Record<string, { text: string; kind: "ok" | "err" }> = {
 const STATUS_TONE: Record<string, Tone> = { COMPLETED: "good", SHIPPED: "accent", READY_TO_SHIP: "accent", PROCESSED: "accent", CANCELLED: "crit", IN_CANCEL: "warn", UNPAID: "warn" };
 const statusLabel = (s: string) => s.toLowerCase().replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 
-function rangeDates(key: RangeKey): [string, string] {
-  const today = todayJakarta();
-  if (key === "month") return [today.slice(0, 8) + "01", today];
-  return [addDays(today, -(Number(key) - 1)), today];
-}
 
 /** Every day in [from, to], with zero for days that had no sales. */
 function fillDays(from: string, to: string, daily: Summary["daily"]) {
@@ -61,22 +52,12 @@ function fillDays(from: string, to: string, daily: Summary["daily"]) {
 const fmtSynced = (utc: string | null) =>
   utc ? new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(utc.replace(" ", "T") + "Z")) + " WIB" : "never";
 
-function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
-  return (
-    <div className="min-w-0">
-      <p className="text-xs text-muted">{label}</p>
-      <p className="mt-1 truncate text-lg font-semibold text-ink tabular-nums sm:text-xl">{value}</p>
-      {note && <p className="mt-0.5 text-xs text-ink2">{note}</p>}
-    </div>
-  );
-}
-
 export function Shopee() {
   const { notify, node } = useNotify();
   const [params, setParams] = useSearchParams();
   const { clientId: scopeId } = useClientScope();
   const clientId: number | "" = scopeId ?? "";
-  const [range, setRange] = useState<RangeKey>("30");
+  const period = useSharedRange();
   const [busy, setBusy] = useState<"sync" | "connect" | null>(null);
 
   // Landing back from Shopee: show the outcome once, then clean the address.
@@ -89,7 +70,7 @@ export function Shopee() {
     setParams(params, { replace: true });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const [from, to] = useMemo(() => rangeDates(range), [range]);
+  const { from, to } = period.range;
   const status = useApi<Status>(clientId === "" ? null : `/shopee/status?client_id=${clientId}`);
   const connected = status.data?.connected === true;
   const summary = useApi<Summary>(clientId !== "" && connected ? `/shopee/summary?client_id=${clientId}&from=${from}&to=${to}` : null);
@@ -178,7 +159,7 @@ export function Shopee() {
               <ConfirmBtn label="Disconnect" confirmLabel="Delete orders and disconnect" onConfirm={disconnect} />
             </Panel>
 
-            <Segmented label="Date range" value={range} onChange={setRange} options={RANGES.map((r) => ({ value: r.key, label: r.label }))} />
+            <RangeBar value={period} compare={false} />
 
             {summary.loading ? (
               <CardSkeleton lines={4} />
@@ -190,10 +171,10 @@ export function Shopee() {
               <>
                 <Nested title="Key numbers">
                   <div className="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4">
-                    <Tile label="Revenue" value={fmtRp(s.totals.revenue)} />
-                    <Tile label="Orders" value={fmtNum(s.totals.orders)} note="Excludes unpaid and cancelled" />
-                    <Tile label="Units sold" value={fmtNum(s.totals.units)} />
-                    <Tile label="Average order" value={fmtRp(s.totals.avg_order)} />
+                    <KpiCard bare label="Revenue" value={fmtRp(s.totals.revenue)} current={null} previous={null} direction="higher-better" compare={false} />
+                    <KpiCard bare label="Orders" value={fmtNum(s.totals.orders)} current={null} previous={null} direction="higher-better" compare={false} note={{ text: "Excludes unpaid and cancelled", tone: "muted" }} />
+                    <KpiCard bare label="Units sold" value={fmtNum(s.totals.units)} current={null} previous={null} direction="higher-better" compare={false} />
+                    <KpiCard bare label="Average order" value={fmtRp(s.totals.avg_order)} current={null} previous={null} direction="neutral" compare={false} />
                   </div>
                 </Nested>
 

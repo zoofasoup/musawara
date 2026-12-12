@@ -7,15 +7,17 @@ import { Segmented } from "../components/Segmented";
 import { Link, useNavigate } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
 import { api, useApi } from "../lib/api";
-import { fmtDateTime, fmtNum, fmtRp, hoursSince } from "../lib/format";
+import { fmtDateTime, fmtDay, fmtNum, fmtRp, hoursSince } from "../lib/format";
 import { AlertFeed, type Alert } from "../components/AlertFeed";
 import { ClientAvatar } from "../components/Layout";
-import { StatTile } from "../components/StatTile";
+import { KpiCard } from "../components/KpiCard";
 import { Input } from "@/components/ui/input";
 import { DataTable } from "../components/DataTable";
 import { Bento, Pill, Empty } from "../components/kit";
 import { HatchBars, SegmentGauge, TickBar } from "../components/OverviewWidgets";
 import { CardSkeleton, ErrorState } from "../components/ui";
+import { RangeBar } from "../components/RangeBar";
+import { useSharedRange } from "../lib/range";
 
 type Overview = {
   range: { from: string; to: string };
@@ -58,7 +60,10 @@ const hasTarget = (c: Row) => c.target_cpa != null && c.target_cpa > 0 && c.tota
 
 export function AdminHome() {
   const t = useT();
-  const { data, error, loading, reload } = useApi<Overview>("/admin/overview");
+  const period = useSharedRange();
+  const { range } = period;
+  const periodName = range.key === "custom" ? `${fmtDay(range.from)} – ${fmtDay(range.to)}` : t(range.label);
+  const { data, error, loading, reload } = useApi<Overview>(`/admin/overview?from=${range.from}&to=${range.to}`);
   const nav = useNavigate();
   const [search, setSearch] = useState("");
   const [only, setOnly] = useState<"all" | "attention">("all");
@@ -82,7 +87,7 @@ export function AdminHome() {
     return { clients, spend, adSpend, leads, purchases, alerts, days, peak, targeted, good, attention, share };
   }, [d]);
 
-  if (loading)
+  if (loading && !data)
     return (
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
@@ -101,7 +106,7 @@ export function AdminHome() {
 
   return (
     <div>
-      <PageHeader title="Overview" subtitle="How each client's ads are doing this month, and what needs attention." />
+      <PageHeader title="Overview" subtitle="How each client's ads are doing in the chosen period, and what needs attention." actions={<RangeBar value={period} compare={false} />} />
 
       {m.clients.length === 0 ? (
         <Empty title="No clients yet" hint="Add your first client in Settings." />
@@ -109,16 +114,16 @@ export function AdminHome() {
         <div className="grid gap-4 xl:grid-cols-12">
           {/* four key totals */}
           <div className="grid grid-cols-2 gap-4 xl:col-span-5">
-            <StatTile dense={dense} label="Total spend" icon="spend" value={fmtRp(m.spend)}>{`across ${m.clients.length} client${m.clients.length === 1 ? "" : "s"}`}</StatTile>
-            <StatTile dense={dense} label="Leads" icon="users" value={fmtNum(m.leads)}>{m.leads > 0 ? `avg ${fmtRp(m.spend / m.leads)} per lead` : "no leads yet"}</StatTile>
-            <StatTile dense={dense} label="Purchases" icon="chart" value={fmtNum(m.purchases)}>{m.purchases > 0 ? `avg ${fmtRp(m.adSpend / m.purchases)} per purchase` : "no purchases yet"}</StatTile>
-            <StatTile dense={dense} label="Open alerts" icon="alert" value={fmtNum(m.alerts)}>{m.alerts ? `${m.clients.filter((c) => c.unacknowledged_alerts > 0).length} client(s) affected` : "all clear"}</StatTile>
+            <KpiCard dense={dense} label="Total spend" value={fmtRp(m.spend)} current={null} previous={null} direction="neutral" compare={false} note={{ text: `across ${m.clients.length} client${m.clients.length === 1 ? "" : "s"}`, tone: "muted" }} />
+            <KpiCard dense={dense} label="Leads" value={fmtNum(m.leads)} current={null} previous={null} direction="higher-better" compare={false} note={{ text: m.leads > 0 ? `CPL ${fmtRp(m.spend / m.leads)}` : "no leads yet", tone: "muted" }} />
+            <KpiCard dense={dense} label="Purchases" value={fmtNum(m.purchases)} current={null} previous={null} direction="higher-better" compare={false} note={{ text: m.purchases > 0 ? `CPA ${fmtRp(m.adSpend / m.purchases)}` : "no purchases yet", tone: "muted" }} />
+            <KpiCard dense={dense} label="Open alerts" value={fmtNum(m.alerts)} current={null} previous={null} direction="lower-better" compare={false} note={{ text: m.alerts ? `${m.clients.filter((c) => c.unacknowledged_alerts > 0).length} client(s) affected` : "all clear", tone: m.alerts ? "crit" : "good" }} />
           </div>
 
           {/* spend per day */}
           <Bento
             title="Spend overview"
-            subtitle="All clients, this month"
+            subtitle={`All clients, ${periodName}. Bars: the last 14 days`}
             className="xl:col-span-4"
             right={m.peak && <span className="tnum shrink-0 rounded-full bg-[color-mix(in_srgb,var(--accent)_12%,white)] px-2.5 py-1 text-xs font-medium text-musawara-ink">Peak {fmtRp(m.peak.value)}</span>}
           >
@@ -152,7 +157,7 @@ export function AdminHome() {
             <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-semibold text-ink">Clients</h2>
-                <p className="mt-0.5 text-xs text-muted">This month, tap a row to open the dashboard</p>
+                <p className="mt-0.5 text-xs text-muted">{periodName}, tap a row to open the dashboard</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <Input
@@ -191,7 +196,7 @@ export function AdminHome() {
           </Bento>
 
           {/* spend share */}
-          <Bento title="Spend share" subtitle="Of this month's total" className="xl:col-span-4">
+          <Bento title="Spend share" subtitle="Of the period's total" className="xl:col-span-4">
             {top.length === 0 ? (
               <p className="py-10 text-center text-xs text-muted">Numbers appear after the first sync.</p>
             ) : (

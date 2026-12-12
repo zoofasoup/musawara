@@ -304,7 +304,7 @@ export function EntityTable({ clientId, from, to, compare, bare }: { clientId: n
                   <th className="hidden px-3 py-2 text-right text-xs font-medium text-muted xl:table-cell">Budget</th>
                   {header("spend", "Spend")}
                   {header("leads", "Leads")}
-                  {header("cpl", "Cost / Lead · Δ")}
+                  {header("cpl", "CPL · Δ")}
                   {header("link_clicks", "Link clicks", "hidden lg:table-cell")}
                   {header("cpc", "CPC", "hidden lg:table-cell")}
                   {header("ctr", "CTR", "hidden lg:table-cell")}
@@ -400,7 +400,7 @@ export function EntityTable({ clientId, from, to, compare, bare }: { clientId: n
                     <p className="text-ink">{fmtNum(c.leads)}</p>
                   </div>
                   <div>
-                    <p className="text-muted">Cost / Lead</p>
+                    <p className="text-muted">CPL</p>
                     <p className="text-ink">
                       {fmtRp(c.cpl)} <Delta current={c.cpl} previous={c.previous.cpl} direction="lower-better" />
                     </p>

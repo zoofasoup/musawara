@@ -76,7 +76,7 @@ export function CreativeCard({ ad }: { ad: Creative }) {
           <StatusBadge status={ad.effective_status ?? ad.status} />
         </div>
         <dl className="tnum grid grid-cols-2 gap-x-2 gap-y-1.5 text-xs">
-          {ad.goal && ad.goal !== "lead" ? <Stat label={GOAL_LABEL[ad.goal]} value={fmtRp(ad.cost ?? null)} /> : <Stat label="Cost / Lead" value={fmtRp(ad.cpl)} />}
+          {ad.goal && ad.goal !== "lead" ? <Stat label={GOAL_LABEL[ad.goal]} value={fmtRp(ad.cost ?? null)} /> : <Stat label="CPL" value={fmtRp(ad.cpl)} />}
           <Stat label="Spend" value={fmtRp(ad.spend)} />
           <Stat label="Leads" value={fmtNum(ad.leads)} />
           <Stat label="Link CTR" value={fmtPct(ad.link_ctr)} />

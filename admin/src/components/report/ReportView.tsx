@@ -2,12 +2,12 @@
 // header and period, then the sections that have data (ads, organic, sales), each opened by a
 // plain-language sentence computed on the server from the same numbers. Printable to PDF.
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useApi } from "../../lib/api";
-import { presetByKey, type DateRange } from "../../lib/dates";
 import { fmtCompact, fmtDay, fmtDayFull, fmtNum, fmtPct, fmtRp } from "../../lib/format";
 import { onAccent } from "../../lib/color";
-import { DateRangePicker } from "../DateRangePicker";
+import { RangeBar } from "../RangeBar";
+import { useSharedRange } from "../../lib/range";
 import { KpiCard } from "../KpiCard";
 import { ClientAvatar } from "../Layout";
 import { CardSkeleton, ErrorState } from "../ui";
@@ -200,8 +200,8 @@ function SalesBlock({ doc }: { doc: ReportDoc }) {
       {s.vs_ads && (
         <div className="mt-3">
           <MetricStrip cols="grid-cols-2">
-            <KpiCard flat label="Ad cost per sale" value={fmtRp(s.vs_ads.cost_per_sale)} current={null} previous={null} direction="lower-better" compare={false} />
-            <KpiCard flat label="Sales value per Rp 1 of ads" value={x(s.vs_ads.roas)} current={null} previous={null} direction="higher-better" compare={false} />
+            <KpiCard flat label="CPA" value={fmtRp(s.vs_ads.cost_per_sale)} current={null} previous={null} direction="lower-better" compare={false} />
+            <KpiCard flat label="ROAS" value={x(s.vs_ads.roas)} current={null} previous={null} direction="higher-better" compare={false} />
           </MetricStrip>
         </div>
       )}
@@ -215,8 +215,9 @@ function SalesBlock({ doc }: { doc: ReportDoc }) {
 }
 
 export function ReportView({ clientId }: { clientId: number; share?: boolean }) {
-  // default: the last full calendar month, the period a client report is normally about
-  const [range, setRange] = useState<DateRange>(() => presetByKey("lastmonth"));
+  // the period chosen on the other pages (default: this month); "Last month" is one tap away in the picker
+  const period = useSharedRange();
+  const { range } = period;
   const { data, error, reload } = useApi<ReportDoc>(`/report/${clientId}?from=${range.from}&to=${range.to}`);
   const doc = data && data.period.from === range.from && data.period.to === range.to ? data : undefined;
   const accent = doc?.client.brand_color ?? "#7a2de3";
@@ -253,7 +254,7 @@ export function ReportView({ clientId }: { clientId: number; share?: boolean }) 
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 print:hidden">
-          <DateRangePicker value={range} onChange={setRange} />
+          <RangeBar value={period} compare={false} />
           <Btn tone="primary" onClick={() => window.print()} disabled={!doc || !doc.sections.any}>Print / save as PDF</Btn>
         </div>
       </header>

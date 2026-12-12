@@ -61,10 +61,10 @@ export function Orders() {
               </Panel>
               <Panel className="p-2">
                 <h2 className="px-3 pt-2 text-sm font-semibold text-ink">Ad spend per platform</h2>
-                <Table head={["Month", ...d.sources.map((s) => SOURCE[s] ?? s), "Total spend", "Sales ÷ spend"]}
+                <Table head={["Month", ...d.sources.map((s) => SOURCE[s] ?? s), "Total spend", "ROAS"]}
                   rows={d.months.map((m) => [monthName(m.month), ...d.sources.map((s) => (m.spend[s] ? fmtRp(m.spend[s]) : "–")), m.spend_total ? fmtRp(m.spend_total) : "–", m.spend_total ? `${(m.value / m.spend_total).toFixed(2)}×` : "–"])} />
                 <p className="px-3 pb-2 pt-1 text-xs text-muted">
-                  Sales ÷ spend compares all sales with all spend of the month; it does not say which ad caused which order. Meta spend syncs by itself.
+                  ROAS compares all sales with all spend of the month; it does not say which ad caused which order. Meta spend syncs by itself.
                   Type Shopee, TikTok and Tokopedia spend on the <Link to="/spend" className="underline">Spend page</Link>.
                 </p>
               </Panel>

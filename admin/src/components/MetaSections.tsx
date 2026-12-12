@@ -108,7 +108,7 @@ export function MetaSections({ clientId, period, share = false, full = share, ch
     });
     const spend = item("Spend", fmtRp, "spend", "neutral");
     const leads = item("Leads", fmtNum, "leads", "higher-better");
-    const cpl = item("Cost / Lead", fmtRp, "cpl", "lower-better");
+    const cpl = item("CPL", fmtRp, "cpl", "lower-better");
     const delivery = [item("CTR", pct, "ctr", "higher-better"), item("CPM", fmtRp, "cpm", "lower-better"), item("Frequency", f2, "frequency", "neutral"), item("Reach", fmtNum, "reach", "higher-better")];
     if (!full) {
       const closings = (d?: Platforms) => (d ? d.ads.reduce((n, r) => n + (r.platform === "meta" ? r.orders : 0), 0) : null);

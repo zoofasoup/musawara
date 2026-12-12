@@ -1,5 +1,5 @@
-// The date range and comparison chosen on a client's pages. Kept for the browser tab, so Overview and Ads show the same period and a
-// refresh does not reset it.
+// The date range and comparison chosen on any page with numbers over time (Overview, a client's pages, Spend, Report, Shopee).
+// Kept for the browser tab, so every page shows the same period and a refresh does not reset it. Default: this month.
 import { useEffect, useState } from "react";
 import { compareRange, presetByKey, previousRange, shiftMonths, type CompareMode, type DateRange } from "./dates";
 

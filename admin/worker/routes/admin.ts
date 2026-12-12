@@ -13,6 +13,7 @@ import { clientSparkline, clientTotals } from "../lib/metrics";
 import { SECTION_COUNT, SECTION_KEYS } from "../lib/brand";
 import { ONBOARDING_TEMPLATE, parseTaskInput } from "../lib/ops";
 import { addDays, ymdInTz } from "../lib/dates";
+import { isYmd } from "../lib/planning";
 import { isClientRole, isStaffRole } from "../../shared/permissions";
 import { isCrmMode } from "../../shared/mode";
 import spend from "./spend";
@@ -70,10 +71,13 @@ const ACTION_TYPE_LABELS: Record<string, string> = {
 
 // ---------------------------------------------------------------- overview
 admin.get("/overview", async (c) => {
-  // Totals are "this month" (1st to today, like the client pages' default); the sparkline keeps its 14-day trend.
+  // Totals cover the chosen range (from, to), "this month" (1st to today) when none or an invalid one is given, like the
+  // client pages' default; the sparkline keeps its 14-day trend.
   const today = ymdInTz("Asia/Jakarta");
-  const from = today.slice(0, 8) + "01";
-  const to = today;
+  const qFrom = c.req.query("from"), qTo = c.req.query("to");
+  const chosen = isYmd(qFrom) && isYmd(qTo) && qFrom <= qTo;
+  const from = chosen ? qFrom : today.slice(0, 8) + "01";
+  const to = chosen ? qTo : today;
   const sparkTo = addDays(today, -1);
   const sparkFrom = addDays(sparkTo, -13);
 

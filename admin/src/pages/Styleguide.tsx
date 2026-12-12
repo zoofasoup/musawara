@@ -5,7 +5,6 @@ import { Link } from "react-router-dom";
 import { PillNav, pillTabCls } from "../components/PillNav";
 import { StatusBadge } from "../components/ui";
 import { Bento, Section as StepSection } from "../components/kit";
-import { StatTile } from "../components/StatTile";
 import { KpiCard } from "../components/KpiCard";
 import { Sparkline, SectionTitle } from "../components/ui";
 import { MetricTrend } from "../components/MetricTrend";
@@ -93,12 +92,12 @@ function DashboardDemo() {
   return (
     <div className="space-y-6 rounded-3xl bg-surface2 p-6">
       <div>
-        <p className="mb-2 text-xs font-medium text-muted">StatTile: one headline number, icon top right, a footer line. `dense` shrinks the number when any in the row is long; `loading` shows a skeleton.</p>
+        <p className="mb-2 text-xs font-medium text-muted">KpiCard as a headline tile (Overview): no comparison, a note line under the number. `dense` shrinks every number in the row when any is long; `loading` shows a skeleton.</p>
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatTile dense label="Total spend" icon="spend" value="Rp 17.333.250">across 3 clients</StatTile>
-          <StatTile dense label="Leads" icon="users" value="338">avg Rp 51.282 per lead</StatTile>
-          <StatTile dense label="Purchases" icon="chart" value="26" loading />
-          <StatTile dense label="Open alerts" icon="alert" value="2">1 client affected</StatTile>
+          <KpiCard dense label="Total spend" value="Rp 17.333.250" current={null} previous={null} direction="neutral" compare={false} note={{ text: "across 3 clients", tone: "muted" }} />
+          <KpiCard dense label="Leads" value="338" current={null} previous={null} direction="higher-better" compare={false} note={{ text: "CPL Rp 51.282", tone: "muted" }} />
+          <KpiCard dense label="Purchases" value="26" current={null} previous={null} direction="higher-better" compare={false} loading />
+          <KpiCard dense label="Open alerts" value="2" current={null} previous={null} direction="lower-better" compare={false} note={{ text: "1 client affected", tone: "crit" }} />
         </div>
       </div>
       <div>
@@ -462,7 +461,7 @@ export function Styleguide() {
         <PageStructureDemo />
       </Section>
 
-      <Section title="Dashboard tiles and charts" note="Bento is the white tile every dashboard widget sits in. Numbers go in StatTile (headline) or KpiCard (with change); charts show one unit at a time. Long numbers: shrink every number in the row together, never truncate one.">
+      <Section title="Dashboard tiles and charts" note="Bento is the white tile every dashboard widget sits in. Every number goes in KpiCard (with or without change); charts show one unit at a time. Long numbers: shrink every number in the row together, never truncate one.">
         <DashboardDemo />
       </Section>
 

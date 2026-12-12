@@ -9,9 +9,10 @@ import { useClientScope } from "../context/ClientScope";
 import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { api, useApi } from "../lib/api";
-import { presetByKey, todayJakarta, type DateRange } from "../lib/dates";
+import { todayJakarta } from "../lib/dates";
+import { useSharedRange } from "../lib/range";
 import { fmtCompact, fmtDay, fmtDigits, fmtDayFull, fmtPct, fmtRp } from "../lib/format";
-import { DateRangePicker } from "../components/DateRangePicker";
+import { RangeBar } from "../components/RangeBar";
 import { KpiCard } from "../components/KpiCard";
 import { AdReportImport } from "../components/AdReportImport";
 import { CardSkeleton, ErrorState, SectionTitle } from "../components/ui";
@@ -46,7 +47,8 @@ type Entry = {
 
 
 export function Spend() {
-  const [range, setRange] = useState<DateRange>(presetByKey("month"));
+  const period = useSharedRange();
+  const { range } = period;
   const { clientId: scopeId, clients: scopeClients } = useClientScope();
   const [companyWide, setCompanyWide] = useState(false);
   const clientId = companyWide ? "none" : scopeId ? String(scopeId) : "";
@@ -115,7 +117,7 @@ export function Spend() {
           </>
         }
       />
-      <DateRangePicker value={range} onChange={setRange} />
+      <RangeBar value={period} compare={false} />
 
       {summary.error ? (
         <ErrorState message={summary.error} onRetry={summary.reload} />
