@@ -256,7 +256,7 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
         for (const r of built) if (r.status === "new" && existing[r.sale_key!] === "deleted") { r.status = "dup_in_file"; r.reason = "Deleted by you earlier, not added again"; }
         for (const r of built) if (r.status === "new" && existing[r.sale_key!]) { r.status = "saved"; r.reason = existing[r.sale_key!] === "sent" ? "Already saved, sent to Meta" : "Already saved"; }
 
-        let planned = mode === "meta" ? planMeta(built, existing) : [];
+        let planned = mode === "meta" ? planMeta(built, existing, undefined, { cutoff: savedDest?.sent_elsewhere_until ?? null }) : [];
         if (mode === "meta" && planned.length) {
           // the Meta ledger may know a booking even if the sales table does not (e.g. an earlier test of the same file)
           const evs = await Promise.all(planned.map((u) => unitEvent(u, { datasetId, eventName, actionSource, currency })));
@@ -274,7 +274,7 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
         notify(e.message, "err");
       } finally { setBusy(null); }
     },
-    [clientId, mode, datasetId, eventName, actionSource, currency, test, notify]
+    [clientId, mode, datasetId, eventName, actionSource, currency, test, notify, savedDest?.sent_elsewhere_until]
   );
 
   const chosenSheets = (sel: Set<string>) => sheets.filter((s) => sel.has(s.name));
@@ -317,6 +317,7 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
       if (r.status === "new" || r.status === "saved") {
         if (r.meta === "no_contact") { c.noContact++; c.meta_none++; }
         else if (r.meta === "too_old") { c.tooOld++; c.meta_none++; }
+        else if (r.meta === "skip") c.meta_none++;
         else if (r.meta === "sent") c.sentRows++;
       }
     }
@@ -352,7 +353,9 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
       log.push(`Dashboard: ${fmtNum(inserted)} new sales saved${updated ? `, ${fmtNum(updated)} updated` : ""}.`);
 
       // 2. Meta
-      if (mode === "meta" && units.length) {
+      if (mode === "meta" && units.length && !test && !savedDest?.sent_elsewhere_until && !savedDest?.no_other_sender) {
+        log.push("Meta: not sent. First say on Send saved sales whether another tool also sends these sales to Meta, so nothing is counted twice.");
+      } else if (mode === "meta" && units.length) {
         const b = await api<{ id: number }>("/admin/conversions/batches", {
           method: "POST",
           body: { client_id: Number(clientId), dataset_id: datasetId, filename: fileName, is_test: test, test_event_code: test ? testCode.trim() : null },
@@ -365,7 +368,7 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
           sent += r.sent; failed += r.failed; uncertain += r.uncertain; skipped += r.skipped;
           if (r.error) err = r.error;
         }
-        log.push(`Meta${test ? " (test)" : ""}: ${sent} booking${sent === 1 ? "" : "s"} sent${skipped ? `, ${skipped} skipped (already known)` : ""}${failed ? `, ${failed} failed` : ""}${uncertain ? `, ${uncertain} unconfirmed` : ""}.${err ? " " + err : ""}`);
+        log.push(`Meta${test ? " (test)" : ""}: ${sent} booking${sent === 1 ? "" : "s"} sent${skipped ? `, ${skipped} skipped (already sent, cancelled or before the cutoff)` : ""}${failed ? `, ${failed} failed` : ""}${uncertain ? `, ${uncertain} unconfirmed` : ""}.${err ? " " + err : ""}`);
       }
     } catch (e: any) {
       log.push(`Stopped: ${e.message}`);
@@ -381,7 +384,7 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
   const shown = (rows ?? []).filter((r) => {
     if (filter === "all") return true;
     if (filter === "meta_send") return r.meta === "send" && units.some((u) => u.rows.includes(r));
-    if (filter === "meta_none") return r.meta === "no_contact" || r.meta === "too_old";
+    if (filter === "meta_none") return r.meta === "no_contact" || r.meta === "too_old" || r.meta === "skip";
     return r.status === filter;
   });
 

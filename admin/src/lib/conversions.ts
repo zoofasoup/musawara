@@ -338,7 +338,7 @@ export function parsePayStatus(raw: string): SaleRow["pay_status"] {
 export const MAX_AGE_DAYS = 62;
 
 export type SaleStatus = "new" | "saved" | "dup_in_file" | "invalid";
-export type MetaPlan = "send" | "sent" | "no_contact" | "too_old" | "already_event";
+export type MetaPlan = "send" | "sent" | "no_contact" | "too_old" | "already_event" | "skip";
 
 export type SaleRow = {
   sheet: string;
@@ -464,10 +464,24 @@ export type MetaUnit = {
  * Decide, per booking (or per person when there is no group column), what can go
  * to Meta: it needs a phone/email on some row, a sale within the last 62 days, and
  * must not have been sent already. Everything else stays dashboard-only, with a reason.
- * `savedState` = what the server already knows per sale key ('dashboard' | 'sent').
+ * `savedState` = what the server already knows per sale key ('dashboard' | 'sent' | 'cancelled' | 'deleted').
+ * `cutoff` = the day up to which another tool already sent this client's sales (YYYY-MM-DD): those never go again.
+ *
+ * A cancelled sale never goes, and neither does one before the cutoff. When some travellers of a booking already
+ * went to Meta (sent alone, before the booking was grouped), only the others are sent: their value and count.
  */
-export function planMeta(rows: SaleRow[], savedState: Record<string, string>, now = Math.floor(Date.now() / 1000)): MetaUnit[] {
-  const live = rows.filter((r) => r.sale_key && (r.status === "new" || r.status === "saved"));
+export function planMeta(
+  rows: SaleRow[], savedState: Record<string, string>, now = Math.floor(Date.now() / 1000), opt: { cutoff?: string | null } = {}
+): MetaUnit[] {
+  const live: SaleRow[] = [];
+  for (const r of rows) {
+    if (!r.sale_key || (r.status !== "new" && r.status !== "saved")) continue;
+    const st = savedState[r.sale_key];
+    if (r.pay_status === "cancelled" || st === "cancelled") { r.meta = "skip"; r.metaReason = "Cancelled, not sent to Meta"; continue; }
+    if (st === "deleted") { r.meta = "skip"; r.metaReason = "Deleted, not sent to Meta"; continue; }
+    if (opt.cutoff && r.date && r.date <= opt.cutoff) { r.meta = "skip"; r.metaReason = `Another tool already sent up to ${opt.cutoff}`; continue; }
+    live.push(r);
+  }
   const units = new Map<string, SaleRow[]>();
   for (const r of live) {
     const k = r.group_key ?? r.sale_key!;
@@ -483,16 +497,18 @@ export function planMeta(rows: SaleRow[], savedState: Record<string, string>, no
         if (!arr.includes(v) && arr.length < 5) arr.push(v);
       }
     }
-    const event_time = Math.max(...members.map((m) => m.time ?? 0));
-    const allSent = members.every((m) => savedState[m.sale_key!] === "sent");
+    const sentBefore = members.filter((m) => savedState[m.sale_key!] === "sent");
+    const toSend = members.filter((m) => savedState[m.sale_key!] !== "sent");
+    for (const m of sentBefore) { m.meta = "sent"; m.metaReason = "Already sent to Meta"; }
+    if (toSend.length === 0) continue;
+    const event_time = Math.max(...toSend.map((m) => m.time ?? 0));
     const hasContact = Boolean(user_data.ph || user_data.em);
     let plan: MetaPlan = "send", why = "";
-    if (allSent) { plan = "sent"; why = "Already sent to Meta"; }
-    else if (!hasContact) { plan = "no_contact"; why = "No phone or email in this booking"; }
+    if (!hasContact) { plan = "no_contact"; why = "No phone or email in this booking"; }
     else if (event_time < now - MAX_AGE_DAYS * 86400) { plan = "too_old"; why = `Older than ${MAX_AGE_DAYS} days`; }
-    for (const m of members) { m.meta = plan; m.metaReason = why; }
+    for (const m of toSend) { m.meta = plan; m.metaReason = why; }
     if (plan === "send") {
-      out.push({ unit_key, sale_keys: members.map((m) => m.sale_key!), value: members.reduce((s, m) => s + (m.value ?? 0), 0), count: members.length, event_time, user_data, rows: members });
+      out.push({ unit_key, sale_keys: toSend.map((m) => m.sale_key!), value: toSend.reduce((s, m) => s + (m.value ?? 0), 0), count: toSend.length, event_time, user_data, rows: toSend });
     }
   }
   return out;

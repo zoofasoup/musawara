@@ -176,3 +176,26 @@ test("the destination must be saved first, and the sender answer is validated", 
   assert.equal((await call("PUT", "/api/admin/conversions/settings/1/sender", { sent_elsewhere_until: null })).status, 200);
   assert.equal((await DB.prepare("SELECT sent_elsewhere_until FROM capi_settings WHERE client_id=1").first<any>()).sent_elsewhere_until, null);
 });
+
+test("an upload send follows the same rules: other senders, their cutoff, and sales cancelled in the app", async () => {
+  const { call, DB } = await setup();
+  const noon = (d: string) => Math.floor(Date.parse(`${d}T05:00:00Z`) / 1000);
+  const ev = (k: number, d: string) => ({
+    row_key: hex(5000 + k), event_name: "Purchase", event_time: noon(d), action_source: "physical_store", value: 1000, currency: "IDR",
+    order_id: null, num_items: 1, sale_keys: [hex(k)], user_data: { ph: [hex(7000 + k)] },
+  });
+  await DB.prepare("INSERT INTO sales (client_id,sale_key,sale_date,value,label,has_contact,meta_state,pay_status) VALUES (1,?,?,1000,'X',1,'dashboard','cancelled')").bind(hex(3), ago(2)).run();
+  const batch: any = await (await call("POST", "/api/admin/conversions/batches", { client_id: 1, dataset_id: "123456789012345", filename: "f.xlsx" })).json();
+  const send = (rows: any[]) => call("POST", `/api/admin/conversions/batches/${batch.id}/send`, { rows });
+  const meta = pretendMeta();
+  try {
+    assert.equal((await send([ev(1, ago(2))])).status, 409, "live upload without an answer about other senders");
+    assert.equal(meta.received.length, 0);
+    await DB.prepare("UPDATE capi_settings SET sent_elsewhere_until=? WHERE client_id=1").bind(ago(10)).run();
+    const r: any = await (await send([ev(1, ago(2)), ev(2, ago(10)), ev(3, ago(2))])).json();
+    assert.equal(r.sent, 1, "only the sale after the cutoff that is not cancelled");
+    assert.equal(r.skipped, 2);
+    assert.equal(meta.received.length, 1);
+    assert.equal(meta.received[0].body.data.length, 1);
+  } finally { meta.restore(); }
+});

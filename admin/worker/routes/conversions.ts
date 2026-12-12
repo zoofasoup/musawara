@@ -16,6 +16,7 @@ import { CAPI_TOKEN_KEY, getCapiToken, SEND_CHUNK } from "../lib/capi";
 import { ACTION_SOURCES, markSalesSent, sendEventRows, validateRow, type InRow } from "../lib/capiSend";
 import { fetchAccountInfo, getMetaToken, metaGetAll } from "../lib/meta";
 import { loadDest, planSaved, sendSaved } from "../lib/savedSend";
+import { ymdWib } from "../../src/lib/conversions.ts";
 import { canReachClient, reachClient, reachVia, requirePerm, scopeSql } from "../middleware";
 import type { Env, Vars } from "../types";
 
@@ -204,7 +205,32 @@ conv.post("/batches/:id/send", async (c) => {
     const bad = validateRow(r);
     if (bad) return c.json({ error: `Row rejected: ${bad}` }, 400);
   }
-  return c.json(await sendEventRows(c.env, token, batch, rows as InRow[]));
+  // Same rules as sending saved sales: a live send needs to know about other senders, nothing on or before their cutoff
+  // goes again, and a sale cancelled in the app never goes, whatever the browser planned.
+  let skipped = 0;
+  let keep = rows as InRow[];
+  if (!batch.is_test) {
+    const s = await c.env.DB.prepare("SELECT sent_elsewhere_until, no_other_sender FROM capi_settings WHERE client_id=?").bind(batch.client_id)
+      .first<{ sent_elsewhere_until: string | null; no_other_sender: number }>();
+    if (!s?.sent_elsewhere_until && !s?.no_other_sender) {
+      return c.json({ error: "Say first whether another tool also sends these sales to Meta (a date it already sent up to, or that nothing else sends), so nothing is counted twice." }, 409);
+    }
+    const cutoff = s.sent_elsewhere_until;
+    if (cutoff) keep = keep.filter((r) => (ymdWib(r.event_time) > cutoff ? true : (skipped++, false)));
+  }
+  const keys = [...new Set(keep.flatMap((r) => r.sale_keys ?? []))];
+  const cancelled = new Set<string>();
+  for (let i = 0; i < keys.length; i += 90) {
+    const part = keys.slice(i, i + 90);
+    const res = await c.env.DB.prepare(
+      `SELECT sale_key FROM sales WHERE client_id=? AND pay_status='cancelled' AND sale_key IN (${part.map(() => "?").join(",")})`
+    ).bind(batch.client_id, ...part).all<{ sale_key: string }>();
+    res.results.forEach((r) => cancelled.add(r.sale_key));
+  }
+  if (cancelled.size) keep = keep.filter((r) => ((r.sale_keys ?? []).some((k) => cancelled.has(k)) ? (skipped++, false) : true));
+  if (keep.length === 0) return c.json({ sent: 0, failed: 0, uncertain: 0, skipped });
+  const res = await sendEventRows(c.env, token, batch, keep);
+  return c.json({ ...res, skipped: res.skipped + skipped });
 });
 
 /** Settle rows stuck in 'sending' after the user checked Events Manager. */
@@ -251,12 +277,13 @@ conv.post("/sales/check", async (c) => {
   for (let i = 0; i < keys.length; i += 90) {
     const part = keys.slice(i, i + 90);
     const res = await c.env.DB.prepare(
-      `SELECT sale_key, meta_state, deleted_at FROM sales WHERE client_id=? AND sale_key IN (${part.map(() => "?").join(",")})`
+      `SELECT sale_key, meta_state, deleted_at, pay_status FROM sales WHERE client_id=? AND sale_key IN (${part.map(() => "?").join(",")})`
     )
       .bind(client_id, ...part)
-      .all<{ sale_key: string; meta_state: string; deleted_at: string | null }>();
+      .all<{ sale_key: string; meta_state: string; deleted_at: string | null; pay_status: string | null }>();
     // "deleted" tells the upload not to bring a sale back that was removed by hand
-    for (const r of res.results) existing[r.sale_key] = r.deleted_at ? "deleted" : r.meta_state;
+    // "cancelled" (set in the app) keeps it from Meta even when the file still says paid; once sent, it stays "sent"
+    for (const r of res.results) existing[r.sale_key] = r.deleted_at ? "deleted" : r.meta_state !== "sent" && r.pay_status === "cancelled" ? "cancelled" : r.meta_state;
   }
   return c.json({ existing });
 });
