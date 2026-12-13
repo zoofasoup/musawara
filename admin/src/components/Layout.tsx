@@ -47,7 +47,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     user?.client_id
         ? [
             { to: `/c/${user.client_id}`, label: "Overview", icon: "chart" },
-            { to: `/c/${user.client_id}/creatives`, label: "Creatives", icon: "image" },
+            { to: `/c/${user.client_id}/creatives`, label: "Ads", icon: "image" },
             { to: `/c/${user.client_id}/report`, label: "Report", icon: "chart" },
             { to: `/c/${user.client_id}/approvals`, label: "Approvals", icon: "checkCircle" },
             { to: `/c/${user.client_id}/brand`, label: "Brand", icon: "building" },

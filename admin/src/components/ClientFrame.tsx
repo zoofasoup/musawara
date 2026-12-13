@@ -1,7 +1,7 @@
 // Frame around every page of one client: one frozen bar with the client's menu at the left and the client (with its last
 // sync) at the right, like the CRM. It stays on screen while the page scrolls.
-// The bar lists what the client HAS: Sales for the team, Organic only when an Instagram account is tracked,
-// Shopee only when a shop is connected. Working material (approvals, assets, brand, onboarding) sits under "More".
+// The bar has six fixed tabs (Overview, Ads, Sales, Content, Approvals, Brand) and "More" for the report, extra sales
+// sources, brand files and setup.
 // Pages inside it render underneath and keep their own content only.
 
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -43,36 +43,33 @@ export function ClientFrame() {
   const meta = useApi<Meta>(`/clients/${clientId}/meta`);
   const alerts = useApi<{ alerts: Alert[] }>(!admin || can("ads") ? `/clients/${clientId}/alerts` : null);
   const pending = useApi<{ requests: unknown[] }>(user?.role === "client" ? `/approvals/${clientId}/requests?status=pending` : null);
-  // what this client actually has (team only)
-  const organic = useApi<{ accounts: Array<{ client_id: number }> }>(can("content") ? "/admin/organic" : null);
+  // which sales sources this client has (team only)
   const shopee = useApi<{ connected: boolean }>(can("sales") ? `/shopee/status?client_id=${clientId}` : null);
 
   const jubelio = useApi<{ connected: boolean }>(can("sales") ? `/jubelio/status?client_id=${clientId}` : null);
 
   const open = alerts.data?.alerts.filter((a) => !a.acknowledged).length ?? 0;
   const base = `/c/${clientId}`;
-  const approvals: Tab = { to: `${base}/approvals`, label: "Approvals", badge: pending.data?.requests.length, tone: "accent" };
-  const brand: Tab = { to: `${base}/brand`, label: "Brand knowledge" };
-  const hasOrganic = can("content") && !!organic.data?.accounts.some((a) => a.client_id === clientId);
+  const approvals: Tab = { to: `${base}/approvals`, label: "Approvals", icon: "checkCircle", badge: pending.data?.requests.length, tone: "accent" };
   const hasShopee = can("sales") && !!shopee.data?.connected;
+  // Six fixed tabs (audit 2026-12-12, 3a), the same for every client, so a tab never moves: Overview, Ads, Sales, Content,
+  // Approvals, Brand. A role sees the ones it can open. Content opens the Instagram connect step until an account is tracked.
   const tabs: Tab[] = [
-    ...(!admin || can("ads") ? [{ to: base, label: "Overview", icon: "chart" as const, end: true }, { to: `${base}/creatives`, label: "Ads", icon: "image" as const, badge: open, tone: "crit" as const }] : []),
+    ...(can("ads") ? [{ to: base, label: "Overview", icon: "chart" as const, end: true }, { to: `${base}/creatives`, label: "Ads", icon: "image" as const, badge: open, tone: "crit" as const }] : []),
     ...(can("sales") ? [{ to: `${base}/sales`, label: "Sales", icon: "spend" as const }] : []),
-    ...(hasOrganic ? [{ to: `${base}/organic`, label: "Organic", icon: "camera" as const }] : []),
-    ...(can("sales") && jubelio.data?.connected ? [{ to: `${base}/orders`, label: "Orders", icon: "board" as const }] : []),
-    ...(hasShopee ? [{ to: `${base}/shopee`, label: "Shopee", icon: "tag" as const }] : []),
+    ...(can("content") ? [{ to: `${base}/organic`, label: "Content", icon: "camera" as const }] : []),
+    ...(can("approvals") ? [approvals] : []),
+    { to: `${base}/brand`, label: "Brand", icon: "building" },
   ];
-  // A source this client has not connected yet has no tab of its own; its setup page is reached from here.
-  const more: Tab[] = admin
-    ? [
-        ...(can("approvals") ? [approvals] : []),
-        ...(can("content") ? [{ to: `${base}/assets`, label: "Assets" }] : []),
-        brand,
-        ...(can("settings") ? [{ to: `${base}/onboarding`, label: "Onboarding" }] : []),
-        ...(can("settings") && !hasOrganic && organic.data ? [{ to: `${base}/organic`, label: "Connect Instagram" }] : []),
-        ...(can("sales") && !hasShopee && shopee.data ? [{ to: `${base}/shopee`, label: "Connect Shopee" }] : []),
-      ]
-    : [];
+  // Everything else under "More": the report, the sales sources that get folded into Sales later (audit PR 8), the brand
+  // files (folded into Brand, PR 12) and setup.
+  const more: Tab[] = [
+    ...(can("ads") ? [{ to: `${base}/report`, label: "Report" }] : []),
+    ...(can("sales") && jubelio.data?.connected ? [{ to: `${base}/orders`, label: "Orders" }] : []),
+    ...(can("sales") && shopee.data ? [{ to: `${base}/shopee`, label: hasShopee ? "Shopee" : "Connect Shopee" }] : []),
+    ...(can("content") ? [{ to: `${base}/assets`, label: "Brand files" }] : []),
+    ...(can("settings") ? [{ to: `${base}/onboarding`, label: "Onboarding" }] : []),
+  ];
   const moreOn = more.find((t) => pathname === t.to || pathname.startsWith(t.to + "/"));
 
   // Client logins already have their own top menu (Layout), so for them this frame is only the scope.
