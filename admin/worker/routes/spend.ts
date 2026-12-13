@@ -90,7 +90,9 @@ spend.post("/entries", async (c) => {
   if (!CATEGORIES.includes(b.category ?? "ads")) return c.json({ error: "Invalid category" }, 400);
   if (typeof b.date !== "string" || !YMD.test(b.date)) return c.json({ error: "Invalid date" }, 400);
   if (!Number.isFinite(amount) || amount <= 0) return c.json({ error: "Amount must be greater than 0" }, 400);
-  if (clientId === null ? c.get("user").client_ids !== null : !canReachClient(c.get("user"), clientId)) {
+  // Cost is always for one client (owner decision 2026-12-12): company-wide rows from before stay readable, no new ones.
+  if (clientId === null) return c.json({ error: "Choose a client" }, 400);
+  if (!canReachClient(c.get("user"), clientId)) {
     return c.json({ error: "Forbidden" }, 403);
   }
   if (clientId !== null) {
@@ -126,8 +128,9 @@ spend.post("/import", async (c) => {
   // A report that covers a period (a month's total) replaces everything an earlier import wrote inside that period.
   const period = b.from !== undefined || b.to !== undefined;
   if (period && !(YMD.test(b.from) && YMD.test(b.to) && rows.every((r) => r.date >= b.from && r.date <= b.to))) return c.json({ error: "Every date must lie inside the period." }, 400);
-  if (clientId === null ? c.get("user").client_ids !== null : !canReachClient(c.get("user"), clientId)) return c.json({ error: "Forbidden" }, 403);
-  if (clientId !== null && !(await c.env.DB.prepare("SELECT 1 FROM clients WHERE id=?").bind(clientId).first())) return c.json({ error: "Unknown client" }, 400);
+  if (clientId === null) return c.json({ error: "Choose a client" }, 400);
+  if (!canReachClient(c.get("user"), clientId)) return c.json({ error: "Forbidden" }, 403);
+  if (!(await c.env.DB.prepare("SELECT 1 FROM clients WHERE id=?").bind(clientId).first())) return c.json({ error: "Unknown client" }, 400);
 
   // a period's total is stored as an even share per day, marked as an estimate
   const days = period && rows.length === 1 ? spreadOverDays(rows[0], b.from, b.to) : rows;

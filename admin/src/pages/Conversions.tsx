@@ -179,7 +179,8 @@ const DASH: Record<SaleRow["status"], { label: string; tone: Tone }> = {
 };
 type Filter = "all" | "new" | "saved" | "dup_in_file" | "invalid" | "meta_send" | "meta_none";
 
-export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
+/** `inputOnly`: the upload and the send, without the page title and the read views (Data input page). */
+export function Conversions({ clientId: fixedId, inputOnly = false }: { clientId?: number; inputOnly?: boolean } = {}) {
   const { notify, node } = useNotify();
   const clients = useApi<{ clients: any[] }>("/admin/clients");
   const conf = useApi<Settings>("/admin/conversions/settings");
@@ -397,7 +398,7 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
 
   return (
     <div className="max-w-4xl space-y-9 pb-24">
-      <PageHeader title="Sales" subtitle="Upload real closings from a CSV or Excel file. They feed Purchases, CPA and ROAS on the dashboard, and can also be sent to Meta as offline conversions. Re-uploading never duplicates anything." />
+      {!inputOnly && <PageHeader title="Sales" subtitle="Upload real closings from a CSV or Excel file. They feed Purchases, CPA and ROAS on the dashboard, and can also be sent to Meta as offline conversions. Re-uploading never duplicates anything." />}
 
       <Step n={1} title={fixedId ? "What to do" : "Client and what to do"} hint="Dashboard only is the default. Sending to Meta is optional." done={ready}>
         <Panel className="space-y-3 p-4">
@@ -611,6 +612,7 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
         </section>
       )}
 
+      {!inputOnly && <>
       <section className="space-y-3">
         <h2 className="text-base font-bold text-ink">Saved sales</h2>
         <SavedSales clientId={clientId} refreshKey={refreshKey} notify={notify} onChanged={() => setRefreshKey((k) => k + 1)} />
@@ -620,6 +622,7 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
         <h2 className="text-base font-bold text-ink">Meta send history</h2>
         <History refreshKey={refreshKey} />
       </section>
+      </>}
       {node}
     </div>
   );

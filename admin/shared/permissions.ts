@@ -53,7 +53,7 @@ export function homePathFor(role: StaffRole | null | undefined): string {
 export function featureForPath(path: string): Feature | null {
   const p = path.replace(/\/+$/, "") || "/";
   if (p === "/") return "ads";
-  if (/^\/(spend)(\/|$)/.test(p)) return "spend";
+  if (/^\/(input|spend)(\/|$)/.test(p)) return "spend";
   if (/^\/(crm)(\/|$)/.test(p)) return "crm";
   if (/^\/(planning|board|projects|today)(\/|$)/.test(p)) return "content";
   if (/^\/approvals(\/|$)/.test(p)) return "approvals";

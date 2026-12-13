@@ -24,7 +24,7 @@ const CONTENT: Item = { to: "/planning", label: "Content", icon: "clock" };
 const APPROVALS: Item = { to: "/approvals", label: "Approvals", icon: "checkCircle" };
 const PROJECTS: Item = { to: "/projects", label: "Projects", icon: "chart" };
 const CRM: Item = { to: "/crm", label: "CRM", icon: "users" };
-const INPUT: Item = { to: "/spend", label: "Data input", icon: "spend" };
+const INPUT: Item = { to: "/input", label: "Data input", icon: "spend" };
 const GROUPS: { label: string; items: Item[] }[] = [
   { label: "Work", items: [HOME, TASKS, CLIENTS] },
   { label: "Production", items: [CONTENT, APPROVALS, PROJECTS] },

@@ -52,16 +52,16 @@ for (const source of ["shopee", "tiktok", "tokopedia", "other"]) {
   });
 }
 
-test("the same days saved as company-wide, or under a client, are pointed out and never deleted", async () => {
+test("company-wide days saved before clients became required are pointed out and never deleted", async () => {
   const { post, DB } = await setup();
   const rows = [{ date: "2026-09-05", amount: 80 }];
-  assert.equal((await post(1, { source: "shopee", client_id: null, rows })).status, 200);
+  await DB.prepare("INSERT INTO spend_entries (client_id,source,category,date,amount,note) VALUES (NULL,'shopee','ads','2026-09-05',80,'Imported from ad report')").run();
   const asClient = await post(1, { source: "shopee", client_id: 1, rows });
   assert.equal(asClient.status, 409);
   assert.deepEqual(((await asClient.json()) as any).other, { days: 1, total: 80 });
   assert.equal((await post(1, { source: "shopee", client_id: 1, rows, overlap: "replace" })).status, 200);
   assert.equal((await DB.prepare("SELECT COUNT(*) n FROM spend_entries WHERE source='shopee'").first<any>()).n, 2);
-  assert.equal((await post(1, { source: "shopee", client_id: null, rows })).status, 409);
+  assert.equal((await post(1, { source: "shopee", client_id: null, rows })).status, 400, "no new company-wide cost");
   assert.equal((await post(2, { source: "shopee", client_id: 1, rows })).status, 200, "someone limited to a client is not told about company-wide cost");
 });
 
@@ -76,7 +76,7 @@ test("bad input and other people's clients are refused", async () => {
     { source: "tiktok", client_id: 99, rows: [{ date: "2026-09-01", amount: 1 }] },
   ]) assert.equal((await post(1, body)).status, 400, JSON.stringify(body));
   assert.equal((await post(2, { source: "tiktok", client_id: 2, rows: [{ date: "2026-09-01", amount: 1 }] })).status, 403);
-  assert.equal((await post(2, { source: "tiktok", client_id: null, rows: [{ date: "2026-09-01", amount: 1 }] })).status, 403);
+  assert.equal((await post(2, { source: "tiktok", client_id: null, rows: [{ date: "2026-09-01", amount: 1 }] })).status, 400);
   assert.deepEqual(await rows(), ["2026-09-01:7"]);
 });
 
@@ -94,4 +94,15 @@ test("a period's total is spread per day, replaces what was imported inside it, 
   assert.equal((await one("SELECT COUNT(*) n FROM spend_entries WHERE date='2026-09-01'")).n, 1, "other entries stay");
   assert.equal((await post(1, { ...month("2026-11-30", 1), from: "2026-12-01" })).status, 400, "rows must lie inside the period");
   assert.equal((await post(1, { source: "tiktok", client_id: 1, rows: [{ date: "2026-11-01", amount: 1, revenue: -2 }] })).status, 400);
+});
+
+test("typed spend needs a client: no new company-wide cost", async () => {
+  const { DB } = await setup();
+  const env: any = { DB, JWT_SECRET: "test-secret" };
+  const add = async (client_id: unknown) =>
+    app.request(HOST + "/api/admin/spend/entries", { method: "POST", headers: { "content-type": "application/json", cookie: await sessionCookie(env, 1, HOST) }, body: JSON.stringify({ source: "shopee", category: "ads", date: "2026-09-03", amount: 5, client_id }) }, env);
+  assert.equal((await add(null)).status, 400);
+  assert.equal((await add("")).status, 400);
+  assert.equal((await add(1)).status, 200);
+  assert.equal((await DB.prepare("SELECT COUNT(*) n FROM spend_entries WHERE client_id IS NULL").first<any>()).n, 0);
 });

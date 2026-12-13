@@ -128,7 +128,7 @@ export function PlatformOverview({ clientId, period, targetCpa, marginPct, reloa
           {estimated.length > 0 && <p>{estimated.map((k) => PLATFORM_NAME[k]).join(" and ")}: the report only gives monthly totals, spread evenly per day, so parts of a month are estimates.</p>}
           {data.samples.orders > 0 && <p>Not counted as sales: {fmtNum(data.samples.orders)} free affiliate samples, listed at {fmtRp(data.samples.value)}.</p>}
           {data.jubelio?.last_sync_at && <p>Orders last synced {fmtDateTime(data.jubelio.last_sync_at)}.</p>}
-          <p><Link to="/spend" className="font-medium text-musawara-ink underline">Add Shopee or TikTok ad reports on the Spend page</Link></p>
+          <p><Link to="/input?tab=report" className="font-medium text-musawara-ink underline">Add Shopee or TikTok ad reports in Data input</Link></p>
         </div>
         {data.jubelio?.last_error && <Callout tone="crit" compact>The last order sync failed: {data.jubelio.last_error}</Callout>}
       </Bento>

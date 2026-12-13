@@ -8,7 +8,9 @@ export const LANGS: Lang[] = ["en", "id"];
 
 export const ID: Record<string, string> = {
   // navigation
-  Home: "Beranda", "My tasks": "Tugasku", Content: "Konten", Production: "Produksi", Selling: "Penjualan", "Data input": "Input data", "Brand files": "File brand", List: "Daftar",
+  Home: "Beranda", "My tasks": "Tugasku", Content: "Konten", Production: "Produksi", Selling: "Penjualan", "Data input": "Input data", "Brand files": "File brand", "Ad spend": "Biaya iklan", "Ad report": "Laporan iklan",
+  "Enter ad spend, import ad reports and upload sales for the chosen client.": "Masukkan biaya iklan, impor laporan iklan dan upload penjualan untuk klien yang dipilih.",
+  "Choose a client first": "Pilih klien dulu", List: "Daftar",
   "Clients that need attention: how each one's ads are doing in the chosen period.": "Klien yang butuh perhatian: hasil iklan masing-masing pada periode yang dipilih.",
   "Enter ad spend and marketplace costs for the chosen client.": "Masukkan biaya iklan dan biaya marketplace untuk klien yang dipilih.",
   Work: "Kerja", Tools: "Alat", Overview: "Ringkasan", Clients: "Klien", Client: "Klien", Approvals: "Persetujuan", "Content Plan": "Rencana Konten", Tasks: "Tugas", Board: "Papan", Planning: "Perencanaan",

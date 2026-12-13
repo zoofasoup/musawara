@@ -25,7 +25,7 @@ const AdminSettings = lazy(() => import("./pages/AdminSettings").then((m) => ({ 
 const BrandKnowledge = lazy(() => import("./pages/BrandKnowledge").then((m) => ({ default: m.BrandKnowledge })));
 const Onboarding = lazy(() => import("./pages/Onboarding").then((m) => ({ default: m.Onboarding })));
 const Clients = lazy(() => import("./pages/Clients").then((m) => ({ default: m.Clients })));
-const Spend = lazy(() => import("./pages/Spend").then((m) => ({ default: m.Spend })));
+const Input = lazy(() => import("./pages/Input").then((m) => ({ default: m.Input })));
 const Board = lazy(() => import("./pages/Board").then((m) => ({ default: m.Board })));
 const Conversions = lazy(() => import("./pages/Conversions").then((m) => ({ default: m.Conversions })));
 const Planning = lazy(() => import("./pages/Planning").then((m) => ({ default: m.Planning })));
@@ -96,7 +96,7 @@ function RootRedirect() {
 const PAGES = [
   () => import("./pages/AdminHome"), () => import("./pages/ClientDashboard"), () => import("./pages/CreativeView"),
   () => import("./pages/Approvals"), () => import("./pages/Assets"), () => import("./pages/BrandKnowledge"), () => import("./pages/ClientReport"),
-  () => import("./pages/Onboarding"), () => import("./pages/Spend"), () => import("./pages/SalesGrid"), () => import("./pages/Conversions"), () => import("./pages/Clients"),
+  () => import("./pages/Onboarding"), () => import("./pages/Input"), () => import("./pages/SalesGrid"), () => import("./pages/Conversions"), () => import("./pages/Clients"),
   () => import("./pages/Planning"), () => import("./pages/Board"), () => import("./pages/Shopee"), () => import("./pages/Organic"),
   () => import("./pages/AdminSettings"), () => import("./pages/Profile"), () => import("./pages/crm/CrmInbox"), () => import("./pages/crm/CrmContacts"),
 ];
@@ -169,7 +169,8 @@ export function App() {
                 <Route path="/conversions" element={<ScopedRedirect to="sales" />} />
               </Route>
               <Route element={<Needs feature="spend" />}>
-                <Route path="/spend" element={<Spend />} />
+                <Route path="/input" element={<Input />} />
+                <Route path="/spend" element={<Navigate to="/input" replace />} />
               </Route>
               <Route element={<Needs feature="approvals" />}>
                 <Route path="/approvals" element={<TeamApprovals />} />

@@ -18,7 +18,7 @@ function gateBefore(index: number, source = app): string | null {
 
 test("team pages are only routed inside the gate for their feature", () => {
   const expected: Array<[string, string]> = [
-    ["/styleguide", "settings"], ["/settings", "settings"], ["/spend", "spend"], ["/planning", "content"], ["/board", "content"],
+    ["/styleguide", "settings"], ["/settings", "settings"], ["/input", "spend"], ["/spend", "spend"], ["/planning", "content"], ["/board", "content"],
     ["/approvals", "approvals"], ["/crm/inbox", "crm"], ["/shopee", "sales"], ["/conversions", "sales"], ["/clients", "staff"],
   ];
   for (const [path, feature] of expected) {

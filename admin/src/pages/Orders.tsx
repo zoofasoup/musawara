@@ -65,7 +65,7 @@ export function Orders() {
                   rows={d.months.map((m) => [monthName(m.month), ...d.sources.map((s) => (m.spend[s] ? fmtRp(m.spend[s]) : "–")), m.spend_total ? fmtRp(m.spend_total) : "–", m.spend_total ? `${(m.value / m.spend_total).toFixed(2)}×` : "–"])} />
                 <p className="px-3 pb-2 pt-1 text-xs text-muted">
                   ROAS compares all sales with all spend of the month; it does not say which ad caused which order. Meta spend syncs by itself.
-                  Type Shopee, TikTok and Tokopedia spend on the <Link to="/spend" className="underline">Spend page</Link>.
+                  Type Shopee, TikTok and Tokopedia spend on the <Link to="/input" className="underline">Data input page</Link>.
                 </p>
               </Panel>
             </>
