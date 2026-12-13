@@ -105,8 +105,8 @@ export function Spend() {
   return (
     <div className="space-y-8">
       <PageHeader
-        title="Spend"
-        subtitle="Ad spend and marketplace costs for the chosen client."
+        title="Data input"
+        subtitle="Enter ad spend and marketplace costs for the chosen client."
         actions={
           <>
             <ClientFilter />

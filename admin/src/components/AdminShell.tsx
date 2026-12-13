@@ -11,35 +11,37 @@ import { Sheet } from "./kit";
 import { glassCls } from "../lib/glass";
 import { useT } from "../context/LangContext";
 import { LangSwitch } from "./LangSwitch";
-import { featureForPath } from "../../shared/permissions";
+import { featureForPath, type StaffRole } from "../../shared/permissions";
 import { userCan } from "../lib/can";
 import { CRM_ONLY, PRODUCT_NAME } from "../lib/product";
 
-type Item = { to: string; label: string; icon: IconName; end?: boolean };
+type Item = { to: string; label: string; icon: IconName; end?: boolean; also?: string[] };
+/** The menu (audit 2026-12-12, 3a): eight places in four groups of at most three. Labels are English keys; lib/i18n.ts gives the Indonesian. */
+const HOME: Item = { to: "/", label: "Home", icon: "home", end: true };
+const TASKS: Item = { to: "/today", label: "My tasks", icon: "check", also: ["/board"] };
+const CLIENTS: Item = { to: "/clients", label: "Clients", icon: "building", also: ["/c"] };
+const CONTENT: Item = { to: "/planning", label: "Content", icon: "clock" };
+const APPROVALS: Item = { to: "/approvals", label: "Approvals", icon: "checkCircle" };
+const PROJECTS: Item = { to: "/projects", label: "Projects", icon: "chart" };
+const CRM: Item = { to: "/crm", label: "CRM", icon: "users" };
+const INPUT: Item = { to: "/spend", label: "Data input", icon: "spend" };
 const GROUPS: { label: string; items: Item[] }[] = [
-  {
-    label: "Work",
-    items: [
-      { to: "/", label: "Overview", icon: "home", end: true },
-      { to: "/clients", label: "Clients", icon: "building" },
-      { to: "/approvals", label: "Approvals", icon: "checkCircle" },
-      { to: "/projects", label: "Projects", icon: "chart" },
-      { to: "/today", label: "Today", icon: "check" },
-      { to: "/planning", label: "Content Plan", icon: "clock" },
-      { to: "/board", label: "Tasks", icon: "board" },
-    ],
-  },
-  {
-    label: "Tools",
-    items: [
-      { to: "/spend", label: "Spend", icon: "spend" },
-      { to: "/crm", label: "CRM", icon: "users" },
-    ],
-  },
+  { label: "Work", items: [HOME, TASKS, CLIENTS] },
+  { label: "Production", items: [CONTENT, APPROVALS, PROJECTS] },
+  { label: "Selling", items: [CRM] },
+  { label: "Data", items: [INPUT] },
 ];
 const SETTINGS: Item = { to: "/settings", label: "Settings", icon: "sliders" };
-/** The destinations used all day get a phone tab (up to four of the ones this role has); everything else is in the menu at the top right. */
-const PHONE_FIRST: Item[] = [GROUPS[0].items[0], GROUPS[0].items[1], GROUPS[0].items[2], GROUPS[1].items[1]];
+/** Phone tabs per role: the four places that role uses all day, in order. Anything the role cannot open is skipped and
+ *  the rest of the menu fills up to four; everything else is in the menu at the top right. */
+const PHONE_BY_ROLE: Record<StaffRole, Item[]> = {
+  owner: [HOME, CLIENTS, TASKS, CRM],
+  ads: [HOME, CLIENTS, INPUT],
+  content: [TASKS, CONTENT, APPROVALS, CLIENTS],
+  crm: [CRM, CLIENTS],
+};
+const onItem = (i: Item, pathname: string) =>
+  i.to === "/" ? pathname === "/" : [i.to, ...(i.also ?? [])].some((to) => pathname === to || pathname.startsWith(to + "/"));
 
 /** Only what this person's role can open: the sidebar, the phone tabs and the menu never show a door that is locked. */
 function useNav() {
@@ -51,7 +53,7 @@ function useNav() {
       return f === null || userCan(user, f);
     };
     const groups = GROUPS.map((g) => ({ ...g, items: g.items.filter(open) })).filter((g) => g.items.length);
-    const first = PHONE_FIRST.filter(open);
+    const first = (user?.staff_role ? PHONE_BY_ROLE[user.staff_role] : []).filter(open);
     const rest = groups.flatMap((g) => g.items).filter((i) => !first.includes(i));
     return { groups, tabs: [...first, ...rest].slice(0, 4), settings: userCan(user, "settings") };
   }, [user]);
@@ -64,13 +66,13 @@ const linkCls = (active: boolean) =>
 
 /** Name of the current area, for the slim phone top bar. */
 const PAGE_TITLE = (pathname: string) => {
-  if (pathname.startsWith("/c/")) return "Clients";
-  const hit = GROUPS.flatMap((g) => g.items).find((i) => (i.to === "/" ? pathname === "/" : pathname === i.to || pathname.startsWith(i.to + "/")));
+  const hit = GROUPS.flatMap((g) => g.items).find((i) => onItem(i, pathname));
   return hit?.label ?? (pathname.startsWith("/settings") ? "Settings" : pathname.startsWith("/profile") ? "Profile" : "");
 };
 
 function NavGroups({ onNavigate, collapsed = false }: { onNavigate?: () => void; collapsed?: boolean }) {
   const t = useT();
+  const { pathname } = useLocation();
   const { groups } = useNav();
   return (
     <>
@@ -80,7 +82,7 @@ function NavGroups({ onNavigate, collapsed = false }: { onNavigate?: () => void;
           {collapsed ? <div className="flex h-5 items-center px-2"><div className="w-full border-t border-border" /></div> : <p className="flex h-5 items-center px-3 text-xs font-medium text-muted">{t(g.label)}</p>}
           <div className="space-y-0.5">
             {g.items.map((i) => (
-              <NavLink key={i.to} to={i.to} end={i.end} onClick={onNavigate} title={collapsed ? t(i.label) : undefined} aria-label={collapsed ? t(i.label) : undefined} className={({ isActive }) => `${linkCls(isActive)} ${collapsed ? "justify-center px-0" : ""}`}>
+              <NavLink key={i.to} to={i.to} end={i.end} onClick={onNavigate} title={collapsed ? t(i.label) : undefined} aria-label={collapsed ? t(i.label) : undefined} className={() => `${linkCls(onItem(i, pathname))} ${collapsed ? "justify-center px-0" : ""}`}>
                 <Icon name={i.icon} className="h-4 w-4 shrink-0" />
                 {!collapsed && t(i.label)}
               </NavLink>
@@ -95,8 +97,8 @@ function NavGroups({ onNavigate, collapsed = false }: { onNavigate?: () => void;
 /** "Work › Planning": where you are, in a pill above the page (tablet and up). */
 function Crumb({ pathname }: { pathname: string }) {
   const t = useT();
-  const hit = GROUPS.flatMap((g) => g.items.map((i) => ({ group: g.label, item: i }))).find(({ item }) => (item.to === "/" ? pathname === "/" : pathname === item.to || pathname.startsWith(item.to + "/")));
-  const crumbs = pathname.startsWith("/c/") ? ["Work", "Clients"] : hit ? [hit.group, hit.item.label] : pathname.startsWith("/settings") ? ["Settings"] : pathname.startsWith("/profile") ? ["Account", "Profile"] : [];
+  const hit = GROUPS.flatMap((g) => g.items.map((i) => ({ group: g.label, item: i }))).find(({ item }) => onItem(item, pathname));
+  const crumbs = hit ? [hit.group, hit.item.label] : pathname.startsWith("/settings") ? ["Settings"] : pathname.startsWith("/profile") ? ["Account", "Profile"] : [];
   if (!crumbs.length) return null;
   return (
     <nav aria-label="Breadcrumb" className="hidden px-6 pt-4 md:block">
@@ -141,9 +143,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
     await logout();
     navigate("/login");
   };
-  const onTab = (to: string) => (to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(to + "/") || (to === "/clients" && pathname.startsWith("/c/")));
   const { tabs: PHONE_TABS, settings: canSettings } = useNav();
-  const activeIdx = PHONE_TABS.findIndex((tab) => onTab(tab.to)); // -1 (Planning, Board, Spend, Settings...) hides the pill; those live in the menu at the top right
+  const activeIdx = PHONE_TABS.findIndex((tab) => onItem(tab, pathname)); // -1 (a place that is not one of this role's tabs, Settings...) hides the pill; those live in the menu at the top right
 
   return (
     <div className={`${crm ? "flex h-dvh flex-col overflow-hidden" : "min-h-screen"} transition-[padding] duration-200 md:py-3 md:pr-3 ${collapsed ? "md:pl-[5.5rem]" : "md:pl-[16.5rem]"}`}>
@@ -190,7 +191,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
       {/* Phone: slim top bar with the page name */}
       <header data-glass className={`${crm ? "relative shrink-0" : "sticky"} top-2 z-20 mx-3 mt-2 flex items-center gap-2 rounded-full py-1 pl-3 pr-1.5 md:hidden ${glassCls}`}>
-        <NavLink to="/" aria-label={CRM_ONLY ? PRODUCT_NAME : t("Overview")} className="inline-flex min-h-11 min-w-11 shrink-0 items-center"><Wordmark compact /></NavLink>
+        <NavLink to="/" aria-label={CRM_ONLY ? PRODUCT_NAME : t("Home")} className="inline-flex min-h-11 min-w-11 shrink-0 items-center"><Wordmark compact /></NavLink>
         <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{t(title)}</span>
         <LangSwitch compact className="min-h-11 w-11 shrink-0 !rounded-full px-0" />
         <button

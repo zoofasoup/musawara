@@ -9,6 +9,7 @@ import { useAuth } from "../../context/AuthContext";
 import { api, useApi } from "../../lib/api";
 import { ProjectChip, type Item } from "./shared";
 import { ItemRow } from "./ItemRow";
+import { TasksNav } from "../../components/TasksNav";
 
 type TodayItem = Item & { project_title: string | null; client_name: string };
 // The steps a person moves content through; Scheduled and Posted belong to Publish, so the button stops before them.
@@ -45,7 +46,8 @@ export function Today() {
   return (
     <div className="space-y-4">
       {node}
-      <PageHeader title="Today" subtitle="Late first, then today and the next seven days."
+      <TasksNav />
+      <PageHeader title="My tasks" subtitle="Late first, then today and the next seven days."
         actions={user?.staff_role === "owner" ? <Segmented label="Whose items" value={who} onChange={setWho} options={[{ value: "mine", label: "Mine" }, { value: "all", label: "Everyone" }]} /> : undefined} />
       {data.loading && !data.data ? <CardSkeleton lines={5} /> : items.length === 0 ? (
         <Empty icon="checkCircle" title="Nothing due" hint={who === "mine" ? "Nothing of yours is late or due this week. Items appear here when you are their owner and they have a date." : "Nothing is late or due this week."} />

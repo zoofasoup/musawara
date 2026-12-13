@@ -106,7 +106,7 @@ export function AdminHome() {
 
   return (
     <div>
-      <PageHeader title="Overview" subtitle="How each client's ads are doing in the chosen period, and what needs attention." actions={<RangeBar value={period} compare={false} />} />
+      <PageHeader title="Home" subtitle="Clients that need attention: how each one's ads are doing in the chosen period." actions={<RangeBar value={period} compare={false} />} />
 
       {m.clients.length === 0 ? (
         <Empty title="No clients yet" hint="Add your first client in Settings." />

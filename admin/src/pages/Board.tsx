@@ -6,6 +6,7 @@ import { Callout } from "../components/Callout";
 import { Input } from "@/components/ui/input";
 import { ClientFilter } from "../components/ClientFilter";
 import { PageHeader } from "../components/PageHeader";
+import { TasksNav } from "../components/TasksNav";
 import { useClientScope } from "../context/ClientScope";
 import { useState } from "react";
 import { api, useApi } from "../lib/api";
@@ -69,6 +70,7 @@ export function Board() {
 
   return (
     <div className="space-y-6">
+      <TasksNav />
       <PageHeader title="Tasks" subtitle="Tasks across clients, in four columns." actions={<ClientFilter />} />
 
       <form onSubmit={add} className="flex flex-wrap gap-2">
