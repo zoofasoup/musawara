@@ -36,9 +36,9 @@ const SETTINGS: Item = { to: "/settings", label: "Settings", icon: "sliders" };
  *  the rest of the menu fills up to four; everything else is in the menu at the top right. */
 const PHONE_BY_ROLE: Record<StaffRole, Item[]> = {
   owner: [HOME, CLIENTS, TASKS, CRM],
-  ads: [HOME, CLIENTS, INPUT],
+  ads: [HOME, CLIENTS, TASKS, INPUT],
   content: [TASKS, CONTENT, APPROVALS, CLIENTS],
-  crm: [CRM, CLIENTS],
+  crm: [CRM, TASKS, CLIENTS],
 };
 const onItem = (i: Item, pathname: string) =>
   i.to === "/" ? pathname === "/" : [i.to, ...(i.also ?? [])].some((to) => pathname === to || pathname.startsWith(to + "/"));

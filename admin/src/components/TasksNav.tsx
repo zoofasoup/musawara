@@ -1,11 +1,13 @@
-// "My tasks" has two views until they become one page (audit PR 9/10): the list of what is due (/today) and the task board (/board).
-// This switch sits on top of both so the board stays one tap away now that it has no menu item of its own.
+// "My tasks" has two views: the list of what is waiting on you (/today, every team role) and the task board (/board, content
+// roles). The switch sits on top of both; a role without the board sees no switch.
 import { NavLink } from "react-router-dom";
 import { PillNav, pillTabCls } from "./PillNav";
 import { useT } from "../context/LangContext";
+import { useCan } from "../lib/can";
 
 export function TasksNav() {
   const t = useT();
+  if (!useCan()("content")) return null;
   return (
     <PillNav label="My tasks" pinned={false} className="w-fit">
       <NavLink to="/today" className={({ isActive }) => pillTabCls(isActive)}>{t("List")}</NavLink>

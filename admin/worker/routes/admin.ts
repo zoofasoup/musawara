@@ -21,10 +21,12 @@ import conversions from "./conversions";
 import organic from "./organic";
 import publishSetup from "./publishSetup";
 import planning from "./planning";
+import myWork from "./myWork";
 
 const admin = new Hono<{ Bindings: Env; Variables: Vars }>();
 // Every route needs a team login; the role then decides which areas open. Every area below names its feature;
-// GET /clients is the one route open to every team member (scoped to their clients). Add new routes to a gate.
+// GET /clients and GET /my-work are open to every team member (scoped to their clients; my-work fills only the parts the
+// role has). Add new routes to a gate.
 admin.use("*", requireStaff);
 const gate = (feature: Parameters<typeof requirePerm>[0], ...paths: string[]) => {
   for (const p of paths) admin.use(p, requirePerm(feature));
@@ -51,6 +53,7 @@ admin.route("/conversions", conversions);
 admin.route("/organic", organic);
 admin.route("/publish", publishSetup);
 admin.route("/plan", planning);
+admin.route("/my-work", myWork);
 
 // Friendly names for common Meta action types (result-type picker).
 const ACTION_TYPE_LABELS: Record<string, string> = {

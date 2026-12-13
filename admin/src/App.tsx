@@ -161,6 +161,7 @@ export function App() {
               {/* Team only */}
               <Route element={<StaffOnly />}>
                 <Route path="/clients" element={<Clients />} />
+                <Route path="/today" element={<Today />} />
               </Route>
               <Route element={<Needs feature="settings" />}>
                 <Route path="/settings" element={<AdminSettings />} />
@@ -173,7 +174,6 @@ export function App() {
                 <Route path="/board" element={<Board />} />
                 <Route path="/projects" element={<Projects />} />
                 <Route path="/projects/:id" element={<ProjectDetail />} />
-                <Route path="/today" element={<Today />} />
                 <Route path="/organic" element={<ScopedRedirect to="organic" />} />
               </Route>
               <Route element={<Needs feature="sales" />}>
