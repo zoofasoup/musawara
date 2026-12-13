@@ -27,12 +27,10 @@ const Onboarding = lazy(() => import("./pages/Onboarding").then((m) => ({ defaul
 const Clients = lazy(() => import("./pages/Clients").then((m) => ({ default: m.Clients })));
 const Input = lazy(() => import("./pages/Input").then((m) => ({ default: m.Input })));
 const Board = lazy(() => import("./pages/Board").then((m) => ({ default: m.Board })));
-const Conversions = lazy(() => import("./pages/Conversions").then((m) => ({ default: m.Conversions })));
+const Sales = lazy(() => import("./pages/Sales").then((m) => ({ default: m.Sales })));
 const Planning = lazy(() => import("./pages/Planning").then((m) => ({ default: m.Planning })));
 const Styleguide = lazy(() => import("./pages/Styleguide").then((m) => ({ default: m.Styleguide })));
 const Profile = lazy(() => import("./pages/Profile").then((m) => ({ default: m.Profile })));
-const Orders = lazy(() => import("./pages/Orders").then((m) => ({ default: m.Orders })));
-const Shopee = lazy(() => import("./pages/Shopee").then((m) => ({ default: m.Shopee })));
 const Organic = lazy(() => import("./pages/Organic").then((m) => ({ default: m.Organic })));
 const ClientReport = lazy(() => import("./pages/ClientReport").then((m) => ({ default: m.ClientReport })));
 const ShareReport = lazy(() => import("./pages/ClientReport").then((m) => ({ default: m.ShareReport })));
@@ -54,12 +52,26 @@ function StaffOnly() {
 }
 
 /** Old address of a page that now lives under a client (/shopee, /organic ...): go to the chosen client's page, or pick a client. */
-function ScopedRedirect({ to }: { to: string }) {
+function ScopedRedirect({ to, source }: { to: string; source?: string }) {
   const { loading, singleId, clientId } = useClientScope();
   const { search } = useLocation();
   if (loading && clientId === null) return <CardSkeleton lines={3} />;
   const id = clientId ?? singleId;
-  return <Navigate to={id ? `/c/${id}/${to}${search}` : "/clients"} replace />;
+  return <Navigate to={id ? `/c/${id}/${to}${withSource(search, source)}` : "/clients"} replace />;
+}
+
+/** The query string with `source` set (old Orders and Shopee addresses open that view of the Sales tab). */
+function withSource(search: string, source?: string) {
+  if (!source) return search;
+  const q = new URLSearchParams(search);
+  q.set("source", source);
+  return `?${q}`;
+}
+
+/** Old Orders and Shopee tabs: now views of the client's Sales tab. Keeps the query (Shopee's connect result). */
+function SalesMoved({ source }: { source: string }) {
+  const { search } = useLocation();
+  return <Navigate to={`/c/${Number(useParams().id)}/sales${withSource(search, source)}`} replace />;
 }
 
 /** Reads :id from the path so each client page receives a numeric clientId. */
@@ -96,8 +108,8 @@ function RootRedirect() {
 const PAGES = [
   () => import("./pages/AdminHome"), () => import("./pages/ClientDashboard"), () => import("./pages/CreativeView"),
   () => import("./pages/Approvals"), () => import("./pages/Assets"), () => import("./pages/BrandKnowledge"), () => import("./pages/ClientReport"),
-  () => import("./pages/Onboarding"), () => import("./pages/Input"), () => import("./pages/SalesGrid"), () => import("./pages/Conversions"), () => import("./pages/Clients"),
-  () => import("./pages/Planning"), () => import("./pages/Board"), () => import("./pages/Shopee"), () => import("./pages/Organic"),
+  () => import("./pages/Onboarding"), () => import("./pages/Input"), () => import("./pages/SalesGrid"), () => import("./pages/Sales"), () => import("./pages/Clients"),
+  () => import("./pages/Planning"), () => import("./pages/Board"), () => import("./pages/Organic"),
   () => import("./pages/AdminSettings"), () => import("./pages/Profile"), () => import("./pages/crm/CrmInbox"), () => import("./pages/crm/CrmContacts"),
 ];
 
@@ -140,9 +152,9 @@ export function App() {
                   <Route path="organic" element={<ClientRoute page={Organic} />} />
                 </Route>
                 <Route element={<Needs feature="sales" />}>
-                  <Route path="sales" element={<ClientRoute page={Conversions} />} />
-                  <Route path="shopee" element={<ClientRoute page={Shopee} />} />
-                  <Route path="orders" element={<ClientRoute page={Orders} />} />
+                  <Route path="sales" element={<ClientRoute page={Sales} />} />
+                  <Route path="shopee" element={<SalesMoved source="shopee" />} />
+                  <Route path="orders" element={<SalesMoved source="jubelio" />} />
                 </Route>
               </Route>
 
@@ -165,7 +177,7 @@ export function App() {
                 <Route path="/organic" element={<ScopedRedirect to="organic" />} />
               </Route>
               <Route element={<Needs feature="sales" />}>
-                <Route path="/shopee" element={<ScopedRedirect to="shopee" />} />
+                <Route path="/shopee" element={<ScopedRedirect to="sales" source="shopee" />} />
                 <Route path="/conversions" element={<ScopedRedirect to="sales" />} />
               </Route>
               <Route element={<Needs feature="spend" />}>

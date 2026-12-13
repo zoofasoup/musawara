@@ -11,17 +11,15 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Input } from "@/components/ui/input";
 import { FormField } from "../components/FormField";
 import { Callout } from "../components/Callout";
-import { PageHeader } from "../components/PageHeader";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, useApi } from "../lib/api";
 import { Icon } from "../components/icons";
-import { fmtAgo, fmtDayFull, fmtDateTime, fmtNum, fmtRp } from "../lib/format";
+import { fmtDayFull, fmtNum, fmtRp } from "../lib/format";
 import {
   buildSales, COLUMN_GUIDE, FIELD_HINT, FIELD_LABEL, guessMapping, parseWorkbook, planMeta, REQUIRED, templateCsv, unitEvent,
   type Field, type Mapping, type MetaUnit, type SaleRow, type Sheet,
 } from "../lib/conversions";
-import { Btn, Empty, Panel, Pill, useNotify, type Notify, type Tone } from "../components/kit";
-import { SalesGrid, type SavedSale } from "./SalesGrid";
+import { Btn, Panel, Pill, useNotify, type Tone } from "../components/kit";
 import { SavedSend } from "./SavedSend";
 
 const EVENTS = [
@@ -98,79 +96,6 @@ function FileGuide() {
   );
 }
 
-function SavedSales({ clientId, refreshKey, notify, onChanged }: { clientId: string; refreshKey: number; notify: Notify; onChanged: () => void }) {
-  const { data, loading } = useApi<{ months: any[]; rows: SavedSale[]; sheetSync: { at: string; inserted: number; updated: number; error?: string } | null }>(
-    clientId ? `/admin/conversions/sales?client_id=${clientId}&k=${refreshKey}` : null
-  );
-  if (!clientId) return <p className="text-xs text-muted">Choose a client above to see its saved sales.</p>;
-  if (loading && !data) return <div className="h-24 skeleton rounded-xl" />;
-  if (!data || data.months.length === 0) return <Empty icon="database" title="No sales saved yet" hint="Upload a file above. Every sale you save here feeds Purchases, CPA and ROAS on the dashboard." />;
-  const total = data.months.reduce((s, m) => s + m.n, 0);
-  const sent = data.months.reduce((s, m) => s + (m.sent ?? 0), 0);
-  const value = data.months.reduce((s, m) => s + (m.value ?? 0), 0);
-  const cancelled = data.months.reduce((s, m) => s + (m.cancelled ?? 0), 0);
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap gap-2 text-xs">
-        <Pill tone="neutral">{fmtNum(total)} sales · {fmtRp(value)}</Pill>
-        <Pill tone="good" icon="check">{fmtNum(sent)} sent to Meta</Pill>
-        <Pill tone="neutral" icon="database">{fmtNum(total - sent)} dashboard only</Pill>
-        {cancelled > 0 && <Pill tone="crit">{fmtNum(cancelled)} cancelled (not counted)</Pill>}
-      </div>
-      {data.sheetSync && (
-        <p className={`text-xs ${data.sheetSync.error ? "text-crit" : "text-muted"}`}>
-          {data.sheetSync.error
-            ? `Google Sheet sync failed ${fmtAgo(data.sheetSync.at)}: ${data.sheetSync.error}`
-            : `Google Sheet synced ${fmtAgo(data.sheetSync.at)} · ${fmtNum(data.sheetSync.inserted)} new, ${fmtNum(data.sheetSync.updated)} checked`}
-        </p>
-      )}
-      <Panel className="overflow-x-auto">
-        <table className="w-full min-w-[420px] text-left text-xs">
-          <thead className="border-b border-border text-xs uppercase tracking-wider text-muted">
-            <tr><th className="px-3 py-2">Month</th><th className="px-3 py-2 text-right">Sales</th><th className="px-3 py-2 text-right">Value</th><th className="px-3 py-2 text-right">Sent to Meta</th></tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {data.months.map((m) => (
-              <tr key={m.month}>
-                <td className="tnum px-3 py-2 text-ink">{m.month}</td>
-                <td className="tnum px-3 py-2 text-right text-ink2">{fmtNum(m.n)}</td>
-                <td className="tnum px-3 py-2 text-right text-ink2">{fmtRp(m.value)}</td>
-                <td className="tnum px-3 py-2 text-right text-ink2">{fmtNum(m.sent ?? 0)} / {fmtNum(m.n)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Panel>
-      <SalesGrid rows={data.rows} months={data.months} notify={notify} onChanged={onChanged} />
-    </div>
-  );
-}
-
-function History({ refreshKey }: { refreshKey: number }) {
-  const { data, loading } = useApi<{ batches: any[] }>(`/admin/conversions/batches?k=${refreshKey}`);
-  if (loading && !data) return <div className="h-20 skeleton rounded-xl" />;
-  if (!data?.batches.length) return <Empty icon="database" title="Nothing sent to Meta yet" hint="Every send appears here with what was sent, skipped and failed." />;
-  return (
-    <Panel className="divide-y divide-border">
-      {data.batches.map((b) => (
-        <div key={b.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-3.5 text-xs">
-          <div className="min-w-0 flex-1">
-            <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-ink">
-              <span className="truncate">{b.filename || `Batch #${b.id}`}</span>
-              {b.is_test ? <Pill tone="warn">Test</Pill> : null}
-            </p>
-            <p className="text-muted">{b.client_name} · {fmtDateTime(b.created_at)}</p>
-          </div>
-          <Pill tone="good" icon="check">{fmtNum(b.sent ?? 0)} sent</Pill>
-          {b.failed > 0 && <Pill tone="crit">{b.failed} failed</Pill>}
-          {b.uncertain > 0 && <Pill tone="warn">{b.uncertain} uncertain</Pill>}
-          {!b.is_test && b.value_sent > 0 && <span className="tnum text-ink2">{fmtRp(b.value_sent)}</span>}
-        </div>
-      ))}
-    </Panel>
-  );
-}
-
 const DASH: Record<SaleRow["status"], { label: string; tone: Tone }> = {
   new: { label: "New", tone: "good" },
   saved: { label: "Already saved", tone: "neutral" },
@@ -179,8 +104,8 @@ const DASH: Record<SaleRow["status"], { label: string; tone: Tone }> = {
 };
 type Filter = "all" | "new" | "saved" | "dup_in_file" | "invalid" | "meta_send" | "meta_none";
 
-/** `inputOnly`: the upload and the send, without the page title and the read views (Data input page). */
-export function Conversions({ clientId: fixedId, inputOnly = false }: { clientId?: number; inputOnly?: boolean } = {}) {
+/** The sales upload and the send of saved sales (Data input → Sales). The saved sales themselves are read on the client's Sales tab. */
+export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
   const { notify, node } = useNotify();
   const clients = useApi<{ clients: any[] }>("/admin/clients");
   const conf = useApi<Settings>("/admin/conversions/settings");
@@ -398,7 +323,6 @@ export function Conversions({ clientId: fixedId, inputOnly = false }: { clientId
 
   return (
     <div className="max-w-4xl space-y-9 pb-24">
-      {!inputOnly && <PageHeader title="Sales" subtitle="Upload real closings from a CSV or Excel file. They feed Purchases, CPA and ROAS on the dashboard, and can also be sent to Meta as offline conversions. Re-uploading never duplicates anything." />}
 
       <Step n={1} title={fixedId ? "What to do" : "Client and what to do"} hint="Dashboard only is the default. Sending to Meta is optional." done={ready}>
         <Panel className="space-y-3 p-4">
@@ -612,17 +536,6 @@ export function Conversions({ clientId: fixedId, inputOnly = false }: { clientId
         </section>
       )}
 
-      {!inputOnly && <>
-      <section className="space-y-3">
-        <h2 className="text-base font-bold text-ink">Saved sales</h2>
-        <SavedSales clientId={clientId} refreshKey={refreshKey} notify={notify} onChanged={() => setRefreshKey((k) => k + 1)} />
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-base font-bold text-ink">Meta send history</h2>
-        <History refreshKey={refreshKey} />
-      </section>
-      </>}
       {node}
     </div>
   );

@@ -1,4 +1,4 @@
-// Shopee sales dashboard, per client. Team only. Shows sales totals, daily revenue and top products
+// Shopee sales, per client: the Shopee view of the client's Sales tab (also where the shop is connected). Team only. Shows sales totals, daily revenue and top products
 // from orders synced out of Shopee. No buyer information is stored or shown (see worker/lib/shopee.ts).
 
 import { useEffect, useState } from "react";
@@ -12,7 +12,6 @@ import { fmtDay, fmtNum, fmtRp } from "../lib/format";
 import { CardSkeleton, ErrorState } from "../components/ui";
 import { DataTable } from "../components/DataTable";
 import { Btn, ConfirmBtn, Empty, Nested, Panel, Pill, useNotify, type Tone } from "../components/kit";
-import { PageHeader } from "../components/PageHeader";
 import { NeedsClient } from "../components/NeedsClient";
 import { useClientScope } from "../context/ClientScope";
 
@@ -124,7 +123,7 @@ export function Shopee() {
   return (
     <div className="max-w-7xl">
       {node}
-      <PageHeader title="Shopee" subtitle="Sales from the client's Shopee shop. Buyer details are never stored. Days are Asia/Jakarta." />
+      <p className="mb-4 text-xs text-muted">Sales from the client's Shopee shop. Buyer details are never stored. Days are Asia/Jakarta.</p>
 
       <div className="space-y-4">
         {clientId === "" ? (

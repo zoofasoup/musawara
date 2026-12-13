@@ -60,7 +60,7 @@ export function Input() {
           </Tabs>
           {part === "spend" && <TypedSpend key={client.id} client={client} />}
           {part === "report" && <AdReportImport key={client.id} client={client} onSaved={() => undefined} />}
-          {part === "sales" && <Conversions key={client.id} clientId={client.id} inputOnly />}
+          {part === "sales" && <Conversions key={client.id} clientId={client.id} />}
         </>
       )}
     </div>
