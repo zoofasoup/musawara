@@ -1,0 +1,12 @@
+/* The admin app's theme (tokens, fonts, Tailwind) so the spike looks like the real app. */
+@import "../../../src/index.css";
+@source "../../../src/components";
+@source "./";
+
+/* Editor blocks: kept here, all from theme tokens. */
+.pm-editor { outline: none; }
+.pm-editor h1 { font-size: 1.75rem; font-weight: 700; margin: 1rem 0 .25rem; }
+.pm-editor h2 { font-size: 1.35rem; font-weight: 700; margin: .9rem 0 .2rem; }
+.pm-editor h3 { font-size: 1.1rem; font-weight: 600; margin: .8rem 0 .2rem; }
+.pm-editor blockquote { border-left: 3px solid var(--color-border); padding-left: .75rem; color: var(--color-ink2); }
+.pm-editor code { background: var(--color-surface2); border-radius: .375rem; padding: 0 .25rem; font-size: .85em; }

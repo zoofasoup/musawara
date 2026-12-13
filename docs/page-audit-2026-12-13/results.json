@@ -1,0 +1,4912 @@
+[
+ {
+  "role": "admin",
+  "slug": "beranda",
+  "route": "/",
+  "width": 1440,
+  "finalUrl": "/",
+  "ms": 1518,
+  "api": 5,
+  "total": 206,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-beranda-1440.jpg",
+  "title": "Beranda",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 22,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 18,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Kerja › Beranda Beranda Klien yang butuh perhatian: hasil iklan masing-masing pada perio",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 12,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Kerja › Beranda",
+    "shot": "admin-beranda-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Kerja › Beranda Beranda Klien yang butuh perhatian: hasil iklan masing-masing pada perio",
+    "shot": "admin-beranda-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Kerja › Beranda Terjadi kesalahan Simulated server error Coba lagi",
+    "shot": "admin-beranda-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "tugasku",
+  "route": "/today",
+  "width": 1440,
+  "finalUrl": "/today",
+  "ms": 812,
+  "api": 7,
+  "total": 197,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-tugasku-1440.jpg",
+  "title": "Tugasku",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 40,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 39,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Kerja › Tugasku Daftar Papan Tugasku Yang menunggumu dulu, lalu yang terlambat, hari ini",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 5,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Kerja › Tugasku Daftar Papan Tugasku Yang menunggumu dulu, lalu yang terlambat, hari ini",
+    "shot": "admin-tugasku-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Kerja › Tugasku Daftar Papan Tugasku Yang menunggumu dulu, lalu yang terlambat, hari ini",
+    "shot": "admin-tugasku-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Kerja › Tugasku Terjadi kesalahan Simulated server error Coba lagi",
+    "shot": "admin-tugasku-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "tugasku-board",
+  "route": "/board",
+  "width": 1440,
+  "finalUrl": "/board",
+  "ms": 1126,
+  "api": 7,
+  "total": 200,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-tugasku-board-1440.jpg",
+  "title": "Tugas",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 161,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 160,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Kerja › Tugasku Daftar Papan Tugas Tasks across clients, in four columns. All clients Cl",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 5,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Kerja › Tugasku Daftar Papan Tugas Tasks across clients, in four columns. All clients Cl",
+    "shot": "admin-tugasku-board-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Kerja › Tugasku Daftar Papan Tugas Tasks across clients, in four columns. All clients Cl",
+    "shot": "admin-tugasku-board-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Kerja › Tugasku Terjadi kesalahan Simulated server error Coba lagi",
+    "shot": "admin-tugasku-board-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "klien",
+  "route": "/clients",
+  "width": 1440,
+  "finalUrl": "/clients",
+  "ms": 855,
+  "api": 5,
+  "total": 192,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien-1440.jpg",
+  "title": "Klien",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 17,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 12,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Kerja › Klien Klien Buka klien untuk melihat iklan, penjualan, konten, dan filenya di sa",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 4,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Kerja › Klien",
+    "shot": "admin-klien-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Kerja › Klien Klien Buka klien untuk melihat iklan, penjualan, konten, dan filenya di sa",
+    "shot": "admin-klien-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Kerja › Klien Terjadi kesalahan Simulated server error Coba lagi",
+    "shot": "admin-klien-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "konten",
+  "route": "/planning",
+  "width": 1440,
+  "finalUrl": "/planning",
+  "ms": 1090,
+  "api": 13,
+  "total": 217,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-konten-1440.jpg",
+  "title": "Konten",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 74,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 73,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Produksi › Konten Konten Content calendar and idea board. Times are Asia/Jakarta (WIB). ",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 6,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Produksi › Konten Konten Content calendar and idea board. Times are Asia/Jakarta (WIB). ",
+    "shot": "admin-konten-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Produksi › Konten Konten Content calendar and idea board. Times are Asia/Jakarta (WIB). ",
+    "shot": "admin-konten-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Produksi › Konten Konten Content calendar and idea board. Times are Asia/Jakarta (WIB). ",
+    "shot": "admin-konten-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "konten-kartu",
+  "route": "/planning/1",
+  "width": 1440,
+  "finalUrl": "/planning/1",
+  "ms": 1101,
+  "api": 11,
+  "total": 206,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-konten-kartu-1440.jpg",
+  "title": "Content card",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 48,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 45,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Produksi › Konten Content card Back to Content Plan Musafar Progress Ideation Target pos",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 8,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Produksi › Konten Content card Back to Content Plan",
+    "shot": "admin-konten-kartu-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "",
+    "shot": "admin-konten-kartu-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Produksi › Konten Content card Back to Content Plan Terjadi kesalahan Simulated server e",
+    "shot": "admin-konten-kartu-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "persetujuan",
+  "route": "/approvals",
+  "width": 1440,
+  "finalUrl": "/approvals",
+  "ms": 1063,
+  "api": 5,
+  "total": 200,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-persetujuan-1440.jpg",
+  "title": "Persetujuan",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 17,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 16,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Produksi › Persetujuan Persetujuan Requests waiting on clients, and what they answered. ",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 6,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Produksi › Persetujuan Persetujuan Requests waiting on clients, and what they answered. ",
+    "shot": "admin-persetujuan-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Produksi › Persetujuan Persetujuan Requests waiting on clients, and what they answered. ",
+    "shot": "admin-persetujuan-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Produksi › Persetujuan Persetujuan Requests waiting on clients, and what they answered. ",
+    "shot": "admin-persetujuan-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "proyek",
+  "route": "/projects",
+  "width": 1440,
+  "finalUrl": "/projects",
+  "ms": 942,
+  "api": 5,
+  "total": 201,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-proyek-1440.jpg",
+  "title": "Projects",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 33,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 29,
+  "lowContrast": [
+   "\"New project\" 1.1",
+   "\"At risk\" 4.3",
+   "\"At risk\" 4.3",
+   "\"At risk\" 4.3",
+   "\"At risk\" 4.3",
+   "\"At risk\" 4.3"
+  ],
+  "lowContrastCount": 6,
+  "primary": [
+   "New project"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Produksi › Projects Projects The big projects of the month and how they are doing. All c",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 5,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Produksi › Projects Projects The big projects of the month and how they are doing. All c",
+    "shot": "admin-proyek-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Produksi › Projects Projects The big projects of the month and how they are doing. All c",
+    "shot": "admin-proyek-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Produksi › Projects Terjadi kesalahan Simulated server error Coba lagi",
+    "shot": "admin-proyek-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "proyek-detail",
+  "route": "/projects/1",
+  "width": 1440,
+  "finalUrl": "/projects/1",
+  "ms": 1107,
+  "api": 5,
+  "total": 203,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-proyek-detail-1440.jpg",
+  "title": "Umroh Ramadhan 2027",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 38,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 36,
+  "lowContrast": [
+   "\"Add item\" 1.1",
+   "\"At risk\" 4.3"
+  ],
+  "lowContrastCount": 2,
+  "primary": [
+   "Add item"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Produksi › Projects All projects Umroh Ramadhan 2027 Musafar · 23 Nov to 11 Feb · Musawa",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 6,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Produksi › Projects",
+    "shot": "admin-proyek-detail-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Produksi › Projects All projects Umroh Ramadhan 2027 Musafar · 23 Nov to 11 Feb · Musawa",
+    "shot": "admin-proyek-detail-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Produksi › Projects Terjadi kesalahan Simulated server error Coba lagi",
+    "shot": "admin-proyek-detail-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "crm-inbox",
+  "route": "/crm/inbox",
+  "width": 1440,
+  "finalUrl": "/crm/inbox",
+  "ms": 1211,
+  "api": 21,
+  "total": 230,
+  "failed": [
+   "503 /api/crm/accounts",
+   "503 /api/crm/accounts",
+   "503 /api/crm/conversations",
+   "503 /api/crm/wa/status",
+   "503 /api/crm/accounts",
+   "503 /api/crm/wa/sync",
+   "503 /api/crm/conversations",
+   "503 /api/crm/wa/status",
+   "503 /api/crm/wa/sync",
+   "503 /api/crm/conversations",
+   "503 /api/crm/wa/status",
+   "503 /api/crm/wa/sync",
+   "503 /api/crm/conversations",
+   "503 /api/crm/wa/sync",
+   "503 /api/crm/wa/status"
+  ],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "shot": "admin-crm-inbox-1440.jpg",
+  "title": null,
+  "h1": 0,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 21,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 20,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": true,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor WhatsApp is not set up yet The ",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 2,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor",
+    "shot": "admin-crm-inbox-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor WhatsApp is not set up yet The ",
+    "shot": "admin-crm-inbox-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor Terjadi kesalahan Simulated ser",
+    "shot": "admin-crm-inbox-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "crm-pipeline",
+  "route": "/crm/pipeline",
+  "width": 1440,
+  "finalUrl": "/crm/pipeline",
+  "ms": 4439,
+  "api": 11,
+  "total": 306,
+  "failed": [
+   "503 /api/crm/accounts",
+   "503 /api/crm/accounts",
+   "503 /api/crm/contacts",
+   "503 /api/crm/accounts",
+   "503 /api/crm/contacts"
+  ],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "shot": "admin-crm-pipeline-1440.jpg",
+  "title": null,
+  "h1": 0,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 20,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 19,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor Pilih nomor WhatsApp Pipeline m",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 2,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor",
+    "shot": "admin-crm-pipeline-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor Pilih nomor WhatsApp Pipeline m",
+    "shot": "admin-crm-pipeline-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor Pilih nomor WhatsApp Pipeline m",
+    "shot": "admin-crm-pipeline-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "crm-followup",
+  "route": "/crm/tasks",
+  "width": 1440,
+  "finalUrl": "/crm/tasks",
+  "ms": 837,
+  "api": 11,
+  "total": 201,
+  "failed": [
+   "503 /api/crm/accounts",
+   "503 /api/crm/accounts",
+   "503 /api/crm/contacts",
+   "503 /api/crm/accounts",
+   "503 /api/crm/contacts"
+  ],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "shot": "admin-crm-followup-1440.jpg",
+  "title": null,
+  "h1": 0,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 20,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 19,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor Pilih nomor WhatsApp Follow up ",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 2,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor",
+    "shot": "admin-crm-followup-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor Pilih nomor WhatsApp Follow up ",
+    "shot": "admin-crm-followup-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor Pilih nomor WhatsApp Follow up ",
+    "shot": "admin-crm-followup-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "crm-kontak",
+  "route": "/crm/contacts",
+  "width": 1440,
+  "finalUrl": "/crm/contacts",
+  "ms": 815,
+  "api": 11,
+  "total": 216,
+  "failed": [
+   "503 /api/crm/accounts",
+   "503 /api/crm/accounts",
+   "503 /api/crm/contacts",
+   "503 /api/crm/accounts",
+   "503 /api/crm/contacts"
+  ],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "shot": "admin-crm-kontak-1440.jpg",
+  "title": "Kontak",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 23,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 22,
+  "lowContrast": [
+   "\"Add contact\" 1.1"
+  ],
+  "lowContrastCount": 1,
+  "primary": [
+   "Add contact"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor Kontak Everyone you can message",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 2,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor",
+    "shot": "admin-crm-kontak-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor Kontak Everyone you can message",
+    "shot": "admin-crm-kontak-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor Kontak Everyone you can message",
+    "shot": "admin-crm-kontak-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "crm-template",
+  "route": "/crm/templates",
+  "width": 1440,
+  "finalUrl": "/crm/templates",
+  "ms": 822,
+  "api": 11,
+  "total": 210,
+  "failed": [
+   "503 /api/crm/accounts",
+   "503 /api/crm/accounts",
+   "503 /api/crm/templates",
+   "503 /api/crm/accounts",
+   "503 /api/crm/templates"
+  ],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "shot": "admin-crm-template-1440.jpg",
+  "title": "Template",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 20,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 19,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor Template Saved messages for bro",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 2,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor",
+    "shot": "admin-crm-template-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor Template Saved messages for bro",
+    "shot": "admin-crm-template-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor Template Saved messages for bro",
+    "shot": "admin-crm-template-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "crm-broadcast",
+  "route": "/crm/broadcasts",
+  "width": 1440,
+  "finalUrl": "/crm/broadcasts",
+  "ms": 892,
+  "api": 13,
+  "total": 222,
+  "failed": [
+   "503 /api/crm/accounts",
+   "503 /api/crm/accounts",
+   "503 /api/crm/wa/status",
+   "503 /api/crm/campaigns",
+   "503 /api/crm/accounts",
+   "503 /api/crm/wa/status",
+   "503 /api/crm/campaigns"
+  ],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "shot": "admin-crm-broadcast-1440.jpg",
+  "title": "Broadcast",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 20,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 19,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor Broadcast Send one message to m",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 2,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor",
+    "shot": "admin-crm-broadcast-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor Broadcast Send one message to m",
+    "shot": "admin-crm-broadcast-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor Broadcast Send one message to m",
+    "shot": "admin-crm-broadcast-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "crm-nomor",
+  "route": "/crm/connection",
+  "width": 1440,
+  "finalUrl": "/crm/connection",
+  "ms": 836,
+  "api": 7,
+  "total": 190,
+  "failed": [
+   "503 /api/crm/accounts",
+   "503 /api/crm/accounts"
+  ],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "shot": "admin-crm-nomor-1440.jpg",
+  "title": null,
+  "h1": 0,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 21,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 20,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": true,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor WhatsApp is not set up yet The ",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 2,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor",
+    "shot": "admin-crm-nomor-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor WhatsApp is not set up yet The ",
+    "shot": "admin-crm-nomor-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Inbox Pipeline Follow up Kontak Template Broadcast Nomor Terjadi kesalahan Simulated ser",
+    "shot": "admin-crm-nomor-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "input-data",
+  "route": "/input",
+  "width": 1440,
+  "finalUrl": "/input",
+  "ms": 1009,
+  "api": 3,
+  "total": 208,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-input-data-1440.jpg",
+  "title": "Input data",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 15,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 14,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Data › Input data Input data Masukkan biaya iklan, impor laporan iklan dan upload penjua",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Data › Input data Input data Masukkan biaya iklan, impor laporan iklan dan upload penjua",
+    "shot": "admin-input-data-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Data › Input data Input data Masukkan biaya iklan, impor laporan iklan dan upload penjua",
+    "shot": "admin-input-data-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Data › Input data Input data Masukkan biaya iklan, impor laporan iklan dan upload penjua",
+    "shot": "admin-input-data-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "pengaturan",
+  "route": "/settings",
+  "width": 1440,
+  "finalUrl": "/settings",
+  "ms": 1103,
+  "api": 11,
+  "total": 210,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-pengaturan-1440.jpg",
+  "title": "Pengaturan",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 61,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 55,
+  "lowContrast": [
+   "\"Simpan\" 1.0",
+   "\"Connect Meta in step 1 first, \" 4.0",
+   "\"Content\" 3.4"
+  ],
+  "lowContrastCount": 3,
+  "primary": [
+   "Simpan"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Pengaturan Pengaturan Set up in order: connect Meta, add clients, link their ad accounts",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Pengaturan Pengaturan Set up in order: connect Meta, add clients, link their ad accounts",
+    "shot": "admin-pengaturan-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Pengaturan Pengaturan Set up in order: connect Meta, add clients, link their ad accounts",
+    "shot": "admin-pengaturan-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Pengaturan Pengaturan Set up in order: connect Meta, add clients, link their ad accounts",
+    "shot": "admin-pengaturan-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "profil",
+  "route": "/profile",
+  "width": 1440,
+  "finalUrl": "/profile",
+  "ms": 818,
+  "api": 3,
+  "total": 190,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-profil-1440.jpg",
+  "title": "Profil",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 22,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 21,
+  "lowContrast": [
+   "\"Save name\" 1.0",
+   "\"Set up\" 1.0",
+   "\"Change password\" 1.0"
+  ],
+  "lowContrastCount": 3,
+  "primary": [
+   "Save name",
+   "Set up",
+   "Change password"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Akun › Profil Profil Akunmu di Musawara. MA Musawara Admin admin@musawara.id Owner Name ",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Akun › Profil Profil Akunmu di Musawara. MA Musawara Admin admin@musawara.id Owner Name ",
+    "shot": "admin-profil-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Akun › Profil Profil Akunmu di Musawara. MA Musawara Admin admin@musawara.id Owner Name ",
+    "shot": "admin-profil-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Akun › Profil Profil Akunmu di Musawara. MA Musawara Admin admin@musawara.id Owner Name ",
+    "shot": "admin-profil-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "styleguide",
+  "route": "/styleguide",
+  "width": 1440,
+  "finalUrl": "/styleguide",
+  "ms": 9190,
+  "api": 3,
+  "total": 303,
+  "failed": [],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "shot": "admin-styleguide-1440.jpg",
+  "title": "Style guide",
+  "h1": 2,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 86,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 70,
+  "lowContrast": [
+   "\"Primary Glow\" 1.1",
+   "\"Primary\" 1.1",
+   "\"Add Item\" 1.1",
+   "\"Saving...\" 1.1",
+   "\"Primary\" 1.1",
+   "\"Sync finished. 1.240 rows upda\" 4.2",
+   "\"Data may be stale: Musafar Ads\" 4.0",
+   "\"Compact, for use inside a card\" 4.0"
+  ],
+  "lowContrastCount": 21,
+  "primary": [
+   "Primary Glow",
+   "Flat Accent",
+   "Primary",
+   "Add Item",
+   "Saving...",
+   "Primary",
+   "Add the first one",
+   "Tambah"
+  ],
+  "dateFilter": false,
+  "skeleton": 5,
+  "retry": true,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Style guide Every shared component and each state. Build from these; do not restyle raw ",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 5,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Style guide Every shared component and each state. Build from these; do not restyle raw ",
+    "shot": "admin-styleguide-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 5,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Style guide Every shared component and each state. Build from these; do not restyle raw ",
+    "shot": "admin-styleguide-empty.jpg"
+   },
+   "error": {
+    "skeleton": 5,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Style guide Every shared component and each state. Build from these; do not restyle raw ",
+    "shot": "admin-styleguide-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "klien-ringkasan",
+  "route": "/c/1",
+  "width": 1440,
+  "finalUrl": "/c/1",
+  "ms": 1003,
+  "api": 19,
+  "total": 227,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien-ringkasan-1440.jpg",
+  "title": "Musafar",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 30,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 23,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Musafar M Musafar Diperbarui ",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 6,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Sinkron sekarang Report ▦ Bul",
+    "shot": "admin-klien-ringkasan-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Musafar M Musafar Belum disin",
+    "shot": "admin-klien-ringkasan-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Terjadi kesalahan Simulated s",
+    "shot": "admin-klien-ringkasan-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "klien-iklan",
+  "route": "/c/1/creatives",
+  "width": 1440,
+  "finalUrl": "/c/1/creatives",
+  "ms": 1173,
+  "api": 33,
+  "total": 242,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien-iklan-1440.jpg",
+  "title": "Musafar",
+  "h1": 2,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 35,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 30,
+  "lowContrast": [
+   "\"paused\" 4.3",
+   "\"paused\" 4.3"
+  ],
+  "lowContrastCount": 2,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Musafar M Musafar Diperbarui ",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 62,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Ads ▦ Bulan ini 1 Des – 13 De",
+    "shot": "admin-klien-iklan-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Musafar M Musafar Belum disin",
+    "shot": "admin-klien-iklan-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Ads ▦ Bulan ini 1 Des – 13 De",
+    "shot": "admin-klien-iklan-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "klien-penjualan",
+  "route": "/c/1/sales",
+  "width": 1440,
+  "finalUrl": "/c/1/sales",
+  "ms": 930,
+  "api": 19,
+  "total": 232,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien-penjualan-1440.jpg",
+  "title": "Musafar",
+  "h1": 2,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 22,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 20,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Musafar M Musafar Diperbarui ",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 3,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Penjualan Semua penjualan kli",
+    "shot": "admin-klien-penjualan-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Musafar M Musafar Belum disin",
+    "shot": "admin-klien-penjualan-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Penjualan Semua penjualan kli",
+    "shot": "admin-klien-penjualan-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "klien-konten",
+  "route": "/c/1/organic",
+  "width": 1440,
+  "finalUrl": "/c/1/organic",
+  "ms": 873,
+  "api": 17,
+  "total": 211,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien-konten-1440.jpg",
+  "title": "Musafar",
+  "h1": 2,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 23,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 21,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Musafar M Musafar Diperbarui ",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 4,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Organik Which content works, ",
+    "shot": "admin-klien-konten-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Musafar M Musafar Belum disin",
+    "shot": "admin-klien-konten-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Organik Which content works, ",
+    "shot": "admin-klien-konten-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "klien-persetujuan",
+  "route": "/c/1/approvals",
+  "width": 1440,
+  "finalUrl": "/c/1/approvals",
+  "ms": 888,
+  "api": 15,
+  "total": 211,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien-persetujuan-1440.jpg",
+  "title": "Musafar",
+  "h1": 2,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 28,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 24,
+  "lowContrast": [
+   "\"Permintaan baru\" 1.1"
+  ],
+  "lowContrastCount": 1,
+  "primary": [
+   "Permintaan baru"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Musafar M Musafar Diperbarui ",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 8,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Persetujuan Client Asset libr",
+    "shot": "admin-klien-persetujuan-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Musafar M Musafar Belum disin",
+    "shot": "admin-klien-persetujuan-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Persetujuan Client Asset libr",
+    "shot": "admin-klien-persetujuan-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "klien-brand",
+  "route": "/c/1/brand",
+  "width": 1440,
+  "finalUrl": "/c/1/brand",
+  "ms": 819,
+  "api": 13,
+  "total": 201,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien-brand-1440.jpg",
+  "title": "Musafar",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 34,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 32,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Musafar M Musafar Diperbarui ",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 9,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya",
+    "shot": "admin-klien-brand-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Musafar M Musafar Belum disin",
+    "shot": "admin-klien-brand-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Terjadi kesalahan Simulated s",
+    "shot": "admin-klien-brand-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "klien-laporan",
+  "route": "/c/1/report",
+  "width": 1440,
+  "finalUrl": "/c/1/report",
+  "ms": 4411,
+  "api": 13,
+  "total": 316,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien-laporan-1440.jpg",
+  "title": "Musafar",
+  "h1": 2,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 23,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 20,
+  "lowContrast": [
+   "\"Print / save as PDF\" 1.1"
+  ],
+  "lowContrastCount": 1,
+  "primary": [
+   "Print / save as PDF"
+  ],
+  "dateFilter": true,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Laporan Musafar M Musafar Diperbarui ",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 10,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Laporan PERFORMANCE REPORT 1 Des 2026",
+    "shot": "admin-klien-laporan-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Laporan Musafar M Musafar Belum disin",
+    "shot": "admin-klien-laporan-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Laporan PERFORMANCE REPORT 1 Des 2026",
+    "shot": "admin-klien-laporan-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "klien-file",
+  "route": "/c/1/assets",
+  "width": 1440,
+  "finalUrl": "/c/1/assets",
+  "ms": 873,
+  "api": 15,
+  "total": 207,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien-file-1440.jpg",
+  "title": "Musafar",
+  "h1": 2,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 29,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 25,
+  "lowContrast": [
+   "\"Tambah aset\" 1.1"
+  ],
+  "lowContrastCount": 1,
+  "primary": [
+   "Tambah aset"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand File brand Musafar M Musafar Diperbar",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 6,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand File brand Pustaka aset Client Approv",
+    "shot": "admin-klien-file-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand File brand Musafar M Musafar Belum di",
+    "shot": "admin-klien-file-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand File brand Pustaka aset Client Approv",
+    "shot": "admin-klien-file-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "klien-onboarding",
+  "route": "/c/1/onboarding",
+  "width": 1440,
+  "finalUrl": "/c/1/onboarding",
+  "ms": 869,
+  "api": 13,
+  "total": 201,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien-onboarding-1440.jpg",
+  "title": "Musafar",
+  "h1": 2,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 24,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 20,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Onboarding Musafar M Musafar Diperbar",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 6,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Onboarding",
+    "shot": "admin-klien-onboarding-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Onboarding Musafar M Musafar Belum di",
+    "shot": "admin-klien-onboarding-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Onboarding Terjadi kesalahan Simulate",
+    "shot": "admin-klien-onboarding-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "klien900-ringkasan",
+  "route": "/c/900",
+  "width": 1440,
+  "finalUrl": "/c/900",
+  "ms": 935,
+  "api": 19,
+  "total": 227,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien900-ringkasan-1440.jpg",
+  "title": "Musafar Dummy",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 28,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 23,
+  "lowContrast": [
+   "\"2\" 4.3"
+  ],
+  "lowContrastCount": 1,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan 2 Penjualan Konten Persetujuan Brand Lainnya Musafar Dummy M Musafar Dum",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 6,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Sinkron sekarang Report ▦ Bul",
+    "shot": "admin-klien900-ringkasan-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Musafar Dummy M Musafar Dummy",
+    "shot": "admin-klien900-ringkasan-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Terjadi kesalahan Simulated s",
+    "shot": "admin-klien900-ringkasan-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "klien900-iklan",
+  "route": "/c/900/creatives",
+  "width": 1440,
+  "finalUrl": "/c/900/creatives",
+  "ms": 1091,
+  "api": 33,
+  "total": 242,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien900-iklan-1440.jpg",
+  "title": "Musafar Dummy",
+  "h1": 2,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 29,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Beranda\" 214x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "a \"CRM\" 214x36"
+  ],
+  "smallCount": 26,
+  "lowContrast": [
+   "\"2\" 4.3"
+  ],
+  "lowContrastCount": 1,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan 2 Penjualan Konten Persetujuan Brand Lainnya Musafar Dummy M Musafar Dum",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 62,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Ads ▦ Bulan ini 1 Des – 13 De",
+    "shot": "admin-klien900-iklan-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Musafar Dummy M Musafar Dummy",
+    "shot": "admin-klien900-iklan-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Beranda Tugasku Klien Produksi Konten Persetujuan Projects Penjualan CRM Data Input data 🇮🇩 ID Pengaturan MA Musawara Admin Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Ads ▦ Bulan ini 1 Des – 13 De",
+    "shot": "admin-klien900-iklan-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "admin",
+  "slug": "beranda",
+  "route": "/",
+  "width": 375,
+  "finalUrl": "/",
+  "ms": 1273,
+  "api": 5,
+  "total": 206,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-beranda-375.jpg",
+  "title": "Beranda",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 16,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "a \"HHabi\" 184x32",
+   "a \"MMusafar\" 184x32",
+   "a \"MMusafar Dummy2\" 184x32"
+  ],
+  "smallCount": 3,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Beranda 🇮🇩 Beranda Klien yang butuh perhatian: hasil iklan masing-masing pada periode yang dipilih. ▦ Bulan ini 1 Des – 13 Des 2026 ▾ Total spend Rp 66.680.047 across 3 clients Leads 0 no leads yet Purchases 0 no purch"
+ },
+ {
+  "role": "admin",
+  "slug": "tugasku",
+  "route": "/today",
+  "width": 375,
+  "finalUrl": "/today",
+  "ms": 775,
+  "api": 7,
+  "total": 197,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-tugasku-375.jpg",
+  "title": "Tugasku",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 34,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "a \"Daftar\" 63x40",
+   "a \"Papan\" 63x40",
+   "a \"Lihat alert\" 71x16",
+   "a \"Launching Habi Madu Hitam\" 159x19",
+   "a \"Umroh Ramadhan 2027\" 135x19",
+   "a \"Buka kartu\" 75x16",
+   "a \"Rebranding Instagram Musafar\" 172x19",
+   "a \"Umroh Ramadhan 2027\" 135x19"
+  ],
+  "smallCount": 16,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Tugasku 🇮🇩 Daftar Papan Tugasku Yang menunggumu dulu, lalu yang terlambat, hari ini dan tujuh hari ke depan. Punya saya Semua orang Menunggumu 1 Musafar Dummy 2 alert terbuka Lihat alert Terlambat 4 Meeting client Task"
+ },
+ {
+  "role": "admin",
+  "slug": "tugasku-board",
+  "route": "/board",
+  "width": 375,
+  "finalUrl": "/board",
+  "ms": 1143,
+  "api": 7,
+  "total": 200,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-tugasku-board-375.jpg",
+  "title": "Tugas",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 155,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "a \"Daftar\" 63x40",
+   "a \"Papan\" 63x40",
+   "input \"\" 1x44",
+   "input \"\" 1x44",
+   "input \"\" 1x44",
+   "input \"\" 1x44",
+   "a \"Umroh Ramadhan 2027\" 135x21",
+   "input \"\" 1x44"
+  ],
+  "smallCount": 73,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Tugasku 🇮🇩 Daftar Papan Tugas Tasks across clients, in four columns. All clients Client Owner No project Add task To do 10 Brief kreatif Musafar · Rina Konten Umroh Ramadhan 2027 Due 2026-12-10 To do Hapus Meeting clie"
+ },
+ {
+  "role": "admin",
+  "slug": "klien",
+  "route": "/clients",
+  "width": 375,
+  "finalUrl": "/clients",
+  "ms": 843,
+  "api": 5,
+  "total": 192,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien-375.jpg",
+  "title": "Klien",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 11,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [],
+  "smallCount": 0,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Klien 🇮🇩 Klien Buka klien untuk melihat iklan, penjualan, konten, dan filenya di satu tempat. Tambah klien di Pengaturan H Habi Biaya iklan Rp 22.439.384 Leads – Purchases – Bulan ini M Musafar Biaya iklan Rp 44.240.66"
+ },
+ {
+  "role": "admin",
+  "slug": "konten",
+  "route": "/planning",
+  "width": 375,
+  "finalUrl": "/planning",
+  "ms": 926,
+  "api": 13,
+  "total": 217,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-konten-375.jpg",
+  "title": "Konten",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 52,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "input \"\" 1x44"
+  ],
+  "smallCount": 1,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Konten 🇮🇩 Konten Content calendar and idea board. Times are Asia/Jakarta (WIB). All clients Notifications Notion not connected Calendar Board ‹ Hari ini › December 2026 Bulan Minggu Draft Scheduled Publishing Published"
+ },
+ {
+  "role": "admin",
+  "slug": "konten-kartu",
+  "route": "/planning/1",
+  "width": 375,
+  "finalUrl": "/planning/1",
+  "ms": 1138,
+  "api": 11,
+  "total": 206,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-konten-kartu-375.jpg",
+  "title": "Content card",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 42,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "input \"\" 1x44",
+   "input \"\" 1x44",
+   "input \"\" 1x44",
+   "input \"\" 1x44",
+   "input \"\" 1x44",
+   "input \"\" 1x44"
+  ],
+  "smallCount": 6,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Konten 🇮🇩 Content card Back to Content Plan Musafar Progress Ideation Target post 4 days late PIC Rina Konten Project Umroh Ramadhan 2027 Format Single Post Pillar Empty Platform Instagram TikTok YouTube Threads Whatsa"
+ },
+ {
+  "role": "admin",
+  "slug": "persetujuan",
+  "route": "/approvals",
+  "width": 375,
+  "finalUrl": "/approvals",
+  "ms": 1064,
+  "api": 5,
+  "total": 200,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-persetujuan-375.jpg",
+  "title": "Persetujuan",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 11,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "input \"\" 1x44",
+   "input \"\" 1x44"
+  ],
+  "smallCount": 2,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Persetujuan 🇮🇩 Persetujuan Requests waiting on clients, and what they answered. All clients All statuses Belum ada permintaan persetujuan Open a client and choose Approvals to create one. Beranda Klien Tugasku CRM"
+ },
+ {
+  "role": "admin",
+  "slug": "proyek",
+  "route": "/projects",
+  "width": 375,
+  "finalUrl": "/projects",
+  "ms": 1040,
+  "api": 5,
+  "total": 200,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-proyek-375.jpg",
+  "title": "Projects",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 20,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "input \"\" 1x44"
+  ],
+  "smallCount": 1,
+  "lowContrast": [
+   "\"New project\" 1.2",
+   "\"At risk\" 4.3",
+   "\"At risk\" 4.3",
+   "\"At risk\" 4.3",
+   "\"At risk\" 4.3",
+   "\"At risk\" 4.3"
+  ],
+  "lowContrastCount": 6,
+  "primary": [
+   "New project"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Projects 🇮🇩 Projects The big projects of the month and how they are doing. All clients New project December 2026 0 Terlambat 4 At risk 1 On track Launching Habi Madu Hitam At risk Habi · 3 Dec to 12 Jan 4 items overdue"
+ },
+ {
+  "role": "admin",
+  "slug": "proyek-detail",
+  "route": "/projects/1",
+  "width": 375,
+  "finalUrl": "/projects/1",
+  "ms": 1089,
+  "api": 5,
+  "total": 203,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-proyek-detail-375.jpg",
+  "title": "Umroh Ramadhan 2027",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 32,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "a \"Open in Content Plan\" 134x16",
+   "a \"Open in Content Plan\" 134x16",
+   "a \"Open in Content Plan\" 134x16",
+   "a \"Open in Content Plan\" 134x16"
+  ],
+  "smallCount": 4,
+  "lowContrast": [
+   "\"Add item\" 1.2",
+   "\"At risk\" 4.3"
+  ],
+  "lowContrastCount": 2,
+  "primary": [
+   "Add item"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Projects 🇮🇩 All projects Umroh Ramadhan 2027 Musafar · 23 Nov to 11 Feb · Musawara Admin Ubah Attach existing Add item 29% At risk 6 items overdue 4 of 14 done Do next: Tips memilih travel umroh #1 (9 Dec) Catatan proy"
+ },
+ {
+  "role": "admin",
+  "slug": "crm-inbox",
+  "route": "/crm/inbox",
+  "width": 375,
+  "finalUrl": "/crm/inbox",
+  "ms": 873,
+  "api": 21,
+  "total": 230,
+  "failed": [
+   "503 /api/crm/accounts",
+   "503 /api/crm/accounts",
+   "503 /api/crm/conversations",
+   "503 /api/crm/wa/status",
+   "503 /api/crm/wa/sync",
+   "503 /api/crm/accounts",
+   "503 /api/crm/conversations",
+   "503 /api/crm/wa/status",
+   "503 /api/crm/wa/sync",
+   "503 /api/crm/conversations",
+   "503 /api/crm/wa/status",
+   "503 /api/crm/wa/sync",
+   "503 /api/crm/conversations",
+   "503 /api/crm/wa/sync",
+   "503 /api/crm/wa/status"
+  ],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "shot": "admin-crm-inbox-375.jpg",
+  "title": null,
+  "h1": 0,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 15,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "a \"Inbox\" 81x40",
+   "a \"Pipeline\" 94x40",
+   "a \"Follow up\" 103x40",
+   "a \"Kontak\" 88x40",
+   "a \"Template\" 101x40",
+   "a \"Broadcast\" 107x40",
+   "a \"Nomor\" 88x40"
+  ],
+  "smallCount": 7,
+  "lowContrast": [
+   "\"WhatsApp is not set up yet\" 4.4"
+  ],
+  "lowContrastCount": 1,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": true,
+  "textStart": "CRM 🇮🇩 Inbox Pipeline Follow up Kontak Template Broadcast Nomor WhatsApp is not set up yet The platform has no WhatsApp gateway address or access token. An administrator needs to set WA_GATEWAY_URL and WA_GATEWAY_TOKEN"
+ },
+ {
+  "role": "admin",
+  "slug": "crm-pipeline",
+  "route": "/crm/pipeline",
+  "width": 375,
+  "finalUrl": "/crm/pipeline",
+  "ms": 1084,
+  "api": 11,
+  "total": 212,
+  "failed": [
+   "503 /api/crm/accounts",
+   "503 /api/crm/accounts",
+   "503 /api/crm/contacts",
+   "503 /api/crm/accounts",
+   "503 /api/crm/contacts"
+  ],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "shot": "admin-crm-pipeline-375.jpg",
+  "title": null,
+  "h1": 0,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 14,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "a \"Inbox\" 81x40",
+   "a \"Pipeline\" 94x40",
+   "a \"Follow up\" 103x40",
+   "a \"Kontak\" 88x40",
+   "a \"Template\" 101x40",
+   "a \"Broadcast\" 107x40",
+   "a \"Nomor\" 88x40"
+  ],
+  "smallCount": 7,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "CRM 🇮🇩 Inbox Pipeline Follow up Kontak Template Broadcast Nomor Pilih nomor WhatsApp Pipeline milik satu nomor. Pilih di pemilih nomor di atas. Beranda Klien Tugasku CRM"
+ },
+ {
+  "role": "admin",
+  "slug": "crm-followup",
+  "route": "/crm/tasks",
+  "width": 375,
+  "finalUrl": "/crm/tasks",
+  "ms": 1099,
+  "api": 11,
+  "total": 201,
+  "failed": [
+   "503 /api/crm/accounts",
+   "503 /api/crm/accounts",
+   "503 /api/crm/contacts",
+   "503 /api/crm/accounts",
+   "503 /api/crm/contacts"
+  ],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "shot": "admin-crm-followup-375.jpg",
+  "title": null,
+  "h1": 0,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 14,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "a \"Inbox\" 81x40",
+   "a \"Pipeline\" 94x40",
+   "a \"Follow up\" 103x40",
+   "a \"Kontak\" 88x40",
+   "a \"Template\" 101x40",
+   "a \"Broadcast\" 107x40",
+   "a \"Nomor\" 88x40"
+  ],
+  "smallCount": 7,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "CRM 🇮🇩 Inbox Pipeline Follow up Kontak Template Broadcast Nomor Pilih nomor WhatsApp Follow up milik satu nomor. Pilih di pemilih nomor di atas. Beranda Klien Tugasku CRM"
+ },
+ {
+  "role": "admin",
+  "slug": "crm-kontak",
+  "route": "/crm/contacts",
+  "width": 375,
+  "finalUrl": "/crm/contacts",
+  "ms": 1092,
+  "api": 11,
+  "total": 216,
+  "failed": [
+   "503 /api/crm/accounts",
+   "503 /api/crm/accounts",
+   "503 /api/crm/contacts",
+   "503 /api/crm/accounts",
+   "503 /api/crm/contacts"
+  ],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "shot": "admin-crm-kontak-375.jpg",
+  "title": "Kontak",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 17,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "a \"Inbox\" 81x40",
+   "a \"Pipeline\" 94x40",
+   "a \"Follow up\" 103x40",
+   "a \"Kontak\" 88x40",
+   "a \"Template\" 101x40",
+   "a \"Broadcast\" 107x40",
+   "a \"Nomor\" 88x40"
+  ],
+  "smallCount": 7,
+  "lowContrast": [
+   "\"Add contact\" 1.2"
+  ],
+  "lowContrastCount": 1,
+  "primary": [
+   "Add contact"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "CRM 🇮🇩 Inbox Pipeline Follow up Kontak Template Broadcast Nomor Kontak Everyone you can message on WhatsApp. Numbers are cleaned automatically: 0812..., +62 812... and 812... all become 62812.... Import Export Add cont"
+ },
+ {
+  "role": "admin",
+  "slug": "crm-template",
+  "route": "/crm/templates",
+  "width": 375,
+  "finalUrl": "/crm/templates",
+  "ms": 819,
+  "api": 11,
+  "total": 210,
+  "failed": [
+   "503 /api/crm/accounts",
+   "503 /api/crm/accounts",
+   "503 /api/crm/templates",
+   "503 /api/crm/accounts",
+   "503 /api/crm/templates"
+  ],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "shot": "admin-crm-template-375.jpg",
+  "title": "Template",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 14,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "a \"Inbox\" 81x40",
+   "a \"Pipeline\" 94x40",
+   "a \"Follow up\" 103x40",
+   "a \"Kontak\" 88x40",
+   "a \"Template\" 101x40",
+   "a \"Broadcast\" 107x40",
+   "a \"Nomor\" 88x40"
+  ],
+  "smallCount": 7,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "CRM 🇮🇩 Inbox Pipeline Follow up Kontak Template Broadcast Nomor Template Saved messages for broadcasts and quick replies. Type / in a chat to use one. WhatsApp gateway is not set up This platform has no gateway address"
+ },
+ {
+  "role": "admin",
+  "slug": "crm-broadcast",
+  "route": "/crm/broadcasts",
+  "width": 375,
+  "finalUrl": "/crm/broadcasts",
+  "ms": 1097,
+  "api": 13,
+  "total": 222,
+  "failed": [
+   "503 /api/crm/accounts",
+   "503 /api/crm/accounts",
+   "503 /api/crm/wa/status",
+   "503 /api/crm/campaigns",
+   "503 /api/crm/accounts",
+   "503 /api/crm/wa/status",
+   "503 /api/crm/campaigns"
+  ],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "shot": "admin-crm-broadcast-375.jpg",
+  "title": "Broadcast",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 14,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "a \"Inbox\" 81x40",
+   "a \"Pipeline\" 94x40",
+   "a \"Follow up\" 103x40",
+   "a \"Kontak\" 88x40",
+   "a \"Template\" 101x40",
+   "a \"Broadcast\" 107x40",
+   "a \"Nomor\" 88x40"
+  ],
+  "smallCount": 7,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "CRM 🇮🇩 Inbox Pipeline Follow up Kontak Template Broadcast Nomor Broadcast Send one message to many people, paced so the number stays safe. WhatsApp gateway is not set up This platform has no gateway address or token ye"
+ },
+ {
+  "role": "admin",
+  "slug": "crm-nomor",
+  "route": "/crm/connection",
+  "width": 375,
+  "finalUrl": "/crm/connection",
+  "ms": 735,
+  "api": 7,
+  "total": 190,
+  "failed": [
+   "503 /api/crm/accounts",
+   "503 /api/crm/accounts"
+  ],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "shot": "admin-crm-nomor-375.jpg",
+  "title": null,
+  "h1": 0,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 15,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "a \"Inbox\" 81x40",
+   "a \"Pipeline\" 94x40",
+   "a \"Follow up\" 103x40",
+   "a \"Kontak\" 88x40",
+   "a \"Template\" 101x40",
+   "a \"Broadcast\" 107x40",
+   "a \"Nomor\" 88x40"
+  ],
+  "smallCount": 7,
+  "lowContrast": [
+   "\"WhatsApp is not set up yet\" 4.4"
+  ],
+  "lowContrastCount": 1,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": true,
+  "textStart": "CRM 🇮🇩 Inbox Pipeline Follow up Kontak Template Broadcast Nomor WhatsApp is not set up yet The platform has no WhatsApp gateway address or access token. An administrator needs to set WA_GATEWAY_URL and WA_GATEWAY_TOKEN"
+ },
+ {
+  "role": "admin",
+  "slug": "input-data",
+  "route": "/input",
+  "width": 375,
+  "finalUrl": "/input",
+  "ms": 1003,
+  "api": 3,
+  "total": 208,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-input-data-375.jpg",
+  "title": "Input data",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 9,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "input \"\" 1x44"
+  ],
+  "smallCount": 1,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Input data 🇮🇩 Input data Masukkan biaya iklan, impor laporan iklan dan upload penjualan untuk klien yang dipilih. All clients Pilih klien dulu Every cost and sale belongs to one client. Pick one at the top right. Beran"
+ },
+ {
+  "role": "admin",
+  "slug": "pengaturan",
+  "route": "/settings",
+  "width": 375,
+  "finalUrl": "/settings",
+  "ms": 1090,
+  "api": 11,
+  "total": 210,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-pengaturan-375.jpg",
+  "title": "Pengaturan",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 55,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "input \"Change photo for Habi\" 1x44",
+   "input \"Change photo for Musafar\" 1x44",
+   "input \"Change photo for Musafar Dummy\" 1x44",
+   "input \"\" 1x44",
+   "input \"\" 1x44"
+  ],
+  "smallCount": 5,
+  "lowContrast": [
+   "\"Simpan\" 1.0",
+   "\"Connect Meta in step 1 first, \" 3.8",
+   "\"Content\" 3.4"
+  ],
+  "lowContrastCount": 3,
+  "primary": [
+   "Simpan"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Pengaturan 🇮🇩 Pengaturan Set up in order: connect Meta, add clients, link their ad accounts, then invite people. META Not connected Needs a token CLIENTS 3 with own dashboards AD ACCOUNTS 3 All up to date TEAM 5 people"
+ },
+ {
+  "role": "admin",
+  "slug": "profil",
+  "route": "/profile",
+  "width": 375,
+  "finalUrl": "/profile",
+  "ms": 775,
+  "api": 3,
+  "total": 190,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-profil-375.jpg",
+  "title": "Profil",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 16,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [],
+  "smallCount": 0,
+  "lowContrast": [
+   "\"Save name\" 1.0",
+   "\"Set up\" 1.0",
+   "\"Change password\" 1.0"
+  ],
+  "lowContrastCount": 3,
+  "primary": [
+   "Save name",
+   "Set up",
+   "Change password"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Profil 🇮🇩 Profil Akunmu di Musawara. MA Musawara Admin admin@musawara.id Owner Name Display name Your email and role are set by the team and cannot be changed here. Save name Two-factor authentication Adds a code from "
+ },
+ {
+  "role": "admin",
+  "slug": "styleguide",
+  "route": "/styleguide",
+  "width": 375,
+  "finalUrl": "/styleguide",
+  "ms": 9147,
+  "api": 3,
+  "total": 303,
+  "failed": [],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "shot": "admin-styleguide-375.jpg",
+  "title": "Style guide",
+  "h1": 2,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 82,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "a \"Overview\" 80x40",
+   "a \"Ads\" 50x40",
+   "a \"Sales\" 58x40",
+   "a \"Alerts\" 61x40",
+   "input \"\" 1x44",
+   "input \"\" 1x44",
+   "input \"\" 1x44",
+   "span \"Checked is true\" 16x16"
+  ],
+  "smallCount": 10,
+  "lowContrast": [
+   "\"Primary Glow\" 1.1",
+   "\"Primary\" 1.1",
+   "\"Add Item\" 1.1",
+   "\"Saving...\" 1.1",
+   "\"Primary\" 1.1",
+   "\"Sync finished. 1.240 rows upda\" 4.0",
+   "\"Data may be stale: Musafar Ads\" 3.8",
+   "\"Cannot reach the WhatsApp gate\" 4.4"
+  ],
+  "lowContrastCount": 23,
+  "primary": [
+   "Primary Glow",
+   "Flat Accent",
+   "Primary",
+   "Add Item",
+   "Saving...",
+   "Primary",
+   "Add the first one",
+   "Tambah"
+  ],
+  "dateFilter": false,
+  "skeleton": 5,
+  "retry": true,
+  "textStart": "🇮🇩 Style guide Every shared component and each state. Build from these; do not restyle raw HTML controls. Buttons Raised and recessed visual language. Primary buttons carry the warm radial glow with white rim; secondar"
+ },
+ {
+  "role": "admin",
+  "slug": "klien-ringkasan",
+  "route": "/c/1",
+  "width": 375,
+  "finalUrl": "/c/1",
+  "ms": 998,
+  "api": 19,
+  "total": 227,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien-ringkasan-375.jpg",
+  "title": "Musafar",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 24,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "input \"\" 1x44"
+  ],
+  "smallCount": 1,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Musafar 🇮🇩 Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Musafar M Sinkron sekarang Report ▦ Bulan ini 1 Des – 13 Des 2026 ▾ Compare Previous period vs 18 Nov 2026 – 30 Nov 2026 Rp 44.240.663 on ads → 0 le"
+ },
+ {
+  "role": "admin",
+  "slug": "klien-iklan",
+  "route": "/c/1/creatives",
+  "width": 375,
+  "finalUrl": "/c/1/creatives",
+  "ms": 1103,
+  "api": 33,
+  "total": 242,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien-iklan-375.jpg",
+  "title": "Musafar",
+  "h1": 2,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 26,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "input \"\" 1x44",
+   "input \"Search campaigns\" 31x44",
+   "input \"\" 1x44"
+  ],
+  "smallCount": 3,
+  "lowContrast": [
+   "\"paused\" 4.3",
+   "\"paused\" 4.3"
+  ],
+  "lowContrastCount": 2,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Musafar 🇮🇩 Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Musafar M Ads ▦ Bulan ini 1 Des – 13 Des 2026 ▾ Compare Previous period vs 18 Nov 2026 – 30 Nov 2026 Needs action Open alerts and weak running ads s"
+ },
+ {
+  "role": "admin",
+  "slug": "klien-penjualan",
+  "route": "/c/1/sales",
+  "width": 375,
+  "finalUrl": "/c/1/sales",
+  "ms": 872,
+  "api": 19,
+  "total": 232,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien-penjualan-375.jpg",
+  "title": "Musafar",
+  "h1": 2,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 16,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [],
+  "smallCount": 0,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Musafar 🇮🇩 Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Musafar M Penjualan Semua penjualan klien ini, menurut sumbernya. Upload penjualan Belum ada penjualan tersimpan Penjualan muncul di sini setelah Go"
+ },
+ {
+  "role": "admin",
+  "slug": "klien-konten",
+  "route": "/c/1/organic",
+  "width": 375,
+  "finalUrl": "/c/1/organic",
+  "ms": 842,
+  "api": 17,
+  "total": 211,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien-konten-375.jpg",
+  "title": "Musafar",
+  "h1": 2,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 17,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [],
+  "smallCount": 0,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Musafar 🇮🇩 Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Musafar M Organik Which content works, compared with each account's own average. Find accounts Check now No account tracked yet Press Find accounts,"
+ },
+ {
+  "role": "admin",
+  "slug": "klien-persetujuan",
+  "route": "/c/1/approvals",
+  "width": 375,
+  "finalUrl": "/c/1/approvals",
+  "ms": 815,
+  "api": 15,
+  "total": 211,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien-persetujuan-375.jpg",
+  "title": "Musafar",
+  "h1": 2,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 22,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [],
+  "smallCount": 0,
+  "lowContrast": [
+   "\"Permintaan baru\" 1.2"
+  ],
+  "lowContrastCount": 1,
+  "primary": [
+   "Permintaan baru"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Musafar 🇮🇩 Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Musafar M Persetujuan Musafar Asset library Permintaan baru Semua Menunggu Perubahan diminta Disetujui Belum ada permintaan persetujuan Create a req"
+ },
+ {
+  "role": "admin",
+  "slug": "klien-brand",
+  "route": "/c/1/brand",
+  "width": 375,
+  "finalUrl": "/c/1/brand",
+  "ms": 860,
+  "api": 13,
+  "total": 201,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien-brand-375.jpg",
+  "title": "Musafar",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 28,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [],
+  "smallCount": 0,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Musafar 🇮🇩 Ringkasan Iklan Penjualan Konten Persetujuan Brand Lainnya Musafar M Pengetahuan merek 0/10 bagian terisi Belum ada pengetahuan merek Mulai dari Ringkasan dan Positioning: keduanya mengisi ringkasan di atas."
+ },
+ {
+  "role": "admin",
+  "slug": "klien-laporan",
+  "route": "/c/1/report",
+  "width": 375,
+  "finalUrl": "/c/1/report",
+  "ms": 4382,
+  "api": 13,
+  "total": 314,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien-laporan-375.jpg",
+  "title": "Musafar",
+  "h1": 2,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 17,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [],
+  "smallCount": 0,
+  "lowContrast": [
+   "\"Print / save as PDF\" 1.2"
+  ],
+  "lowContrastCount": 1,
+  "primary": [
+   "Print / save as PDF"
+  ],
+  "dateFilter": true,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Musafar 🇮🇩 Ringkasan Iklan Penjualan Konten Persetujuan Brand Laporan Musafar M M PERFORMANCE REPORT Musafar 1 Des 2026 – 13 Des 2026 · compared with 18 Nov 2026 – 30 Nov 2026 ▦ Bulan ini 1 Des – 13 Des 2026 ▾ Print / "
+ },
+ {
+  "role": "admin",
+  "slug": "klien-file",
+  "route": "/c/1/assets",
+  "width": 375,
+  "finalUrl": "/c/1/assets",
+  "ms": 934,
+  "api": 15,
+  "total": 207,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien-file-375.jpg",
+  "title": "Musafar",
+  "h1": 2,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 23,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "input \"\" 1x44",
+   "input \"\" 1x44"
+  ],
+  "smallCount": 2,
+  "lowContrast": [
+   "\"Tambah aset\" 1.2"
+  ],
+  "lowContrastCount": 1,
+  "primary": [
+   "Tambah aset"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Musafar 🇮🇩 Ringkasan Iklan Penjualan Konten Persetujuan Brand File brand Musafar M Pustaka aset Musafar Approvals Tambah aset All tags All types No assets yet Add a Google Drive link to start the library. Beranda Klien"
+ },
+ {
+  "role": "admin",
+  "slug": "klien-onboarding",
+  "route": "/c/1/onboarding",
+  "width": 375,
+  "finalUrl": "/c/1/onboarding",
+  "ms": 925,
+  "api": 13,
+  "total": 201,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien-onboarding-375.jpg",
+  "title": "Musafar",
+  "h1": 2,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 18,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [],
+  "smallCount": 0,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Musafar 🇮🇩 Ringkasan Iklan Penjualan Konten Persetujuan Brand Onboarding Musafar M Onboarding Back to dashboard No onboarding started for this client. Start onboarding Brand knowledge: 0 of 10 sections filled. Open bra"
+ },
+ {
+  "role": "admin",
+  "slug": "klien900-ringkasan",
+  "route": "/c/900",
+  "width": 375,
+  "finalUrl": "/c/900",
+  "ms": 923,
+  "api": 19,
+  "total": 227,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien900-ringkasan-375.jpg",
+  "title": "Musafar Dummy",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 22,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "input \"\" 1x44"
+  ],
+  "smallCount": 1,
+  "lowContrast": [
+   "\"2\" 4.3",
+   "\"2 open alerts, review them\" 4.4"
+  ],
+  "lowContrastCount": 2,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Musafar Dummy 🇮🇩 Ringkasan Iklan 2 Penjualan Konten Persetujuan Brand Lainnya Musafar Dummy M Sinkron sekarang Report ▦ Bulan ini 1 Des – 13 Des 2026 ▾ Compare Previous period vs 18 Nov 2026 – 30 Nov 2026 2 open alerts"
+ },
+ {
+  "role": "admin",
+  "slug": "klien900-iklan",
+  "route": "/c/900/creatives",
+  "width": 375,
+  "finalUrl": "/c/900/creatives",
+  "ms": 1090,
+  "api": 33,
+  "total": 242,
+  "failed": [],
+  "errors": [],
+  "shot": "admin-klien900-iklan-375.jpg",
+  "title": "Musafar Dummy",
+  "h1": 2,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 23,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "input \"\" 1x44",
+   "input \"\" 1x44"
+  ],
+  "smallCount": 2,
+  "lowContrast": [
+   "\"2\" 4.3"
+  ],
+  "lowContrastCount": 1,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Musafar Dummy 🇮🇩 Ringkasan Iklan 2 Penjualan Konten Persetujuan Brand Lainnya Musafar Dummy M Ads ▦ Bulan ini 1 Des – 13 Des 2026 ▾ Compare Previous period vs 18 Nov 2026 – 30 Nov 2026 Needs action 2 items: open alerts"
+ },
+ {
+  "role": "konten",
+  "slug": "home",
+  "route": "/",
+  "width": 1440,
+  "finalUrl": "/planning",
+  "ms": 4424,
+  "api": 13,
+  "total": 307,
+  "failed": [],
+  "errors": [],
+  "shot": "konten-home-1440.jpg",
+  "title": "Konten",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 64,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "button \"ID · Ganti ke English\" 206x40",
+   "a \"RKRina Konten\" 214x36"
+  ],
+  "smallCount": 63,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Produksi › Konten Konten Content calendar and idea board. Times are Asia/Jakarta (WIB). All clients Notifications Notion not connected Calen",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 6,
+    "retry": false,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Produksi › Konten Konten Content calendar and idea board. Times are Asia/Jakarta (WIB). All clients Notifications Calendar Board ‹ Hari ini ",
+    "shot": "konten-home-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Produksi › Konten Konten Content calendar and idea board. Times are Asia/Jakarta (WIB). All clients Notifications Notion not connected Calen",
+    "shot": "konten-home-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Produksi › Konten Konten Content calendar and idea board. Times are Asia/Jakarta (WIB). All clients Notifications Calendar Board ‹ Hari ini ",
+    "shot": "konten-home-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "konten",
+  "slug": "tugasku",
+  "route": "/today",
+  "width": 1440,
+  "finalUrl": "/today",
+  "ms": 841,
+  "api": 7,
+  "total": 197,
+  "failed": [],
+  "errors": [],
+  "shot": "konten-tugasku-1440.jpg",
+  "title": "Tugasku",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 24,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "button \"ID · Ganti ke English\" 206x40",
+   "a \"RKRina Konten\" 214x36"
+  ],
+  "smallCount": 23,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Kerja › Tugasku Daftar Papan Tugasku Yang menunggumu dulu, lalu yang terlambat, hari ini dan tujuh hari ke depan. Terlambat 2 Tips memilih t",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 5,
+    "retry": false,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Kerja › Tugasku Daftar Papan Tugasku Yang menunggumu dulu, lalu yang terlambat, hari ini dan tujuh hari ke depan.",
+    "shot": "konten-tugasku-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Kerja › Tugasku Daftar Papan Tugasku Yang menunggumu dulu, lalu yang terlambat, hari ini dan tujuh hari ke depan. Tidak ada yang menunggu Ti",
+    "shot": "konten-tugasku-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Kerja › Tugasku Terjadi kesalahan Simulated server error Coba lagi",
+    "shot": "konten-tugasku-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "konten",
+  "slug": "konten",
+  "route": "/planning",
+  "width": 1440,
+  "finalUrl": "/planning",
+  "ms": 1175,
+  "api": 13,
+  "total": 217,
+  "failed": [],
+  "errors": [],
+  "shot": "konten-konten-1440.jpg",
+  "title": "Konten",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 64,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "button \"ID · Ganti ke English\" 206x40",
+   "a \"RKRina Konten\" 214x36"
+  ],
+  "smallCount": 63,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Produksi › Konten Konten Content calendar and idea board. Times are Asia/Jakarta (WIB). All clients Notifications Notion not connected Calen",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 6,
+    "retry": false,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Produksi › Konten Konten Content calendar and idea board. Times are Asia/Jakarta (WIB). All clients Notifications Calendar Board ‹ Hari ini ",
+    "shot": "konten-konten-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Produksi › Konten Konten Content calendar and idea board. Times are Asia/Jakarta (WIB). All clients Notifications Notion not connected Calen",
+    "shot": "konten-konten-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Produksi › Konten Konten Content calendar and idea board. Times are Asia/Jakarta (WIB). All clients Notifications Calendar Board ‹ Hari ini ",
+    "shot": "konten-konten-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "konten",
+  "slug": "proyek",
+  "route": "/projects",
+  "width": 1440,
+  "finalUrl": "/projects",
+  "ms": 1099,
+  "api": 5,
+  "total": 201,
+  "failed": [],
+  "errors": [],
+  "shot": "konten-proyek-1440.jpg",
+  "title": "Projects",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 25,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "button \"ID · Ganti ke English\" 206x40",
+   "a \"RKRina Konten\" 214x36"
+  ],
+  "smallCount": 21,
+  "lowContrast": [
+   "\"New project\" 1.1",
+   "\"At risk\" 4.3",
+   "\"At risk\" 4.3",
+   "\"At risk\" 4.3"
+  ],
+  "lowContrastCount": 4,
+  "primary": [
+   "New project"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Produksi › Projects Projects The big projects of the month and how they are doing. All clients New project December 2026 Projects With items",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 5,
+    "retry": false,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Produksi › Projects Projects The big projects of the month and how they are doing. All clients New project December 2026 Projects With items",
+    "shot": "konten-proyek-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Produksi › Projects Projects The big projects of the month and how they are doing. All clients New project December 2026 Projects With items",
+    "shot": "konten-proyek-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Produksi › Projects Terjadi kesalahan Simulated server error Coba lagi",
+    "shot": "konten-proyek-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "konten",
+  "slug": "proyek-detail",
+  "route": "/projects/1",
+  "width": 1440,
+  "finalUrl": "/projects/1",
+  "ms": 806,
+  "api": 5,
+  "total": 203,
+  "failed": [],
+  "errors": [],
+  "shot": "konten-proyek-detail-1440.jpg",
+  "title": "Umroh Ramadhan 2027",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 34,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "button \"ID · Ganti ke English\" 206x40",
+   "a \"RKRina Konten\" 214x36"
+  ],
+  "smallCount": 32,
+  "lowContrast": [
+   "\"Add item\" 1.1",
+   "\"At risk\" 4.3"
+  ],
+  "lowContrastCount": 2,
+  "primary": [
+   "Add item"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Produksi › Projects All projects Umroh Ramadhan 2027 Musafar · 23 Nov to 11 Feb · Musawara Admin Ubah Attach existing Add item 29% At risk 6",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 6,
+    "retry": false,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Produksi › Projects",
+    "shot": "konten-proyek-detail-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Produksi › Projects All projects Umroh Ramadhan 2027 Musafar · 23 Nov to 11 Feb · Musawara Admin Ubah Attach existing Add item 29% At risk 6",
+    "shot": "konten-proyek-detail-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Produksi › Projects Terjadi kesalahan Simulated server error Coba lagi",
+    "shot": "konten-proyek-detail-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "konten",
+  "slug": "persetujuan",
+  "route": "/approvals",
+  "width": 1440,
+  "finalUrl": "/approvals",
+  "ms": 793,
+  "api": 5,
+  "total": 200,
+  "failed": [],
+  "errors": [],
+  "shot": "konten-persetujuan-1440.jpg",
+  "title": "Persetujuan",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 13,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "button \"ID · Ganti ke English\" 206x40",
+   "a \"RKRina Konten\" 214x36"
+  ],
+  "smallCount": 12,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Produksi › Persetujuan Persetujuan Requests waiting on clients, and what they answered. All clients All statuses Belum ada permintaan perset",
+  "focus": {
+   "shown": 11,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 6,
+    "retry": false,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Produksi › Persetujuan Persetujuan Requests waiting on clients, and what they answered. All clients All statuses",
+    "shot": "konten-persetujuan-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Produksi › Persetujuan Persetujuan Requests waiting on clients, and what they answered. All clients All statuses Belum ada permintaan perset",
+    "shot": "konten-persetujuan-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Produksi › Persetujuan Persetujuan Requests waiting on clients, and what they answered. All clients All statuses Terjadi kesalahan Simulated",
+    "shot": "konten-persetujuan-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "konten",
+  "slug": "klien",
+  "route": "/clients",
+  "width": 1440,
+  "finalUrl": "/clients",
+  "ms": 759,
+  "api": 5,
+  "total": 192,
+  "failed": [],
+  "errors": [],
+  "shot": "konten-klien-1440.jpg",
+  "title": "Klien",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 10,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "button \"ID · Ganti ke English\" 206x40",
+   "a \"RKRina Konten\" 214x36"
+  ],
+  "smallCount": 8,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Kerja › Klien Klien Buka klien untuk melihat iklan, penjualan, konten, dan filenya di satu tempat. M Musafar",
+  "focus": {
+   "shown": 11,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 4,
+    "retry": false,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Kerja › Klien",
+    "shot": "konten-klien-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Kerja › Klien Klien Buka klien untuk melihat iklan, penjualan, konten, dan filenya di satu tempat. Belum ada klien Tambahkan klien pertamamu",
+    "shot": "konten-klien-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Kerja › Klien Terjadi kesalahan Simulated server error Coba lagi",
+    "shot": "konten-klien-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "konten",
+  "slug": "klien-ringkasan",
+  "route": "/c/1",
+  "width": 1440,
+  "finalUrl": "/c/1/approvals",
+  "ms": 1107,
+  "api": 13,
+  "total": 210,
+  "failed": [],
+  "errors": [],
+  "shot": "konten-klien-ringkasan-1440.jpg",
+  "title": "Musafar",
+  "h1": 2,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 21,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Collapse sidebar\" 36x36",
+   "a \"Tugasku\" 214x36",
+   "a \"Klien\" 214x36",
+   "a \"Konten\" 214x36",
+   "a \"Persetujuan\" 214x36",
+   "a \"Projects\" 214x36",
+   "button \"ID · Ganti ke English\" 206x40",
+   "a \"RKRina Konten\" 214x36"
+  ],
+  "smallCount": 17,
+  "lowContrast": [
+   "\"Permintaan baru\" 1.1"
+  ],
+  "lowContrastCount": 1,
+  "primary": [
+   "Permintaan baru"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Konten Persetujuan Brand Lainnya Musafar M Musafar Diperbarui 13 Des, 11.25 · 1 akun Persetujuan Musafar Asset library Permintaan baru Semua",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 8,
+    "retry": false,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Konten Persetujuan Brand Lainnya Persetujuan Client Asset library Permintaan baru Semua Menunggu Perubahan diminta Disetujui",
+    "shot": "konten-klien-ringkasan-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Konten Persetujuan Brand Lainnya Musafar M Musafar Belum disinkron · 0 akun Persetujuan Musafar Asset library Permintaan baru Semua Menunggu",
+    "shot": "konten-klien-ringkasan-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Kerja Tugasku Klien Produksi Konten Persetujuan Projects 🇮🇩 ID RK Rina Konten Konten Persetujuan Brand Lainnya Persetujuan Client Asset library Permintaan baru Semua Menunggu Perubahan diminta Disetujui Terjadi kesalah",
+    "shot": "konten-klien-ringkasan-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "konten",
+  "slug": "home",
+  "route": "/",
+  "width": 375,
+  "finalUrl": "/planning",
+  "ms": 1227,
+  "api": 13,
+  "total": 218,
+  "failed": [],
+  "errors": [],
+  "shot": "konten-home-375.jpg",
+  "title": "Konten",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 52,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "input \"\" 1x44"
+  ],
+  "smallCount": 1,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Konten 🇮🇩 Konten Content calendar and idea board. Times are Asia/Jakarta (WIB). All clients Notifications Notion not connected Calendar Board ‹ Hari ini › December 2026 Bulan Minggu Draft Scheduled Publishing Published"
+ },
+ {
+  "role": "konten",
+  "slug": "tugasku",
+  "route": "/today",
+  "width": 375,
+  "finalUrl": "/today",
+  "ms": 781,
+  "api": 7,
+  "total": 197,
+  "failed": [],
+  "errors": [],
+  "shot": "konten-tugasku-375.jpg",
+  "title": "Tugasku",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 22,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "a \"Daftar\" 63x40",
+   "a \"Papan\" 63x40",
+   "a \"Umroh Ramadhan 2027\" 135x19",
+   "a \"Umroh Ramadhan 2027\" 135x19",
+   "a \"Rebranding Instagram Musafar\" 172x19",
+   "a \"Umroh Ramadhan 2027\" 135x19",
+   "a \"Rebranding Instagram Musafar\" 172x19",
+   "a \"Buka kartu\" 75x16"
+  ],
+  "smallCount": 9,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Tugasku 🇮🇩 Daftar Papan Tugasku Yang menunggumu dulu, lalu yang terlambat, hari ini dan tujuh hari ke depan. Terlambat 2 Tips memilih travel umroh #1 Konten Ideation Late, 9 Dec Rina Konten Musafar Umroh Ramadhan 2027 "
+ },
+ {
+  "role": "konten",
+  "slug": "konten",
+  "route": "/planning",
+  "width": 375,
+  "finalUrl": "/planning",
+  "ms": 887,
+  "api": 13,
+  "total": 217,
+  "failed": [],
+  "errors": [],
+  "shot": "konten-konten-375.jpg",
+  "title": "Konten",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 52,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "input \"\" 1x44"
+  ],
+  "smallCount": 1,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Konten 🇮🇩 Konten Content calendar and idea board. Times are Asia/Jakarta (WIB). All clients Notifications Notion not connected Calendar Board ‹ Hari ini › December 2026 Bulan Minggu Draft Scheduled Publishing Published"
+ },
+ {
+  "role": "konten",
+  "slug": "proyek",
+  "route": "/projects",
+  "width": 375,
+  "finalUrl": "/projects",
+  "ms": 1044,
+  "api": 5,
+  "total": 200,
+  "failed": [],
+  "errors": [],
+  "shot": "konten-proyek-375.jpg",
+  "title": "Projects",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 18,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "input \"\" 1x44"
+  ],
+  "smallCount": 1,
+  "lowContrast": [
+   "\"New project\" 1.2",
+   "\"At risk\" 4.3",
+   "\"At risk\" 4.3",
+   "\"At risk\" 4.3"
+  ],
+  "lowContrastCount": 4,
+  "primary": [
+   "New project"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Projects 🇮🇩 Projects The big projects of the month and how they are doing. All clients New project December 2026 0 Terlambat 2 At risk 1 On track Rebranding Instagram Musafar At risk Musafar · 3 Nov to 18 Dec 2 items o"
+ },
+ {
+  "role": "konten",
+  "slug": "proyek-detail",
+  "route": "/projects/1",
+  "width": 375,
+  "finalUrl": "/projects/1",
+  "ms": 1052,
+  "api": 5,
+  "total": 203,
+  "failed": [],
+  "errors": [],
+  "shot": "konten-proyek-detail-375.jpg",
+  "title": "Umroh Ramadhan 2027",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 32,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "a \"Open in Content Plan\" 134x16",
+   "a \"Open in Content Plan\" 134x16",
+   "a \"Open in Content Plan\" 134x16",
+   "a \"Open in Content Plan\" 134x16"
+  ],
+  "smallCount": 4,
+  "lowContrast": [
+   "\"Add item\" 1.2",
+   "\"At risk\" 4.3"
+  ],
+  "lowContrastCount": 2,
+  "primary": [
+   "Add item"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Projects 🇮🇩 All projects Umroh Ramadhan 2027 Musafar · 23 Nov to 11 Feb · Musawara Admin Ubah Attach existing Add item 29% At risk 6 items overdue 4 of 14 done Do next: Tips memilih travel umroh #1 (9 Dec) Catatan proy"
+ },
+ {
+  "role": "konten",
+  "slug": "persetujuan",
+  "route": "/approvals",
+  "width": 375,
+  "finalUrl": "/approvals",
+  "ms": 1005,
+  "api": 5,
+  "total": 200,
+  "failed": [],
+  "errors": [],
+  "shot": "konten-persetujuan-375.jpg",
+  "title": "Persetujuan",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 11,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "input \"\" 1x44",
+   "input \"\" 1x44"
+  ],
+  "smallCount": 2,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Persetujuan 🇮🇩 Persetujuan Requests waiting on clients, and what they answered. All clients All statuses Belum ada permintaan persetujuan Open a client and choose Approvals to create one. Tugasku Konten Persetujuan Kli"
+ },
+ {
+  "role": "konten",
+  "slug": "klien",
+  "route": "/clients",
+  "width": 375,
+  "finalUrl": "/clients",
+  "ms": 773,
+  "api": 5,
+  "total": 192,
+  "failed": [],
+  "errors": [],
+  "shot": "konten-klien-375.jpg",
+  "title": "Klien",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 8,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [],
+  "smallCount": 0,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Klien 🇮🇩 Klien Buka klien untuk melihat iklan, penjualan, konten, dan filenya di satu tempat. M Musafar Tugasku Konten Persetujuan Klien"
+ },
+ {
+  "role": "konten",
+  "slug": "klien-ringkasan",
+  "route": "/c/1",
+  "width": 375,
+  "finalUrl": "/c/1/approvals",
+  "ms": 833,
+  "api": 13,
+  "total": 210,
+  "failed": [],
+  "errors": [],
+  "shot": "konten-klien-ringkasan-375.jpg",
+  "title": "Musafar",
+  "h1": 2,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 19,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [],
+  "smallCount": 0,
+  "lowContrast": [
+   "\"Permintaan baru\" 1.2"
+  ],
+  "lowContrastCount": 1,
+  "primary": [
+   "Permintaan baru"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Musafar 🇮🇩 Konten Persetujuan Brand Lainnya Musafar M Persetujuan Musafar Asset library Permintaan baru Semua Menunggu Perubahan diminta Disetujui Belum ada permintaan persetujuan Create a request to send assets to the"
+ },
+ {
+  "role": "client",
+  "slug": "home",
+  "route": "/",
+  "width": 1440,
+  "finalUrl": "/c/1",
+  "ms": 1034,
+  "api": 18,
+  "total": 226,
+  "failed": [],
+  "errors": [],
+  "shot": "client-home-1440.jpg",
+  "title": null,
+  "h1": 0,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 17,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "a \"Report\" 72x36",
+   "button \"Compare to\" 134x36",
+   "input \"\" 1x1"
+  ],
+  "smallCount": 3,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Ringkasan Iklan Laporan Persetujuan Brand 🇮🇩 MT Musafar Team · Musafar Profil Keluar Report ▦ Bulan ini 1 Des – 13 Des 2026 ▾ Compare Previous period vs 18 Nov 2026 – 30 Nov 2026 Rp 44.240.663 on ads → 0 leads → 0 sale",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 6,
+    "retry": false,
+    "text": "Ringkasan Iklan Laporan Persetujuan Brand 🇮🇩 MT Musafar Team · Musafar Profil Keluar Report ▦ Bulan ini 1 Des – 13 Des 2026 ▾ Compare Previous period vs 18 Nov 2026 – 30 Nov 2026",
+    "shot": "client-home-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Ringkasan Iklan Laporan Persetujuan Brand 🇮🇩 MT Musafar Team · Musafar Profil Keluar Report ▦ Bulan ini 1 Des – 13 Des 2026 ▾ Compare Previous period vs 18 Nov 2026 – 30 Nov 2026 Rp 44.240.663 on ads → 0 leads → 0 sale",
+    "shot": "client-home-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Ringkasan Iklan Laporan Persetujuan Brand 🇮🇩 MT Musafar Team · Musafar Profil Keluar Terjadi kesalahan Simulated server error Coba lagi",
+    "shot": "client-home-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "client",
+  "slug": "iklan",
+  "route": "/c/1/creatives",
+  "width": 1440,
+  "finalUrl": "/c/1/creatives",
+  "ms": 2256,
+  "api": 30,
+  "total": 250,
+  "failed": [],
+  "errors": [],
+  "shot": "client-iklan-1440.jpg",
+  "title": "Ads",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 23,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Compare to\" 134x36",
+   "input \"\" 1x1",
+   "button \"Semua3\" 80x36",
+   "button \"Active2\" 77x36",
+   "button \"Mati1\" 66x36",
+   "input \"Search campaigns\" 256x32",
+   "button \"Expand\" 16x20",
+   "button \"Expand\" 16x20"
+  ],
+  "smallCount": 11,
+  "lowContrast": [
+   "\"paused\" 4.3",
+   "\"paused\" 4.3"
+  ],
+  "lowContrastCount": 2,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Ringkasan Iklan Laporan Persetujuan Brand 🇮🇩 MT Musafar Team · Musafar Profil Keluar Ads ▦ Bulan ini 1 Des – 13 Des 2026 ▾ Compare Previous period vs 18 Nov 2026 – 30 Nov 2026 Needs action Open alerts and weak running ",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 62,
+    "retry": false,
+    "text": "Ringkasan Iklan Laporan Persetujuan Brand 🇮🇩 MT Musafar Team · Musafar Profil Keluar Ads ▦ Bulan ini 1 Des – 13 Des 2026 ▾ Compare Previous period vs 18 Nov 2026 – 30 Nov 2026 Needs action Open alerts and weak running ",
+    "shot": "client-iklan-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Ringkasan Iklan Laporan Persetujuan Brand 🇮🇩 MT Musafar Team · Musafar Profil Keluar Ads ▦ Bulan ini 1 Des – 13 Des 2026 ▾ Compare Previous period vs 18 Nov 2026 – 30 Nov 2026 Needs action Open alerts and weak running ",
+    "shot": "client-iklan-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Ringkasan Iklan Laporan Persetujuan Brand 🇮🇩 MT Musafar Team · Musafar Profil Keluar Ads ▦ Bulan ini 1 Des – 13 Des 2026 ▾ Compare Previous period vs 18 Nov 2026 – 30 Nov 2026 Needs action Open alerts and weak running ",
+    "shot": "client-iklan-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "client",
+  "slug": "laporan",
+  "route": "/c/1/report",
+  "width": 1440,
+  "finalUrl": "/c/1/report",
+  "ms": 905,
+  "api": 10,
+  "total": 220,
+  "failed": [],
+  "errors": [],
+  "shot": "client-laporan-1440.jpg",
+  "title": "Musafar",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 11,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Print / save as PDF\" 154x40"
+  ],
+  "smallCount": 1,
+  "lowContrast": [
+   "\"Print / save as PDF\" 1.2"
+  ],
+  "lowContrastCount": 1,
+  "primary": [
+   "Print / save as PDF"
+  ],
+  "dateFilter": true,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Ringkasan Iklan Laporan Persetujuan Brand 🇮🇩 MT Musafar Team · Musafar Profil Keluar M PERFORMANCE REPORT Musafar 1 Des 2026 – 13 Des 2026 · compared with 18 Nov 2026 – 30 Nov 2026 ▦ Bulan ini 1 Des – 13 Des 2026 ▾ Pri",
+  "focus": {
+   "shown": 11,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 10,
+    "retry": false,
+    "text": "Ringkasan Iklan Laporan Persetujuan Brand 🇮🇩 MT Musafar Team · Musafar Profil Keluar PERFORMANCE REPORT 1 Des 2026 – 13 Des 2026 ▦ Bulan ini 1 Des – 13 Des 2026 ▾ Print / save as PDF",
+    "shot": "client-laporan-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Ringkasan Iklan Laporan Persetujuan Brand 🇮🇩 MT Musafar Team · Musafar Profil Keluar M PERFORMANCE REPORT Musafar 1 Des 2026 – 13 Des 2026 · compared with 18 Nov 2026 – 30 Nov 2026 ▦ Bulan ini 1 Des – 13 Des 2026 ▾ Pri",
+    "shot": "client-laporan-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Ringkasan Iklan Laporan Persetujuan Brand 🇮🇩 MT Musafar Team · Musafar Profil Keluar PERFORMANCE REPORT 1 Des 2026 – 13 Des 2026 ▦ Bulan ini 1 Des – 13 Des 2026 ▾ Print / save as PDF Terjadi kesalahan Simulated server ",
+    "shot": "client-laporan-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "client",
+  "slug": "persetujuan",
+  "route": "/c/1/approvals",
+  "width": 1440,
+  "finalUrl": "/c/1/approvals",
+  "ms": 883,
+  "api": 12,
+  "total": 207,
+  "failed": [],
+  "errors": [],
+  "shot": "client-persetujuan-1440.jpg",
+  "title": "Waiting for your approval",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 13,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Semua\" 66x36",
+   "button \"Menunggu\" 87x36",
+   "button \"Perubahan diminta\" 132x36",
+   "button \"Disetujui\" 76x36"
+  ],
+  "smallCount": 4,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Ringkasan Iklan Laporan Persetujuan Brand 🇮🇩 MT Musafar Team · Musafar Profil Keluar Waiting for your approval Semua Menunggu Perubahan diminta Disetujui Nothing to approve right now New items from the Musawara team wi",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 8,
+    "retry": false,
+    "text": "Ringkasan Iklan Laporan Persetujuan Brand 🇮🇩 MT Musafar Team · Musafar Profil Keluar Waiting for your approval Semua Menunggu Perubahan diminta Disetujui",
+    "shot": "client-persetujuan-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Ringkasan Iklan Laporan Persetujuan Brand 🇮🇩 MT Musafar Team · Musafar Profil Keluar Waiting for your approval Semua Menunggu Perubahan diminta Disetujui Nothing to approve right now New items from the Musawara team wi",
+    "shot": "client-persetujuan-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Ringkasan Iklan Laporan Persetujuan Brand 🇮🇩 MT Musafar Team · Musafar Profil Keluar Waiting for your approval Semua Menunggu Perubahan diminta Disetujui Terjadi kesalahan Simulated server error Coba lagi",
+    "shot": "client-persetujuan-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "client",
+  "slug": "brand",
+  "route": "/c/1/brand",
+  "width": 1440,
+  "finalUrl": "/c/1/brand",
+  "ms": 1432,
+  "api": 10,
+  "total": 197,
+  "failed": [],
+  "errors": [],
+  "shot": "client-brand-1440.jpg",
+  "title": null,
+  "h1": 0,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 9,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [],
+  "smallCount": 0,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Ringkasan Iklan Laporan Persetujuan Brand 🇮🇩 MT Musafar Team · Musafar Profil Keluar Pengetahuan merek 0/10 bagian terisi Belum ada pengetahuan merek Tim belum mengisinya.",
+  "focus": {
+   "shown": 11,
+   "missing": [],
+   "missingCount": 0
+  },
+  "states": {
+   "loading": {
+    "skeleton": 9,
+    "retry": false,
+    "text": "Ringkasan Iklan Laporan Persetujuan Brand 🇮🇩 MT Musafar Team · Musafar Profil Keluar",
+    "shot": "client-brand-loading.jpg"
+   },
+   "empty": {
+    "skeleton": 0,
+    "retry": false,
+    "text": "Ringkasan Iklan Laporan Persetujuan Brand 🇮🇩 MT Musafar Team · Musafar Profil Keluar Pengetahuan merek 0/0 bagian terisi Belum ada pengetahuan merek Tim belum mengisinya.",
+    "shot": "client-brand-empty.jpg"
+   },
+   "error": {
+    "skeleton": 0,
+    "retry": true,
+    "text": "Ringkasan Iklan Laporan Persetujuan Brand 🇮🇩 MT Musafar Team · Musafar Profil Keluar Terjadi kesalahan Simulated server error Coba lagi",
+    "shot": "client-brand-error.jpg"
+   }
+  }
+ },
+ {
+  "role": "client",
+  "slug": "home",
+  "route": "/",
+  "width": 375,
+  "finalUrl": "/c/1",
+  "ms": 1277,
+  "api": 18,
+  "total": 226,
+  "failed": [],
+  "errors": [],
+  "shot": "client-home-375.jpg",
+  "title": null,
+  "h1": 0,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 17,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "a \"MTMusafar Team · MusafarProfil\" 40x44",
+   "input \"\" 1x44"
+  ],
+  "smallCount": 2,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "🇮🇩 MT Profil Keluar Report ▦ Bulan ini 1 Des – 13 Des 2026 ▾ Compare Previous period vs 18 Nov 2026 – 30 Nov 2026 Rp 44.240.663 on ads → 0 leads → 0 sales worth Rp 0. Biaya iklan Rp 44.240.663 ▲ 1,3% vs Rp 43.680.029 L"
+ },
+ {
+  "role": "client",
+  "slug": "iklan",
+  "route": "/c/1/creatives",
+  "width": 375,
+  "finalUrl": "/c/1/creatives",
+  "ms": 1224,
+  "api": 30,
+  "total": 238,
+  "failed": [],
+  "errors": [],
+  "shot": "client-iklan-375.jpg",
+  "title": "Ads",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 20,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "a \"MTMusafar Team · MusafarProfil\" 40x44",
+   "input \"\" 1x44",
+   "input \"Search campaigns\" 31x44",
+   "input \"\" 1x44"
+  ],
+  "smallCount": 4,
+  "lowContrast": [
+   "\"paused\" 4.3",
+   "\"paused\" 4.3"
+  ],
+  "lowContrastCount": 2,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "🇮🇩 MT Profil Keluar Ads ▦ Bulan ini 1 Des – 13 Des 2026 ▾ Compare Previous period vs 18 Nov 2026 – 30 Nov 2026 Needs action Open alerts and weak running ads show here Nothing needs action No open alerts and no running "
+ },
+ {
+  "role": "client",
+  "slug": "laporan",
+  "route": "/c/1/report",
+  "width": 375,
+  "finalUrl": "/c/1/report",
+  "ms": 2627,
+  "api": 10,
+  "total": 218,
+  "failed": [],
+  "errors": [],
+  "shot": "client-laporan-375.jpg",
+  "title": "Musafar",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 11,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "a \"MTMusafar Team · MusafarProfil\" 40x44"
+  ],
+  "smallCount": 1,
+  "lowContrast": [
+   "\"Print / save as PDF\" 1.2"
+  ],
+  "lowContrastCount": 1,
+  "primary": [
+   "Print / save as PDF"
+  ],
+  "dateFilter": true,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "🇮🇩 MT Profil Keluar M PERFORMANCE REPORT Musafar 1 Des 2026 – 13 Des 2026 · compared with 18 Nov 2026 – 30 Nov 2026 ▦ Bulan ini 1 Des – 13 Des 2026 ▾ Print / save as PDF Left out because there is no data for this perio"
+ },
+ {
+  "role": "client",
+  "slug": "persetujuan",
+  "route": "/c/1/approvals",
+  "width": 375,
+  "finalUrl": "/c/1/approvals",
+  "ms": 907,
+  "api": 12,
+  "total": 207,
+  "failed": [],
+  "errors": [],
+  "shot": "client-persetujuan-375.jpg",
+  "title": "Waiting for your approval",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 13,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "a \"MTMusafar Team · MusafarProfil\" 40x44"
+  ],
+  "smallCount": 1,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "🇮🇩 MT Profil Keluar Waiting for your approval Semua Menunggu Perubahan diminta Disetujui Nothing to approve right now New items from the Musawara team will show up here. Ringkasan Iklan Laporan Persetujuan Brand"
+ },
+ {
+  "role": "client",
+  "slug": "brand",
+  "route": "/c/1/brand",
+  "width": 375,
+  "finalUrl": "/c/1/brand",
+  "ms": 803,
+  "api": 10,
+  "total": 197,
+  "failed": [],
+  "errors": [],
+  "shot": "client-brand-375.jpg",
+  "title": null,
+  "h1": 0,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 9,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "a \"MTMusafar Team · MusafarProfil\" 40x44"
+  ],
+  "smallCount": 1,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "🇮🇩 MT Profil Keluar Pengetahuan merek 0/10 bagian terisi Belum ada pengetahuan merek Tim belum mengisinya. Ringkasan Iklan Laporan Persetujuan Brand"
+ },
+ {
+  "role": "public",
+  "slug": "login",
+  "route": "/login",
+  "width": 1440,
+  "finalUrl": "/login",
+  "ms": 1032,
+  "api": 2,
+  "total": 187,
+  "failed": [
+   "401 /api/auth/me",
+   "401 /api/auth/me"
+  ],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "shot": "public-login-1440.jpg",
+  "title": "Masuk",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 5,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"ID · Ganti ke English\" 32x40",
+   "input \"\" 334x40",
+   "input \"\" 334x40",
+   "button \"Show password\" 44x40",
+   "button \"Masuk\" 334x40"
+  ],
+  "smallCount": 5,
+  "lowContrast": [
+   "\"Masuk\" 1.0"
+  ],
+  "lowContrastCount": 1,
+  "primary": [
+   "Masuk"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "🇮🇩 Masuk Welcome to your Musawara workspace. Email Kata sandi Masuk Akses hanya lewat undangan dari Musawara Creative.",
+  "focus": {
+   "shown": 11,
+   "missing": [],
+   "missingCount": 0
+  }
+ },
+ {
+  "role": "public",
+  "slug": "invite",
+  "route": "/invite/bukan-token",
+  "width": 1440,
+  "finalUrl": "/invite/bukan-token",
+  "ms": 1055,
+  "api": 4,
+  "total": 188,
+  "failed": [
+   "401 /api/auth/me",
+   "401 /api/auth/me",
+   "404 /api/auth/invites/bukan-token",
+   "404 /api/auth/invites/bukan-token"
+  ],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "shot": "public-invite-1440.jpg",
+  "title": null,
+  "h1": 0,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 0,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [],
+  "smallCount": 0,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Terjadi kesalahan Invite not found or already used",
+  "focus": {
+   "shown": 0,
+   "missing": [],
+   "missingCount": 0
+  }
+ },
+ {
+  "role": "public",
+  "slug": "reset",
+  "route": "/reset/bukan-token",
+  "width": 1440,
+  "finalUrl": "/reset/bukan-token",
+  "ms": 1012,
+  "api": 2,
+  "total": 186,
+  "failed": [
+   "401 /api/auth/me",
+   "401 /api/auth/me"
+  ],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "shot": "public-reset-1440.jpg",
+  "title": "Choose a new password",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 2,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "input \"\" 304x40",
+   "button \"Save password\" 304x40"
+  ],
+  "smallCount": 2,
+  "lowContrast": [
+   "\"Save password\" 1.0"
+  ],
+  "lowContrastCount": 1,
+  "primary": [
+   "Save password"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Choose a new password New password At least 8 characters. Save password",
+  "focus": {
+   "shown": 10,
+   "missing": [],
+   "missingCount": 0
+  }
+ },
+ {
+  "role": "public",
+  "slug": "share",
+  "route": "/share/demo-musafar-share-token",
+  "width": 1440,
+  "finalUrl": "/share/demo-musafar-share-token",
+  "ms": 1969,
+  "api": 22,
+  "total": 240,
+  "failed": [
+   "401 /api/auth/me",
+   "401 /api/auth/me"
+  ],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "shot": "public-share-1440.jpg",
+  "title": "Musafar",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "interactive": 13,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "button \"Compare to\" 134x36",
+   "input \"\" 1x1",
+   "button \"Semua3\" 80x36",
+   "button \"Active2\" 77x36",
+   "button \"Mati1\" 66x36",
+   "input \"Search campaigns\" 256x32",
+   "button \"Expand\" 16x20",
+   "button \"Expand\" 16x20"
+  ],
+  "smallCount": 9,
+  "lowContrast": [
+   "\"paused\" 4.3"
+  ],
+  "lowContrastCount": 1,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "M Musafar Updated 13 Des, 11.25 · 1 account ▦ Bulan ini 1 Des – 13 Des 2026 ▾ Compare Previous period vs 18 Nov 2026 – 30 Nov 2026 Angka utama Spend Rp 44.240.663 ▲ 1,3% vs Rp 43.680.029 Leads 0 – vs 0 CPL – – vs – Purch",
+  "focus": {
+   "shown": 12,
+   "missing": [],
+   "missingCount": 0
+  }
+ },
+ {
+  "role": "public",
+  "slug": "login",
+  "route": "/login",
+  "width": 375,
+  "finalUrl": "/login",
+  "ms": 941,
+  "api": 2,
+  "total": 187,
+  "failed": [
+   "401 /api/auth/me",
+   "401 /api/auth/me"
+  ],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "shot": "public-login-375.jpg",
+  "title": "Masuk",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 5,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [],
+  "smallCount": 0,
+  "lowContrast": [
+   "\"Masuk\" 1.0"
+  ],
+  "lowContrastCount": 1,
+  "primary": [
+   "Masuk"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "🇮🇩 Masuk Welcome to your Musawara workspace. Email Kata sandi Masuk Akses hanya lewat undangan dari Musawara Creative."
+ },
+ {
+  "role": "public",
+  "slug": "invite",
+  "route": "/invite/bukan-token",
+  "width": 375,
+  "finalUrl": "/invite/bukan-token",
+  "ms": 748,
+  "api": 4,
+  "total": 188,
+  "failed": [
+   "401 /api/auth/me",
+   "401 /api/auth/me",
+   "404 /api/auth/invites/bukan-token",
+   "404 /api/auth/invites/bukan-token"
+  ],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "shot": "public-invite-375.jpg",
+  "title": null,
+  "h1": 0,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 0,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [],
+  "smallCount": 0,
+  "lowContrast": [],
+  "lowContrastCount": 0,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Terjadi kesalahan Invite not found or already used"
+ },
+ {
+  "role": "public",
+  "slug": "reset",
+  "route": "/reset/bukan-token",
+  "width": 375,
+  "finalUrl": "/reset/bukan-token",
+  "ms": 1050,
+  "api": 2,
+  "total": 186,
+  "failed": [
+   "401 /api/auth/me",
+   "401 /api/auth/me"
+  ],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "shot": "public-reset-375.jpg",
+  "title": "Choose a new password",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 2,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [],
+  "smallCount": 0,
+  "lowContrast": [
+   "\"Save password\" 1.0"
+  ],
+  "lowContrastCount": 1,
+  "primary": [
+   "Save password"
+  ],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "Choose a new password New password At least 8 characters. Save password"
+ },
+ {
+  "role": "public",
+  "slug": "share",
+  "route": "/share/demo-musafar-share-token",
+  "width": 375,
+  "finalUrl": "/share/demo-musafar-share-token",
+  "ms": 1816,
+  "api": 22,
+  "total": 238,
+  "failed": [
+   "401 /api/auth/me",
+   "401 /api/auth/me"
+  ],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "shot": "public-share-375.jpg",
+  "title": "Musafar",
+  "h1": 1,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "interactive": 10,
+  "unnamed": [],
+  "unnamedCount": 0,
+  "small": [
+   "input \"\" 1x44",
+   "input \"Search campaigns\" 31x44"
+  ],
+  "smallCount": 2,
+  "lowContrast": [
+   "\"paused\" 4.3"
+  ],
+  "lowContrastCount": 1,
+  "primary": [],
+  "dateFilter": false,
+  "skeleton": 0,
+  "retry": false,
+  "textStart": "M Musafar Updated 13 Des, 11.25 · 1 account ▦ Bulan ini 1 Des – 13 Des 2026 ▾ Compare Previous period vs 18 Nov 2026 – 30 Nov 2026 Angka utama Spend Rp 44.240.663 ▲ 1,3% vs Rp 43.680.029 Leads 0 – vs 0 CPL – – vs – Purch"
+ }
+]
