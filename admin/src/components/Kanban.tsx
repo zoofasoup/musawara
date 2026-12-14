@@ -4,7 +4,7 @@
 import { useState, type ReactNode } from "react";
 import { Icon } from "./icons";
 import { cn } from "@/lib/utils";
-import { DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
+import { DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, pointerWithin, rectIntersection, useDraggable, useDroppable, useSensor, useSensors, type CollisionDetection, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
 
 export type KanbanColumn = {
   id: string;
@@ -74,6 +74,13 @@ function Column({ col, count, children }: { col: KanbanColumn; count: number; ch
   );
 }
 
+/** The column under the pointer wins; only when the pointer is over none (keyboard drags) the biggest overlap decides.
+ *  The default (overlap only) let a tall neighbour beat a short, empty column the pointer was right over. */
+const collision: CollisionDetection = (args) => {
+  const hit = pointerWithin(args);
+  return hit.length ? hit : rectIntersection(args);
+};
+
 export function Kanban<T>({ columns, items, getId, getColumn, canDrag = () => true, renderCard, onMove, className = "" }: Props<T>) {
   // Where a card sits while its move is being saved, so a drop shows at once and is undone if refused.
   const [pending, setPending] = useState<Record<string, string>>({});
@@ -107,7 +114,7 @@ export function Kanban<T>({ columns, items, getId, getColumn, canDrag = () => tr
   };
 
   return (
-    <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setActive(null)}>
+    <DndContext sensors={sensors} collisionDetection={collision} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setActive(null)}>
       <div className={cn("grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5", className)}>
         {columns.map((col) => {
           const here = items.filter((i) => colOf(i) === col.id);

@@ -346,8 +346,9 @@ function KanbanBoard({ cards, onChanged, onOpen, notify, onAdd }: { cards: Card[
               </button>
               {idx >= 0 && (
                 <div className="flex gap-1.5 border-t border-border p-2">
-                  {idx > 0 && <Btn className="min-h-11 flex-1" onClick={() => move(c, PROGRESS[idx - 1]).catch(() => {})} aria-label={`Move ${c.title} back`}>‹ {PROGRESS[idx - 1]}</Btn>}
-                  {idx < PROGRESS.length - 1 && <Btn className="min-h-11 flex-1" onClick={() => move(c, PROGRESS[idx + 1]).catch(() => {})} aria-label={`Move ${c.title} forward`}>{PROGRESS[idx + 1]} ›</Btn>}
+                  {/* columns are narrow now (5 per board): the step names truncate instead of spilling out of the card */}
+                  {idx > 0 && <Btn className="min-h-11 min-w-0 flex-1 px-2 text-xs" onClick={() => move(c, PROGRESS[idx - 1]).catch(() => {})} aria-label={`Move ${c.title} back`} title={PROGRESS[idx - 1]}><span className="truncate">‹ {PROGRESS[idx - 1]}</span></Btn>}
+                  {idx < PROGRESS.length - 1 && <Btn className="min-h-11 min-w-0 flex-1 px-2 text-xs" onClick={() => move(c, PROGRESS[idx + 1]).catch(() => {})} aria-label={`Move ${c.title} forward`} title={PROGRESS[idx + 1]}><span className="truncate">{PROGRESS[idx + 1]} ›</span></Btn>}
                 </div>
               )}
             </article>

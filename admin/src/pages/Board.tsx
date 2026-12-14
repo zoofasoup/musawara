@@ -98,9 +98,10 @@ export function Board() {
                     {task.client_name}
                     {task.owner_name ?? task.assignee ? ` · ${task.owner_name ?? task.assignee}` : ""}
                   </span>
-                  <ProjectChip id={task.project_id} title={task.project_title} />
                   {task.due_date && <span className={`tnum mt-0.5 block text-xs ${late ? "font-semibold text-crit" : "text-ink2"}`}>{t(late ? "Late, " : "Due ")}{shortDay(task.due_date)}</span>}
                 </button>
+                {/* a link must not sit inside the card's button (invalid HTML, ambiguous tap) */}
+                {task.project_id != null && <div className="px-3 pb-3"><ProjectChip id={task.project_id} title={task.project_title} /></div>}
               </article>
             );
           }}
