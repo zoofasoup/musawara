@@ -57,7 +57,28 @@ export const SYNC_SQL = [
 
 // ------------------------------------------------------------------ card properties (same options as the team's Notion board)
 export const PROGRESS = ["Ideation", "Copy / Script", "Review Copy", "Production", "Ready to Edit", "Design / Editing", "Review Visual", "Ready to Post", "Scheduled", "Posted", "Failed"] as const;
-export const FORMATS = ["Single Post", "Carousel", "Short-form video", "Long-form Video", "Story", "IG Story Quiz", "Prints"] as const;
+/**
+ * Display only: the board shows the 11 Notion steps in 5 columns. The card keeps its exact step
+ * (shown on the card, synced with Notion); dropping a card on a column sets the column's first step.
+ */
+export const PROGRESS_GROUPS = [
+  { id: "idea", label: "Idea", steps: ["Ideation"] },
+  { id: "copy", label: "Copy and script", steps: ["Copy / Script", "Review Copy"] },
+  { id: "production", label: "Production", steps: ["Production", "Ready to Edit", "Design / Editing", "Review Visual"] },
+  { id: "ready", label: "Ready to post", steps: ["Ready to Post", "Scheduled", "Failed"] },
+  { id: "posted", label: "Posted", steps: ["Posted"] },
+] as const satisfies readonly { id: string; label: string; steps: readonly (typeof PROGRESS)[number][] }[];
+export type ProgressGroup = (typeof PROGRESS_GROUPS)[number]["id"];
+
+/** The column a step sits in. An empty or unknown step counts as Idea. */
+export function progressGroup(progress: string | null | undefined): ProgressGroup {
+  return PROGRESS_GROUPS.find((g) => (g.steps as readonly string[]).includes(progress ?? ""))?.id ?? "idea";
+}
+
+/** The step a card gets when dropped on a column: the column's first step. */
+export const groupStartStep = (id: ProgressGroup): (typeof PROGRESS)[number] => PROGRESS_GROUPS.find((g) => g.id === id)!.steps[0];
+
+export const FORMATS =["Single Post", "Carousel", "Short-form video", "Long-form Video", "Story", "IG Story Quiz", "Prints"] as const;
 export const PILLARS = ["Educational", "Informational", "Authority", "Authenticity", "Dokumentasi", "Ads", "Projects"] as const;
 export const PLATFORMS = ["Instagram", "TikTok", "YouTube", "Threads", "Whatsapp", "Meta Ads", "CPAS", "Blog", "Email", "PPT"] as const;
 

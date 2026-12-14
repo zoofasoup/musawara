@@ -94,7 +94,7 @@ export function Today() {
             {who === "all" && r.created_by_name && <span>{r.created_by_name}</span>}
           </p>
         </div>
-        <Link to={`/c/${r.client_id}/approvals`} className="px-2 text-xs text-ink2 underline">{t("Open approval")}</Link>
+        <Link to={`/c/${r.client_id}/approvals?req=${r.id}`} className="px-2 text-xs text-ink2 underline">{t("Open approval")}</Link>
       </li>
     )),
     ...(work.data?.alerts ?? []).map((a) => (

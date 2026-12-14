@@ -251,6 +251,12 @@ export const ID: Record<string, string> = {
   "Open chat": "Buka chat",
   "Remove from pipeline": "Hapus dari pipeline",
   "Removed from the pipeline.": "Dihapus dari pipeline.",
+  // Content board columns, Notion menu, Approvals (PR 11)
+  Idea: "Ide", "Copy and script": "Naskah", "Ready to post": "Siap tayang", Posted: "Tayang", "More actions": "Aksi lain",
+  "Sync Notion now": "Sinkron Notion sekarang", "Notion not connected": "Notion belum terhubung", "Imports without a client": "Impor tanpa klien",
+  "These items had no client in Notion. Review the source before assigning them to a client.": "Item ini tidak punya klien di Notion. Cek sumbernya sebelum memasukkannya ke klien.",
+  "No status": "Tanpa status", "Open in Notion": "Buka di Notion", "Waiting for your approval": "Menunggu persetujuan Anda",
+  "Choose a client above, then New request.": "Pilih klien di atas, lalu Permintaan baru.", "Filter by status": "Saring menurut status",
 };
 
 export const DICT: Record<Lang, Record<string, string>> = { en: {}, id: ID };

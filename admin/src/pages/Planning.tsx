@@ -20,7 +20,9 @@ import { Kanban } from "../components/Kanban";
 import { Avatar } from "../components/Avatar";
 import { useClientScope } from "../context/ClientScope";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { addDaysYmd, monthGrid, POST_STATUS, PROGRESS, weekStart, type Stage } from "../../worker/lib/planning";
+import { addDaysYmd, groupStartStep, monthGrid, POST_STATUS, PROGRESS, PROGRESS_GROUPS, progressGroup, weekStart, type ProgressGroup, type Stage } from "../../worker/lib/planning";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { T, useT } from "../context/LangContext";
 
 type Card = {
   id: number; client_id: number; client_name: string; title: string; brief: string; kind: string; stage: Stage;
@@ -103,7 +105,7 @@ export function Planning() {
   return (
     <div className="max-w-7xl">
       {node}
-      <PageHeader title="Content" subtitle="Content calendar and idea board. Times are Asia/Jakarta (WIB)." actions={<><ClientFilter /><UnassignedImports /><WorkflowNotifications notify={notify} /><NotionSync onDone={reload} notify={notify} /></>} />
+      <PageHeader title="Content" subtitle="Content calendar and idea board. Times are Asia/Jakarta (WIB)." actions={<><ClientFilter /><WorkflowNotifications notify={notify} /><NotionMenu onDone={reload} notify={notify} /></>} />
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as "calendar" | "board")} className="mt-4">
         <TabsList>
@@ -301,6 +303,7 @@ function PostSheet({ post, onClose, onChanged, notify }: { post: CalPost; onClos
 }
 
 function KanbanBoard({ cards, onChanged, onOpen, notify, onAdd }: { cards: Card[]; onChanged: () => void; onOpen: (id: number) => void; notify: (t: string, k?: "ok" | "err") => void; onAdd: () => void }) {
+  const t = useT();
   const move = async (card: Card, progress: string) => {
     try {
       await api(`/admin/plan/cards/${card.id}`, { method: "PATCH", body: { progress } });
@@ -315,15 +318,15 @@ function KanbanBoard({ cards, onChanged, onOpen, notify, onAdd }: { cards: Card[
     <>
       <div className="mb-3 flex justify-end"><Btn tone="primary" className="min-h-11" onClick={onAdd} icon="plus">Add idea</Btn></div>
       <Kanban
-        columns={PROGRESS.map((status) => ({
-          id: status, label: status, droppable: true, empty: "Empty",
-          onAdd: status === "Ideation" ? onAdd : undefined,
+        columns={PROGRESS_GROUPS.map((g) => ({
+          id: g.id, label: t(g.label), droppable: true, empty: t("Empty"),
+          onAdd: g.id === "idea" ? onAdd : undefined,
         }))}
         items={cards}
         getId={(c) => c.id}
-        getColumn={(c) => c.progress || "Ideation"}
+        getColumn={(c) => progressGroup(c.progress)}
         canDrag={() => true}
-        onMove={(c, to) => move(c, to)}
+        onMove={(c, to) => move(c, groupStartStep(to as ProgressGroup))}
         renderCard={(c) => {
           const idx = (PROGRESS as readonly string[]).indexOf(c.progress);
           const ps = c.post_status ? POST_STATUS[c.post_status] : null;
@@ -355,23 +358,6 @@ function KanbanBoard({ cards, onChanged, onOpen, notify, onAdd }: { cards: Card[
   );
 }
 
-type ImportReviewItem = { source_id: string; title: string; progress: string };
-function UnassignedImports() {
-  const d = useApi<{ items: ImportReviewItem[] }>("/admin/plan/imports/review");
-  const [open, setOpen] = useState(false);
-  if (!d.data?.items.length) return null;
-  return <>
-    <Btn onClick={() => setOpen(true)}>Unassigned imports ({d.data.items.length})</Btn>
-    {open && <Sheet title="Imports without a client" onClose={() => setOpen(false)}>
-      <p className="text-sm text-ink2">These items had no client in Notion. Review the source before assigning them to a client.</p>
-      <ul className="mt-4 space-y-2">{d.data.items.map((item) => <li key={item.source_id} className="rounded-2xl bg-surface2 p-3">
-        <p className="text-sm font-medium">{item.title}</p><p className="mt-1 text-xs text-muted">{item.progress || "No status"}</p>
-        {/^[0-9a-f]{32}$/i.test(item.source_id) && <a className="mt-1 inline-flex min-h-11 items-center text-sm text-musawara-ink underline" href={`https://www.notion.so/${item.source_id}`} target="_blank" rel="noopener noreferrer">Open in Notion ↗</a>}
-      </li>)}</ul>
-    </Sheet>}
-  </>;
-}
-
 type WorkflowNotification = { id: number; title: string; client_name: string; message: string; created_at: string; read_at: string | null };
 function WorkflowNotifications({ notify }: { notify: (message: string, kind?: "ok" | "err") => void }) {
   const d = useApi<{ notifications: WorkflowNotification[] }>("/admin/plan/notifications");
@@ -398,31 +384,57 @@ function WorkflowNotifications({ notify }: { notify: (message: string, kind?: "o
 }
 
 type NotionStatus = { configured: boolean; last_run: string | null; last_error: string | null };
+type ImportReviewItem = { source_id: string; title: string; progress: string };
 
-/** Two-way sync with the team's Notion content board. Runs hourly by itself; this is the "now" button. */
-function NotionSync({ onDone, notify }: { onDone: () => void; notify: (m: string, k?: "ok" | "err") => void }) {
+/**
+ * The Notion actions in one ⋯ menu: sync now (it also runs hourly by itself) and the imports that
+ * came without a client. A dot on the button says something there needs a look.
+ */
+function NotionMenu({ onDone, notify }: { onDone: () => void; notify: (m: string, k?: "ok" | "err") => void }) {
+  const t = useT();
   const status = useApi<NotionStatus>("/notion/status");
+  const imports = useApi<{ items: ImportReviewItem[] }>("/admin/plan/imports/review");
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
   const s = status.data;
-  if (!s) return null;
-  if (!s.configured) return <Pill tone="neutral">Notion not connected</Pill>;
+  const waiting = imports.data?.items ?? [];
+  if (!s && !waiting.length) return null;
   const run = async () => {
     setBusy(true);
     try {
       const r = await api<{ pulled_new: number; pulled_updated: number; pushed_new: number; pushed_updated: number }>("/notion/sync", { method: "POST", body: {} });
       notify(`Notion synced: ${r.pushed_new + r.pushed_updated} sent, ${r.pulled_new + r.pulled_updated} received.`);
       onDone();
-      status.reload();
+      imports.reload();
     } catch (e: any) {
       notify(e.message || "Notion sync failed", "err");
     } finally {
       setBusy(false);
+      status.reload();
     }
   };
-  return (
-    <div className="flex items-center gap-2">
-      {s.last_error && <span className="max-w-48 truncate text-xs text-crit" title={s.last_error}>{s.last_error}</span>}
-      <Btn tone="secondary" icon="refresh" loading={busy} onClick={run}>Sync Notion</Btn>
-    </div>
-  );
+  const flag = !!s?.last_error || waiting.length > 0;
+  return <>
+    <DropdownMenu>
+      <DropdownMenuTrigger aria-label={t("More actions")} className="press relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-border bg-surface px-3 text-base font-semibold text-ink hover:bg-surface2 sm:min-h-10 sm:min-w-10">
+        {busy ? <Icon name="refresh" className="h-4 w-4 animate-spin" /> : "⋯"}
+        {flag && <i className={`absolute right-1.5 top-1.5 h-2 w-2 rounded-full ${s?.last_error ? TONE.crit.dot : TONE.warn.dot}`} />}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-60">
+        <DropdownMenuLabel>Notion</DropdownMenuLabel>
+        {s?.configured
+          ? <DropdownMenuItem disabled={busy} onClick={() => void run()}><Icon name="refresh" className="h-4 w-4" />{t(busy ? "Syncing…" : "Sync Notion now")}</DropdownMenuItem>
+          : <DropdownMenuItem disabled>{t("Notion not connected")}</DropdownMenuItem>}
+        {s?.last_error && <DropdownMenuItem disabled className="whitespace-normal text-crit">{s.last_error}</DropdownMenuItem>}
+        {waiting.length > 0 && <DropdownMenuItem onClick={() => setOpen(true)}>{t("Imports without a client")}<span className="ml-auto tabular-nums text-muted">{waiting.length}</span></DropdownMenuItem>}
+      </DropdownMenuContent>
+    </DropdownMenu>
+    {open && <Sheet title="Imports without a client" onClose={() => setOpen(false)}>
+      <p className="text-sm text-ink2"><T>These items had no client in Notion. Review the source before assigning them to a client.</T></p>
+      <ul className="mt-4 space-y-2">{waiting.map((item) => <li key={item.source_id} className="rounded-2xl bg-surface2 p-3">
+        <p className="text-sm font-medium">{item.title}</p><p className="mt-1 text-xs text-muted">{item.progress || t("No status")}</p>
+        {/^[0-9a-f]{32}$/i.test(item.source_id) && <a className="mt-1 inline-flex min-h-11 items-center text-sm text-musawara-ink underline" href={`https://www.notion.so/${item.source_id}`} target="_blank" rel="noopener noreferrer">{t("Open in Notion")} ↗</a>}
+      </li>)}</ul>
+    </Sheet>}
+  </>;
 }

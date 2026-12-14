@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkMove, stageFromPost, syncStage, jakartaDay, jakartaDayStartUtc, bucketByDay, monthGrid, weekStart } from "./planning.ts";
+import { checkMove, stageFromPost, syncStage, jakartaDay, jakartaDayStartUtc, bucketByDay, monthGrid, weekStart, PROGRESS, PROGRESS_GROUPS, progressGroup, groupStartStep } from "./planning.ts";
 
 test("manual moves work between Idea, Drafting and In review in any direction", () => {
   for (const a of ["idea", "drafting", "in_review"] as const)
@@ -65,4 +65,16 @@ test("weeks start on Monday and the month grid covers whole weeks", () => {
   assert.equal(g[0][0], "2026-10-26");
   assert.equal(g.at(-1)!.at(-1), "2026-12-06");
   assert.ok(g.every((w) => w.length === 7));
+});
+
+test("the 5 board columns hold every Notion step exactly once, in order", () => {
+  const flat = PROGRESS_GROUPS.flatMap((g) => [...g.steps]);
+  assert.deepEqual([...flat].sort(), [...PROGRESS].sort());
+  assert.equal(new Set(flat).size, PROGRESS.length);
+  assert.equal(progressGroup("Review Copy"), "copy");
+  assert.equal(progressGroup("Failed"), "ready");
+  assert.equal(progressGroup(""), "idea");
+  assert.equal(progressGroup("Something new"), "idea");
+  assert.equal(groupStartStep("production"), "Production");
+  assert.equal(groupStartStep("posted"), "Posted");
 });

@@ -11,8 +11,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { ClientFilter } from "../components/ClientFilter";
 import { PageHeader } from "../components/PageHeader";
 import { useClientScope } from "../context/ClientScope";
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api, useApi } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import { fmtDateTime } from "../lib/format";
@@ -186,12 +186,15 @@ function NewRequestSheet({ clientId, onClose, onDone }: { clientId: number; onCl
   );
 }
 
-function RequestCard({ clientId, req, team, onChanged, notify }: { clientId: number; req: Req; team: boolean; onChanged: () => void; notify: (t: string, k?: "ok" | "err") => void }) {
+function RequestCard({ clientId, req, team, focused, onChanged, notify }: { clientId: number; req: Req; team: boolean; focused: boolean; onChanged: () => void; notify: (t: string, k?: "ok" | "err") => void }) {
   const { user } = useAuth();
   const approver = user?.client_role === "approver";
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState<"" | "approved" | "changes_requested">("");
-  const [showHistory, setShowHistory] = useState(false);
+  const [showHistory, setShowHistory] = useState(focused);
+  const ref = useRef<HTMLLIElement>(null);
+  // Opened from a direct link (?req=): bring the request into view once.
+  useEffect(() => { if (focused) ref.current?.scrollIntoView({ block: "center", behavior: "smooth" }); }, [focused]);
   const [resubmitting, setResubmitting] = useState(false);
   const s = STATUS[req.status];
 
@@ -209,7 +212,7 @@ function RequestCard({ clientId, req, team, onChanged, notify }: { clientId: num
   }
 
   return (
-    <li className="rounded-2xl bg-surface shadow-[var(--shadow-soft)] p-4">
+    <li ref={ref} id={`req-${req.id}`} className={`rounded-2xl bg-surface p-4 shadow-[var(--shadow-soft)] ${focused ? "ring-2 ring-[var(--accent)]" : ""}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="text-sm font-semibold text-ink">{req.title}</h3>
@@ -252,8 +255,11 @@ function RequestCard({ clientId, req, team, onChanged, notify }: { clientId: num
 export function Approvals({ clientId }: { clientId: number }) {
   const { user } = useAuth();
   const team = user?.role === "admin";
+  // Direct links: ?req=<id> opens on that request (all statuses, so it is in the list); ?new=1 opens the form.
+  const [params] = useSearchParams();
+  const focusId = Number(params.get("req")) || null;
   const [status, setStatus] = useState("");
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState(team && params.get("new") === "1");
   const meta = useApi<{ client: { name: string } }>(`/clients/${clientId}/meta`);
   const list = useApi<{ requests: Req[] }>(`/approvals/${clientId}/requests${status ? `?status=${status}` : ""}`);
   const { notify, node } = useNotify();
@@ -265,8 +271,8 @@ export function Approvals({ clientId }: { clientId: number }) {
     <div className="space-y-4">
       {node}
       <PageHeader
-        title={team ? "Approvals" : "Waiting for your approval"}
-        subtitle={team ? <Link to={`/c/${clientId}`} className="hover:text-ink hover:underline">{meta.data?.client.name ?? "Client"}</Link> : undefined}
+        title="Approvals"
+        subtitle={team ? <Link to={`/c/${clientId}`} className="hover:text-ink hover:underline">{meta.data?.client.name ?? "Client"}</Link> : "Waiting for your approval"}
         actions={team && (
           <>
             <Link to={`/c/${clientId}/assets`} className="inline-flex min-h-11 items-center rounded-xl px-2.5 text-xs font-medium text-ink2 hover:bg-surface hover:text-ink">Asset library</Link>
@@ -287,7 +293,7 @@ export function Approvals({ clientId }: { clientId: number }) {
         <Empty title={status ? "Nothing with this status" : team ? "No approval requests yet" : "Nothing to approve right now"} hint={team ? "Create a request to send assets to the client." : "New items from the Musawara team will show up here."} />
       ) : (
         <ul className="space-y-3">
-          {reqs.map((r) => <RequestCard key={r.id} clientId={clientId} req={r} team={!!team} onChanged={list.reload} notify={notify} />)}
+          {reqs.map((r) => <RequestCard key={r.id} clientId={clientId} req={r} team={!!team} focused={r.id === focusId} onChanged={list.reload} notify={notify} />)}
         </ul>
       )}
 
@@ -301,8 +307,9 @@ type TeamRow = { id: number; client_id: number; client_name: string; title: stri
 export function TeamApprovals() {
   const [status, setStatus] = useState("");
   const list = useApi<{ requests: TeamRow[] }>(`/approvals${status ? `?status=${status}` : ""}`);
-  if (denied(list.error)) return <Denied />;
   const { clientId: scopeId } = useClientScope();
+  const navigate = useNavigate();
+  if (denied(list.error)) return <Denied />;
   const rows = (list.data?.requests ?? []).filter((r) => !scopeId || r.client_id === scopeId);
   return (
     <div className="space-y-4">
@@ -312,23 +319,24 @@ export function TeamApprovals() {
         actions={
           <>
             <ClientFilter />
-            <NativeSelect value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by status">
-              {FILTERS.map(([k, label]) => <option key={k} value={k}>{k ? label : "All statuses"}</option>)}
-            </NativeSelect>
+            {scopeId && <Btn tone="primary" icon="plus" onClick={() => navigate(`/c/${scopeId}/approvals?new=1`)}>New request</Btn>}
           </>
         }
       />
+      <div className="-mx-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
+        <Segmented label="Filter by status" value={status} onChange={setStatus} options={FILTERS.map(([k, label]) => ({ value: k, label }))} />
+      </div>
       {list.loading && !list.data ? (
         <div className="space-y-3"><CardSkeleton /><CardSkeleton /></div>
       ) : list.error ? (
         <ErrorState message={list.error} onRetry={list.reload} />
       ) : rows.length === 0 ? (
-        <Empty title={status ? "No requests with this status" : "No approval requests yet"} hint="Open a client and choose Approvals to create one." />
+        <Empty title={status ? "No requests with this status" : "No approval requests yet"} hint="Choose a client above, then New request." />
       ) : (
         <RowList>
           {rows.map((r) => (
             <li key={r.id}>
-              <Link to={`/c/${r.client_id}/approvals`} className="flex min-h-14 flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-surface2">
+              <Link to={`/c/${r.client_id}/approvals?req=${r.id}`} className="flex min-h-14 flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-surface2">
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-medium text-ink">{r.title}</span>
                   <span className="text-xs text-muted">{r.client_name} · v{r.version} · {r.asset_count} asset{r.asset_count === 1 ? "" : "s"} · {fmtDateTime(r.updated_at)}</span>
