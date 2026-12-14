@@ -414,6 +414,26 @@ export const ID: Record<string, string> = {
   "Add new": "Tambah baru",
   "One token for everything Meta: ad data, organic Instagram and Page content, and sending sales as offline conversions.": "Satu token untuk semua Meta: data iklan, konten Instagram organik dan Page, dan mengirim penjualan sebagai konversi offline.",
   "Each team role opens its own areas, and everyone but Owners sees only the clients assigned to them. Client logins see only their own client.": "Setiap peran tim membuka area miliknya, dan semua kecuali Owner hanya melihat klien yang ditugaskan. Login klien hanya melihat klien sendiri.",
+  // Needs action (Ads tab)
+  "Needs action": "Perlu tindakan",
+  "Acknowledge": "Tandai sudah dilihat",
+  "Go to ad": "Lihat iklan",
+  "Nothing needs action": "Tidak ada yang perlu ditindak",
+  "No open alerts and no running ad is judged Weak or Fatigued in this period.": "Tidak ada alert terbuka dan tidak ada iklan berjalan yang dinilai Weak atau Fatigued di periode ini.",
+  "thing to look at": "hal untuk dilihat",
+  "things to look at": "hal untuk dilihat",
+  "open alerts, then running ads judged Weak or Fatigued": "alert terbuka, lalu iklan berjalan yang dinilai Weak atau Fatigued",
+  "Show fewer": "Tampilkan lebih sedikit",
+  "Show all": "Tampilkan semua",
+  "Hide acknowledged alerts": "Sembunyikan alert yang sudah dilihat",
+  "Acknowledged alerts": "Alert yang sudah dilihat",
+  "Still running, costs far more per result than this client's other ads": "Masih berjalan, biaya per hasilnya jauh di atas iklan lain klien ini",
+  "Still running, people have seen it too often": "Masih berjalan, orang sudah terlalu sering melihatnya",
+  "frequency": "frekuensi",
+  "CPR spike": "Lonjakan biaya per hasil",
+  "Creative fatigue": "Kreatif jenuh",
+  "Zero results": "Tanpa hasil",
+  "Sync failure": "Sinkron gagal",
 };
 
 export const DICT: Record<Lang, Record<string, string>> = { en: {}, id: ID };

@@ -2,6 +2,7 @@
 // running ads judged Weak or Fatigued in the chosen period, biggest spend first. Each row jumps to the ad's card when it is on the page.
 // It replaced the separate Alerts tab: /c/:id/alerts now lands here (#needs-action).
 import { useState } from "react";
+import { useT } from "../context/LangContext";
 import { api, useApi } from "../lib/api";
 import { fmtDateTime, fmtRp } from "../lib/format";
 import type { Alert } from "./AlertFeed";
@@ -35,6 +36,7 @@ export function NeedsAction({ clientId, ads, canAck }: { clientId: number; ads: 
   const alerts = useApi<{ alerts: (Alert & { entity_id?: string | null })[] }>(`/clients/${clientId}/alerts`);
   const [all, setAll] = useState(false);
   const [showDone, setShowDone] = useState(false);
+  const t = useT();
 
   const onPage = new Set((ads ?? []).map((a) => a.entity_id));
   const open = (alerts.data?.alerts ?? []).filter((a) => !a.acknowledged);
@@ -47,7 +49,7 @@ export function NeedsAction({ clientId, ads, canAck }: { clientId: number; ads: 
       key: `alert-${a.id}`,
       dot: a.severity,
       title: a.message,
-      detail: `${TYPE_LABELS[a.type] ?? a.type} · ${fmtDateTime(a.created_at)}`,
+      detail: `${t(TYPE_LABELS[a.type] ?? a.type)} · ${fmtDateTime(a.created_at)}`,
       ad: a.entity_id && onPage.has(a.entity_id) ? a.entity_id : undefined,
       ack: a.id,
     })),
@@ -56,8 +58,8 @@ export function NeedsAction({ clientId, ads, canAck }: { clientId: number; ads: 
       dot: a.verdict === "weak" ? "critical" : "warning",
       title: a.name ?? a.entity_id,
       detail: a.verdict === "fatigued"
-        ? `Still running, people have seen it too often (frequency ${a.frequency?.toFixed(1) ?? "–"}) · spend ${fmtRp(a.spend)}`
-        : `Still running, costs far more per result than this client's other ads · spend ${fmtRp(a.spend)}${a.cpl != null ? ` · CPL ${fmtRp(a.cpl)}` : ""}`,
+        ? `${t("Still running, people have seen it too often")} (${t("frequency")} ${a.frequency?.toFixed(1) ?? "–"}) · spend ${fmtRp(a.spend)}`
+        : `${t("Still running, costs far more per result than this client's other ads")} · spend ${fmtRp(a.spend)}${a.cpl != null ? ` · CPL ${fmtRp(a.cpl)}` : ""}`,
       pill: a.verdict === "weak" ? { text: "Weak", tone: "crit" } : { text: "Fatigued", tone: "warn" },
       ad: a.entity_id,
     })),
@@ -70,12 +72,14 @@ export function NeedsAction({ clientId, ads, canAck }: { clientId: number; ads: 
   }
 
   return (
+    <>
+    {/* the anchor sits above the card, so a jump here shows the title below the sticky client bar */}
+    <div id={NEEDS_ACTION_ID} className="scroll-mt-36 md:scroll-mt-28" />
     <Bento
       title="Needs action"
-      subtitle={rows.length ? `${rows.length} ${rows.length === 1 ? "item" : "items"}: open alerts, then running ads judged Weak or Fatigued` : "Open alerts and weak running ads show here"}
+      subtitle={rows.length ? `${rows.length} ${t(rows.length === 1 ? "thing to look at" : "things to look at")}: ${t("open alerts, then running ads judged Weak or Fatigued")}` : "Open alerts and weak running ads show here"}
       className="mb-4"
     >
-      <div id={NEEDS_ACTION_ID} className="scroll-mt-28" />
       {alerts.error ? (
         <ErrorState message={alerts.error} onRetry={alerts.reload} />
       ) : (alerts.loading && !alerts.data) || ads === undefined ? (
@@ -103,11 +107,11 @@ export function NeedsAction({ clientId, ads, canAck }: { clientId: number; ads: 
         </ul>
       )}
       {rows.length > SHOWN && (
-        <Btn size="sm" tone="ghost" className="mt-1" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${rows.length}`}</Btn>
+        <Btn size="sm" tone="ghost" className="mt-1" onClick={() => setAll(!all)}>{all ? "Show fewer" : `${t("Show all")} ${rows.length}`}</Btn>
       )}
       {done.length > 0 && (
         <div className="mt-2 border-t border-border/70 pt-2">
-          <Btn size="sm" tone="ghost" onClick={() => setShowDone(!showDone)}>{showDone ? "Hide acknowledged alerts" : `Acknowledged alerts (${done.length})`}</Btn>
+          <Btn size="sm" tone="ghost" onClick={() => setShowDone(!showDone)}>{showDone ? "Hide acknowledged alerts" : `${t("Acknowledged alerts")} (${done.length})`}</Btn>
           {showDone && (
             <ul className="divide-y divide-border/70 opacity-60">
               {done.map((a) => (
@@ -115,7 +119,7 @@ export function NeedsAction({ clientId, ads, canAck }: { clientId: number; ads: 
                   <SeverityDot severity={a.severity} />
                   <div className="min-w-0 flex-1">
                     <p className="text-[13px] leading-snug text-ink">{a.message}</p>
-                    <p className="mt-0.5 text-xs text-muted">{TYPE_LABELS[a.type] ?? a.type} · {fmtDateTime(a.created_at)}</p>
+                    <p className="mt-0.5 text-xs text-muted">{t(TYPE_LABELS[a.type] ?? a.type)} · {fmtDateTime(a.created_at)}</p>
                   </div>
                 </li>
               ))}
@@ -124,5 +128,6 @@ export function NeedsAction({ clientId, ads, canAck }: { clientId: number; ads: 
         </div>
       )}
     </Bento>
+    </>
   );
 }
