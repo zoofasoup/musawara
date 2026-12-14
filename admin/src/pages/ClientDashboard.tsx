@@ -3,7 +3,7 @@
 // winners, creatives and pacing live on the Ads tab. The read-only share link still shows the Meta view with every number (MetaSections).
 
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { api, useApi } from "../lib/api";
 import { onAccent } from "../lib/color";
 import { fmtDateTime, fmtRp, hoursSince } from "../lib/format";
@@ -81,7 +81,7 @@ function ClientSummary({ clientId, period, meta }: { clientId: number; period: S
 
 export function ClientDashboard({ clientId, share = false }: { clientId: number; share?: boolean }) {
   const { user } = useAuth();
-  const framed = useLocation().pathname.startsWith("/c/"); // inside ClientFrame, which names the page
+  const framed = user?.role !== "client"; // the team's ClientFrame names the page; the client portal does not
   const period = useSharedRange();
   const meta = useApi<Meta>(`/clients/${clientId}/meta`);
   const alerts = useApi<{ alerts: Alert[] }>(`/clients/${clientId}/alerts`);
