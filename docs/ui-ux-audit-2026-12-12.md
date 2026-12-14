@@ -442,6 +442,21 @@ Total ±13–16 hari termasuk review. PR 1, 2, 14, 15 bisa jalan paralel; PR 3�
 
 ---
 
+### Status (14 Des 2026): semua PR roadmap sudah di-commit di `feat/platform` (belum di-push, belum dicek di browser)
+
+| PR | Commit | PR | Commit |
+|---|---|---|---|
+| 1 + 2 | 137365d | 10 | 2f44703 |
+| 3 | b1268d6 | 11 | f10341f |
+| 4 | 7b690e9 | 12 | 0a68a1a |
+| 5 | 1c904f9 | 13 | 26a1505 (terjemahan penjelasan istilah ikut masuk di e533dfc) |
+| 6 | 50684fc | 14 | 9337210 |
+| 7 | 817fc60 | 15 | 7fb73fa |
+| 8 | e82a349 | 16 | cc3bd56 |
+| 9 | 609adc0 | 17 | c498d7b |
+
+Sisa yang sengaja ditunda: tabel penjualan gabungan lintas sumber (PR 8 memakai switch sumber), pratinjau impor `Conversions` belum di `DataTable`, kartu ponsel tabel campaign diganti tabel ringkas (budget/link click/CPC tidak tampil di ponsel).
+
 ## 8. Hasil validasi skenario
 
 Klik dihitung dari halaman awal user setelah login. **Simulasi dari kode**, bukan pengamatan user.
