@@ -1,15 +1,17 @@
-// Campaign table in the Ads Manager layout: delivery, budget, spend, leads,
-// cost per lead, link clicks, CPC, CTR, frequency, plus a totals row.
-// Drill down campaigns → ad sets → ads (thumbnails); children load lazily.
-// Collapses to cards on mobile.
+// Campaign table in the Ads Manager layout, on the shared DataTable: delivery, budget, spend, leads,
+// cost per lead, link clicks, CPC, CTR, frequency, plus a totals row. Headers sort (lib/tableSort).
+// Drill down campaigns → ad sets → ads (thumbnails); tap a row or its arrow, children load lazily.
+// Phones keep Campaign (with its delivery), Spend, Leads and CPL; the rest hides below md / lg / xl.
 
 import { Input } from "@/components/ui/input";
 import { Segmented } from "./Segmented";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { useApi } from "../lib/api";
 import { fmtNum, fmtPct, fmtRp } from "../lib/format";
 import { CardSkeleton, Delta, ErrorState, Skeleton, StatusBadge } from "./ui";
 import { Empty } from "./kit";
+import { DataTable, DataTableRow, type Column } from "./DataTable";
+import { nextSort, sortRows, type SortState } from "../lib/tableSort";
 
 export type Entity = {
   entity_id: string;
@@ -43,19 +45,13 @@ function sortValue(e: Entity, key: SortKey): number | string | null {
   return e[key] as number | null;
 }
 
-function sortEntities(rows: Entity[], key: SortKey, dir: 1 | -1): Entity[] {
-  const lowerBetter = key === "cpl" || key === "cpc";
-  return [...rows].sort((a, b) => {
-    const av = sortValue(a, key), bv = sortValue(b, key);
-    if (key === "name") return dir * String(av).localeCompare(String(bv));
-    const x = av == null ? (lowerBetter ? Infinity : -Infinity) : Number(av);
-    const y = bv == null ? (lowerBetter ? Infinity : -Infinity) : Number(bv);
-    return dir * (x - y);
-  });
-}
+const sortEntities = (rows: Entity[], { key, dir }: SortState<SortKey>) => sortRows(rows, (e) => sortValue(e, key), dir, key === "cpl" || key === "cpc");
 
-const NEXT_LEVEL: Record<string, "adset" | "ad" | null> = { campaign: "adset", adset: "ad", ad: null };
-const COLS = 9;
+type Level = "campaign" | "adset" | "ad";
+const NEXT_LEVEL: Record<Level, "adset" | "ad" | null> = { campaign: "adset", adset: "ad", ad: null };
+/** One line of the table: a campaign, or an ad set / ad opened under it. */
+type Node = { e: Entity; level: Level; depth: number };
+const indent = (depth: number) => ({ paddingLeft: depth * 24 });
 
 function budgetText(e: Entity, level: string): string {
   if (e.daily_budget) return `${fmtRp(e.daily_budget)} / day`;
@@ -63,131 +59,40 @@ function budgetText(e: Entity, level: string): string {
   return level === "campaign" ? "Ad set budget" : "–";
 }
 
-function MetricCells({ e, level }: { e: Entity; level: string }) {
-  const cpc = cpcOf(e);
-  return (
-    <>
-      <td className="tnum hidden whitespace-nowrap px-3 py-2.5 text-right text-[12px] text-ink2 xl:table-cell">{budgetText(e, level)}</td>
-      <td className="tnum whitespace-nowrap px-3 py-2.5 text-right text-ink">{fmtRp(e.spend)}</td>
-      <td className="tnum whitespace-nowrap px-3 py-2.5 text-right text-ink">{fmtNum(e.leads)}</td>
-      <td className="tnum whitespace-nowrap px-3 py-2.5 text-right">
-        <span className="text-ink">{fmtRp(e.cpl)}</span>
-        <Delta current={e.cpl} previous={e.previous.cpl} direction="lower-better" className="ml-1.5" />
-      </td>
-      <td className="tnum hidden whitespace-nowrap px-3 py-2.5 text-right text-ink2 lg:table-cell">{fmtNum(e.link_clicks)}</td>
-      <td className="tnum hidden whitespace-nowrap px-3 py-2.5 text-right text-ink2 lg:table-cell">{fmtRp(cpc)}</td>
-      <td className="tnum hidden whitespace-nowrap px-3 py-2.5 text-right text-ink2 lg:table-cell">{fmtPct(e.ctr)}</td>
-      <td className="tnum hidden whitespace-nowrap px-3 py-2.5 text-right text-ink2 lg:table-cell">{fmtNum(e.frequency, 1)}</td>
-    </>
-  );
-}
-
-function EntityRows({
-  clientId,
-  level,
-  parentId,
-  query,
-  depth,
-  sortKey,
-  sortDir,
-}: {
+/** The rows under an opened campaign or ad set, loaded when it opens, drawn with the table's own columns. */
+function EntityRows({ clientId, columns, level, parentId, query, depth, sort, isOpen, toggle }: {
   clientId: number;
+  columns: Column<Node>[];
   level: "adset" | "ad";
   parentId: string;
   query: string;
   depth: number;
-  sortKey: SortKey;
-  sortDir: 1 | -1;
+  sort: SortState<SortKey>;
+  isOpen: (id: string) => boolean;
+  toggle: (id: string) => void;
 }) {
   const { data, error, loading, reload } = useApi<{ entities: Entity[] }>(
     `/clients/${clientId}/entities?level=${level}&parent_id=${encodeURIComponent(parentId)}&${query}`
   );
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const note = (content: ReactNode, cls = "") => (
+    <tr><td colSpan={columns.length} className={`px-3 py-2 text-xs ${cls}`}><div style={indent(depth)}>{content}</div></td></tr>
+  );
 
-  if (loading) {
-    return (
-      <tr>
-        <td colSpan={COLS} className="px-3 py-2" style={{ paddingLeft: depth * 24 + 12 }}>
-          <Skeleton className="h-4 w-1/2" />
-        </td>
-      </tr>
-    );
-  }
-  if (error) {
-    return (
-      <tr>
-        <td colSpan={COLS} className="px-3 py-2 text-xs text-crit">
-          Failed to load: {error}{" "}
-          <button className="underline" onClick={reload}>
-            retry
-          </button>
-        </td>
-      </tr>
-    );
-  }
-  const rows = sortEntities(data?.entities ?? [], sortKey, sortDir);
-  if (rows.length === 0) {
-    return (
-      <tr>
-        <td colSpan={COLS} className="px-3 py-2 text-xs text-muted" style={{ paddingLeft: depth * 24 + 12 }}>
-          No delivery in this period.
-        </td>
-      </tr>
-    );
-  }
+  if (loading) return note(<Skeleton className="h-4 w-1/2" />);
+  if (error) return note(<>Failed to load: {error} <button className="underline" onClick={reload}>retry</button></>, "text-crit");
+  const rows = sortEntities(data?.entities ?? [], sort);
+  if (rows.length === 0) return note("No delivery in this period.", "text-muted");
+  const next = NEXT_LEVEL[level];
   return (
     <>
-      {rows.map((e) => {
-        const next = NEXT_LEVEL[level];
-        const isOpen = expanded.has(e.entity_id);
-        return (
-          <Fragment key={e.entity_id}>
-            <tr className="border-t border-border/60 bg-surface2/40 hover:bg-surface2">
-              <td className="px-3 py-2.5" style={{ paddingLeft: depth * 24 + 12 }}>
-                <div className="flex items-center gap-2">
-                  {next ? (
-                    <button
-                      onClick={() =>
-                        setExpanded((s) => {
-                          const nextSet = new Set(s);
-                          nextSet.has(e.entity_id) ? nextSet.delete(e.entity_id) : nextSet.add(e.entity_id);
-                          return nextSet;
-                        })
-                      }
-                      className="w-4 shrink-0 text-muted hover:text-ink"
-                      aria-label={isOpen ? "Collapse" : "Expand"}
-                    >
-                      {isOpen ? "▾" : "▸"}
-                    </button>
-                  ) : e.thumbnail_url ? (
-                    <img src={e.thumbnail_url} alt="" className="h-8 w-8 shrink-0 rounded object-cover" loading="lazy" />
-                  ) : (
-                    <span className="w-4" />
-                  )}
-                  <span className="truncate text-[13px] text-ink" title={e.name ?? e.entity_id}>
-                    {e.name ?? e.entity_id}
-                  </span>
-                </div>
-              </td>
-              <td className="hidden px-3 py-2.5 md:table-cell">
-                <StatusBadge status={e.effective_status ?? e.status} />
-              </td>
-              <MetricCells e={e} level={level} />
-            </tr>
-            {isOpen && next && (
-              <EntityRows
-                clientId={clientId}
-                level={next}
-                parentId={e.entity_id}
-                query={query}
-                depth={depth + 1}
-                sortKey={sortKey}
-                sortDir={sortDir}
-              />
-            )}
-          </Fragment>
-        );
-      })}
+      {rows.map((e) => (
+        <Fragment key={e.entity_id}>
+          <DataTableRow compact columns={columns} row={{ e, level, depth }} className="bg-surface2/40 hover:bg-surface2" onClick={next ? () => toggle(e.entity_id) : undefined} />
+          {next && isOpen(e.entity_id) && (
+            <EntityRows clientId={clientId} columns={columns} level={next} parentId={e.entity_id} query={query} depth={depth + 1} sort={sort} isOpen={isOpen} toggle={toggle} />
+          )}
+        </Fragment>
+      ))}
     </>
   );
 }
@@ -199,8 +104,7 @@ export function EntityTable({ clientId, from, to, compare, bare }: { clientId: n
   const { data, error, loading, reload } = useApi<{ entities: Entity[] }>(
     `/clients/${clientId}/entities?level=campaign&${query}`
   );
-  const [sortKey, setSortKey] = useState<SortKey>("spend");
-  const [sortDir, setSortDir] = useState<1 | -1>(-1);
+  const [sort, setSort] = useState<SortState<SortKey>>({ key: "spend", dir: -1 });
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [show, setShow] = useState<Show>("all");
   const [search, setSearch] = useState("");
@@ -214,8 +118,8 @@ export function EntityTable({ clientId, from, to, compare, bare }: { clientId: n
       if (show === "off" && active) return false;
       return !q || (e.name ?? "").toLowerCase().includes(q);
     });
-    return sortEntities(rows, sortKey, sortDir);
-  }, [all, show, search, sortKey, sortDir]);
+    return sortEntities(rows, sort);
+  }, [all, show, search, sort]);
 
   const total = useMemo(() => {
     const t = campaigns.reduce(
@@ -248,20 +152,64 @@ export function EntityTable({ clientId, from, to, compare, bare }: { clientId: n
     { k: "off", l: "Off", n: all.length - activeCount },
   ];
 
-  const header = (key: SortKey, label: string, extraClass = "") => (
-    <th
-      className={`cursor-pointer select-none px-3 py-2 text-right text-xs font-medium text-muted hover:text-ink2 ${extraClass}`}
-      onClick={() => {
-        if (sortKey === key) setSortDir((d) => (d === 1 ? -1 : 1));
-        else {
-          setSortKey(key);
-          setSortDir(key === "name" ? 1 : -1);
-        }
-      }}
-    >
-      {label} {sortKey === key ? (sortDir === -1 ? "↓" : "↑") : ""}
-    </th>
-  );
+  const isOpen = (id: string) => expanded.has(id);
+  const toggle = (id: string) =>
+    setExpanded((s) => {
+      const next = new Set(s);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+
+  const columns: Column<Node>[] = [
+    {
+      key: "name",
+      header: "Campaign",
+      sortable: true,
+      total: `Results from ${campaigns.length} campaign${campaigns.length === 1 ? "" : "s"}`,
+      cell: ({ e, level, depth }) => {
+        const open = isOpen(e.entity_id);
+        return (
+          <div className="flex max-w-[9rem] items-center gap-2 sm:max-w-none" style={indent(depth)}>
+            {NEXT_LEVEL[level] ? (
+              <button
+                onClick={(ev) => { ev.stopPropagation(); toggle(e.entity_id); }}
+                className="w-4 shrink-0 text-muted hover:text-ink"
+                aria-label={open ? "Collapse" : "Expand"}
+                aria-expanded={open}
+              >
+                {open ? "▾" : "▸"}
+              </button>
+            ) : e.thumbnail_url ? (
+              <img src={e.thumbnail_url} alt="" className="h-8 w-8 shrink-0 rounded object-cover" loading="lazy" />
+            ) : (
+              <span className="w-4 shrink-0" />
+            )}
+            <div className="min-w-0">
+              <p className={`truncate text-[13px] text-ink ${level === "campaign" ? "font-medium" : ""}`} title={e.name ?? e.entity_id}>{e.name ?? e.entity_id}</p>
+              {level === "campaign" && e.objective && <p className="truncate text-xs uppercase tracking-wide text-muted">{e.objective.replace(/^OUTCOME_/, "")}</p>}
+              <div className="mt-1 md:hidden"><StatusBadge status={e.effective_status ?? e.status} /></div>
+            </div>
+          </div>
+        );
+      },
+    },
+    { key: "delivery", header: "Delivery", hideBelow: "md", cell: ({ e }) => <StatusBadge status={e.effective_status ?? e.status} /> },
+    { key: "budget", header: "Budget", numeric: true, hideBelow: "xl", className: "text-[12px] text-ink2", cell: ({ e, level }) => budgetText(e, level) },
+    { key: "spend", header: "Spend", numeric: true, sortable: true, total: fmtRp(total.spend), cell: ({ e }) => fmtRp(e.spend) },
+    { key: "leads", header: "Leads", numeric: true, sortable: true, total: fmtNum(total.leads), cell: ({ e }) => fmtNum(e.leads) },
+    {
+      key: "cpl",
+      header: "CPL · Δ",
+      numeric: true,
+      sortable: true,
+      total: fmtRp(total.cpl),
+      cell: ({ e }) => <>{fmtRp(e.cpl)}<Delta current={e.cpl} previous={e.previous.cpl} direction="lower-better" className="ml-1.5" /></>,
+    },
+    { key: "link_clicks", header: "Link clicks", numeric: true, sortable: true, hideBelow: "lg", className: "text-ink2", total: fmtNum(total.link_clicks), cell: ({ e }) => fmtNum(e.link_clicks) },
+    { key: "cpc", header: "CPC", numeric: true, sortable: true, hideBelow: "lg", className: "text-ink2", total: fmtRp(total.cpc), cell: ({ e }) => fmtRp(cpcOf(e)) },
+    { key: "ctr", header: "CTR", numeric: true, sortable: true, hideBelow: "lg", className: "text-ink2", total: fmtPct(total.ctr), cell: ({ e }) => fmtPct(e.ctr) },
+    { key: "frequency", header: "Freq", numeric: true, sortable: true, hideBelow: "lg", className: "text-ink2", total: "", cell: ({ e }) => fmtNum(e.frequency, 1) },
+  ];
 
   return (
     <div className={bare ? "overflow-hidden rounded-2xl border border-border/70 bg-surface shadow-[var(--shadow-soft)]" : "overflow-hidden rounded-2xl border border-border bg-surface shadow-[var(--shadow-soft)]"}>
@@ -277,146 +225,22 @@ export function EntityTable({ clientId, from, to, compare, bare }: { clientId: n
         />
       </div>
 
-      {campaigns.length === 0 ? (
-        <p className="px-4 py-8 text-center text-xs text-muted">No campaigns match this filter.</p>
-      ) : (
-        <>
-          {/* desktop table */}
-          <div className="hidden overflow-x-auto sm:block">
-            <table className="w-full min-w-[640px] border-collapse text-sm">
-              <thead>
-                <tr className="bg-surface2">
-                  <th
-                    className="cursor-pointer select-none px-3 py-2 text-left text-xs font-medium text-muted hover:text-ink2"
-                    onClick={() => {
-                      if (sortKey === "name") setSortDir((d) => (d === 1 ? -1 : 1));
-                      else {
-                        setSortKey("name");
-                        setSortDir(1);
-                      }
-                    }}
-                  >
-                    Campaign {sortKey === "name" ? (sortDir === -1 ? "↓" : "↑") : ""}
-                  </th>
-                  <th className="hidden px-3 py-2 text-left text-xs font-medium text-muted md:table-cell">
-                    Delivery
-                  </th>
-                  <th className="hidden px-3 py-2 text-right text-xs font-medium text-muted xl:table-cell">Budget</th>
-                  {header("spend", "Spend")}
-                  {header("leads", "Leads")}
-                  {header("cpl", "CPL · Δ")}
-                  {header("link_clicks", "Link clicks", "hidden lg:table-cell")}
-                  {header("cpc", "CPC", "hidden lg:table-cell")}
-                  {header("ctr", "CTR", "hidden lg:table-cell")}
-                  {header("frequency", "Freq", "hidden lg:table-cell")}
-                </tr>
-              </thead>
-              <tbody>
-                {campaigns.map((c) => {
-                  const isOpen = expanded.has(c.entity_id);
-                  return (
-                    <Fragment key={c.entity_id}>
-                      <tr className="border-t border-border/70 hover:bg-surface2/50">
-                        <td className="px-3 py-2.5">
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={() =>
-                                setExpanded((s) => {
-                                  const next = new Set(s);
-                                  next.has(c.entity_id) ? next.delete(c.entity_id) : next.add(c.entity_id);
-                                  return next;
-                                })
-                              }
-                              className="w-4 shrink-0 text-muted hover:text-ink"
-                              aria-label={isOpen ? "Collapse" : "Expand"}
-                            >
-                              {isOpen ? "▾" : "▸"}
-                            </button>
-                            <div className="min-w-0">
-                              <p className="truncate text-[13px] font-medium text-ink" title={c.name ?? c.entity_id}>
-                                {c.name ?? c.entity_id}
-                              </p>
-                              {c.objective && (
-                                <p className="text-xs uppercase tracking-wide text-muted">
-                                  {c.objective.replace(/^OUTCOME_/, "")}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        </td>
-                        <td className="hidden px-3 py-2.5 md:table-cell">
-                          <StatusBadge status={c.effective_status ?? c.status} />
-                        </td>
-                        <MetricCells e={c} level="campaign" />
-                      </tr>
-                      {isOpen && (
-                        <EntityRows
-                          clientId={clientId}
-                          level="adset"
-                          parentId={c.entity_id}
-                          query={query}
-                          depth={1}
-                          sortKey={sortKey}
-                          sortDir={sortDir}
-                        />
-                      )}
-                    </Fragment>
-                  );
-                })}
-              </tbody>
-              <tfoot>
-                <tr className="border-t border-border/70 bg-surface2 text-[13px] font-medium">
-                  <td className="px-3 py-2.5 text-ink" colSpan={2}>
-                    Results from {campaigns.length} campaign{campaigns.length === 1 ? "" : "s"}
-                  </td>
-                  <td className="hidden xl:table-cell" />
-                  <td className="tnum whitespace-nowrap px-3 py-2.5 text-right text-ink">{fmtRp(total.spend)}</td>
-                  <td className="tnum whitespace-nowrap px-3 py-2.5 text-right text-ink">{fmtNum(total.leads)}</td>
-                  <td className="tnum whitespace-nowrap px-3 py-2.5 text-right text-ink">{fmtRp(total.cpl)}</td>
-                  <td className="tnum hidden whitespace-nowrap px-3 py-2.5 text-right text-ink lg:table-cell">{fmtNum(total.link_clicks)}</td>
-                  <td className="tnum hidden whitespace-nowrap px-3 py-2.5 text-right text-ink lg:table-cell">{fmtRp(total.cpc)}</td>
-                  <td className="tnum hidden whitespace-nowrap px-3 py-2.5 text-right text-ink lg:table-cell">{fmtPct(total.ctr)}</td>
-                  <td className="hidden lg:table-cell" />
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-
-          {/* mobile cards */}
-          <div className="divide-y divide-border sm:hidden">
-            {campaigns.map((c) => (
-              <div key={c.entity_id} className="p-3">
-                <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <p className="truncate text-[13px] font-medium text-ink">{c.name ?? c.entity_id}</p>
-                  <StatusBadge status={c.effective_status ?? c.status} />
-                </div>
-                <div className="tnum grid grid-cols-3 gap-2 text-xs">
-                  <div>
-                    <p className="text-muted">Spend</p>
-                    <p className="text-ink">{fmtRp(c.spend)}</p>
-                  </div>
-                  <div>
-                    <p className="text-muted">Leads</p>
-                    <p className="text-ink">{fmtNum(c.leads)}</p>
-                  </div>
-                  <div>
-                    <p className="text-muted">CPL</p>
-                    <p className="text-ink">
-                      {fmtRp(c.cpl)} <Delta current={c.cpl} previous={c.previous.cpl} direction="lower-better" />
-                    </p>
-                  </div>
-                </div>
-                <p className="tnum mt-1.5 text-xs text-muted">
-                  {budgetText(c, "campaign")} · {fmtNum(c.link_clicks)} link clicks · CPC {fmtRp(cpcOf(c))}
-                </p>
-              </div>
-            ))}
-            <div className="tnum bg-surface2/60 p-3 text-xs font-medium text-ink">
-              Results from {campaigns.length} campaign{campaigns.length === 1 ? "" : "s"}: {fmtRp(total.spend)} spend, {fmtNum(total.leads)} leads, {fmtRp(total.cpl)} per lead
-            </div>
-          </div>
-        </>
-      )}
+      <DataTable
+        bare
+        compact
+        columns={columns}
+        rows={campaigns.map((e): Node => ({ e, level: "campaign", depth: 0 }))}
+        getKey={(n) => n.e.entity_id}
+        onRowClick={(n) => toggle(n.e.entity_id)}
+        sort={sort}
+        onSort={(key) => setSort((s) => nextSort(s, key as SortKey, key === "name" ? 1 : -1))}
+        empty="No campaigns match this filter."
+        subRows={(n) =>
+          isOpen(n.e.entity_id) && (
+            <EntityRows clientId={clientId} columns={columns} level="adset" parentId={n.e.entity_id} query={query} depth={1} sort={sort} isOpen={isOpen} toggle={toggle} />
+          )
+        }
+      />
     </div>
   );
 }

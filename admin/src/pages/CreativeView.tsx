@@ -11,6 +11,7 @@ import { useSharedRange } from "../lib/range";
 import { MetaSections, type Meta } from "../components/MetaSections";
 import { PLATFORM_NAME, totalsOf, type Platforms } from "../components/PlatformOverview";
 import { PageHeader } from "../components/PageHeader";
+import { DataTable } from "../components/DataTable";
 import { RangeBar } from "../components/RangeBar";
 import { CreativeGrid, type Creative } from "../components/CreativeCards";
 import { CardSkeleton, ErrorState, SectionTitle } from "../components/ui";
@@ -75,18 +76,20 @@ export function CreativeView({ clientId }: { clientId: number }) {
       </MetaSections>
       {platforms.data && (
         <Bento title="Shopee and TikTok ads" subtitle="What each platform reports for its own ads. Campaign detail is not stored." className="mt-4">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead><tr>{["Platform", "Ad spend", "Sales from its ads", "Purchases", "ROAS", "CPA"].map((h, i) => <th key={h} className={`whitespace-nowrap px-3 py-2 text-xs font-medium text-muted ${i ? "text-right" : "text-left"}`}>{h}</th>)}</tr></thead>
-              <tbody>
-                {(["shopee", "tiktok"] as const).map((key) => {
-                  const t = totalsOf(platforms.data!, key);
-                  const cells = [PLATFORM_NAME[key], t.spend ? fmtRp(t.spend) : "–", t.sales ? fmtRp(t.sales) : "–", t.count ? fmtNum(t.count) : "–", t.roas == null ? "–" : `${fmtNum(t.roas, 2)}x`, fmtRp(t.cpa)];
-                  return <tr key={key} className="border-t border-border">{cells.map((v, i) => <td key={i} className={`whitespace-nowrap px-3 py-2 text-ink ${i ? "tnum text-right" : "font-medium"}`}>{v}</td>)}</tr>;
-                })}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            bare
+            compact
+            rows={(["shopee", "tiktok"] as const).map((key) => ({ key, ...totalsOf(platforms.data!, key) }))}
+            getKey={(r) => r.key}
+            columns={[
+              { key: "platform", header: "Platform", className: "whitespace-nowrap font-medium", cell: (r) => PLATFORM_NAME[r.key] },
+              { key: "spend", header: "Ad spend", numeric: true, cell: (r) => (r.spend ? fmtRp(r.spend) : "–") },
+              { key: "sales", header: "Sales from its ads", numeric: true, hideBelow: "sm", cell: (r) => (r.sales ? fmtRp(r.sales) : "–") },
+              { key: "count", header: "Purchases", numeric: true, hideBelow: "sm", cell: (r) => (r.count ? fmtNum(r.count) : "–") },
+              { key: "roas", header: "ROAS", numeric: true, cell: (r) => (r.roas == null ? "–" : `${fmtNum(r.roas, 2)}x`) },
+              { key: "cpa", header: "CPA", numeric: true, cell: (r) => fmtRp(r.cpa) },
+            ]}
+          />
           {platforms.data.estimated.length > 0 && <p className="mt-3 text-xs text-muted">Monthly totals are spread evenly per day, so parts of a month are estimates.</p>}
         </Bento>
       )}

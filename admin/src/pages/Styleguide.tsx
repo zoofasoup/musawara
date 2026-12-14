@@ -23,7 +23,8 @@ import { CampaignRanking } from "../components/CampaignRanking";
 import { CreativeQuadrant } from "../components/CreativeQuadrant";
 import type { Creative } from "../components/CreativeCards";
 import { Callout } from "../components/Callout";
-import { DataTable } from "../components/DataTable";
+import { DataTable, DataTableRow, type Column } from "../components/DataTable";
+import { nextSort, sortRows, type SortState } from "../lib/tableSort";
 import { FormField, FormGrid } from "../components/FormField";
 import { Segmented } from "../components/Segmented";
 import { Bubble } from "./crm/inbox/ThreadView";
@@ -36,6 +37,41 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+
+/** DataTable with sortable headers, a totals row and rows that open into child rows (the EntityTable pattern). */
+type DemoRow = { id: string; n: string; spend: number; leads: number; kids?: DemoRow[] };
+const DEMO_CAMPAIGNS: DemoRow[] = [
+  { id: "c1", n: "Umrah Januari", spend: 8200000, leads: 140, kids: [{ id: "a1", n: "Ad set: Jakarta 25-45", spend: 5000000, leads: 100 }, { id: "a2", n: "Ad set: Lookalike", spend: 3200000, leads: 40 }] },
+  { id: "c2", n: "Haji Plus", spend: 5100000, leads: 51 },
+  { id: "c3", n: "Retargeting", spend: 1900000, leads: 0 },
+];
+function SortableTableDemo() {
+  const [sort, setSort] = useState<SortState>({ key: "spend", dir: -1 });
+  const [open, setOpen] = useState<Set<string>>(new Set(["c1"]));
+  const cpl = (r: DemoRow) => (r.leads ? r.spend / r.leads : null);
+  const value = (r: DemoRow) => (sort.key === "n" ? r.n : sort.key === "cpl" ? cpl(r) : r[sort.key as "spend" | "leads"]);
+  const rows = sortRows(DEMO_CAMPAIGNS, value, sort.dir, sort.key === "cpl");
+  const rp = (v: number | null) => (v == null ? "–" : `Rp ${Math.round(v).toLocaleString("id-ID")}`);
+  const spend = rows.reduce((a, r) => a + r.spend, 0), leads = rows.reduce((a, r) => a + r.leads, 0);
+  const columns: Column<DemoRow>[] = [
+    { key: "n", header: "Campaign", sortable: true, total: `Results from ${rows.length} campaigns`, cell: (r) => <span className={r.kids || r.id.startsWith("c") ? "font-medium" : "pl-6 text-ink2"}>{r.kids ? (open.has(r.id) ? "▾ " : "▸ ") : ""}{r.n}</span> },
+    { key: "spend", header: "Spend", numeric: true, sortable: true, total: rp(spend), cell: (r) => rp(r.spend) },
+    { key: "leads", header: "Leads", numeric: true, sortable: true, hideBelow: "sm", total: leads, cell: (r) => r.leads },
+    { key: "cpl", header: "CPL", numeric: true, sortable: true, total: rp(leads ? spend / leads : null), cell: (r) => rp(cpl(r)) },
+  ];
+  return (
+    <DataTable
+      compact
+      rows={rows}
+      columns={columns}
+      getKey={(r) => r.id}
+      sort={sort}
+      onSort={(k) => setSort((s) => nextSort(s, k, k === "n" ? 1 : -1))}
+      onRowClick={(r) => r.kids && setOpen((s) => { const n = new Set(s); n.has(r.id) ? n.delete(r.id) : n.add(r.id); return n; })}
+      subRows={(r) => open.has(r.id) && r.kids?.map((k) => <DataTableRow key={k.id} compact columns={columns} row={k} className="bg-surface2/40" />)}
+    />
+  );
+}
 
 const TONES: Tone[] = ["neutral", "good", "warn", "crit", "info", "accent"];
 
@@ -327,7 +363,7 @@ export function Styleguide() {
         </div>
       </Section>
 
-      <Section title="Table" note="Tinted header, hairline rows, numbers right-aligned in tabular figures, optional clickable row, an empty row, and secondary columns that drop on narrow screens (`hideBelow`). Wide tables scroll inside their own box.">
+      <Section title="Table" note="Tinted header, hairline rows, numbers right-aligned in tabular figures, optional clickable row, an empty row, and secondary columns that drop on narrow screens (`hideBelow`). Wide tables scroll inside their own box. Optional: sortable headers (`sort` + `onSort`, order with lib/tableSort), a totals row (each column’s `total`), rows that open into child rows (`subRows` + `DataTableRow`, tap a campaign), `compact` and `bare`.">
         <div className="space-y-4">
           <DataTable
             rows={[{ id: 1, n: "Musafar Dummy", spend: 17333250, leads: 338, cpa: 666663 }, { id: 2, n: "NurAlive", spend: 9876543, leads: 210, cpa: 823000 }, { id: 3, n: "Padel DRGI", spend: 4200000, leads: 90, cpa: 0 }]}
@@ -340,6 +376,7 @@ export function Styleguide() {
               { key: "cpa", header: "CPA", numeric: true, cell: (r) => (r.cpa ? `Rp ${r.cpa.toLocaleString("id-ID")}` : "–") },
             ]}
           />
+          <SortableTableDemo />
           <DataTable rows={[]} getKey={() => 0} columns={[{ key: "a", header: "Product", cell: () => null }, { key: "b", header: "Revenue", numeric: true, cell: () => null }]} empty="No sales in this range." />
         </div>
       </Section>

@@ -6,6 +6,7 @@ import { fmtDateTime, fmtNum, fmtRp } from "../lib/format";
 import { CardSkeleton, ErrorState } from "../components/ui";
 import { Empty, Panel } from "../components/kit";
 import { Callout } from "../components/Callout";
+import { DataTable, type Column } from "../components/DataTable";
 
 type Month = { month: string; orders: number; value: number; canceled: number; unpaid: number; channels: Record<string, { orders: number; value: number }> };
 type Report = { connected: boolean; channels: string[]; months: Month[]; last_sync_at: string | null; last_error: string | null };
@@ -14,16 +15,8 @@ const CHANNEL: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedi
 const monthName = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
 
 function Table({ head, rows }: { head: string[]; rows: string[][] }) {
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead><tr>{head.map((h, i) => <th key={h} className={`whitespace-nowrap px-3 py-2 text-xs font-medium text-muted ${i ? "text-right" : "text-left"}`}>{h}</th>)}</tr></thead>
-        <tbody>
-          {rows.map((r) => <tr key={r[0]} className="border-t border-border">{r.map((c, i) => <td key={i} className={`whitespace-nowrap px-3 py-2 ${i ? "tnum text-right text-ink" : "font-medium text-ink"}`}>{c}</td>)}</tr>)}
-        </tbody>
-      </table>
-    </div>
-  );
+  const columns: Column<string[]>[] = head.map((h, i) => ({ key: h, header: h, numeric: i > 0, className: i ? undefined : "whitespace-nowrap font-medium", cell: (r) => r[i] }));
+  return <DataTable bare compact columns={columns} rows={rows} getKey={(r) => r[0]} />;
 }
 
 export function JubelioOrders({ clientId }: { clientId: number }) {

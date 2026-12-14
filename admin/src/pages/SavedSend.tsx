@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { api, useApi } from "../lib/api";
 import { fmtDayFull, fmtNum, fmtRp } from "../lib/format";
 import { Callout } from "../components/Callout";
+import { DataTable } from "../components/DataTable";
 import { FormField } from "../components/FormField";
 import { Segmented } from "../components/Segmented";
 import { Btn, Panel, Pill, type Notify } from "../components/kit";
@@ -146,15 +147,19 @@ export function SavedSend({ clientId, refreshKey, notify, onChanged }: { clientI
             </ul>
           )}
           {preview.list.length > 0 && (
-            <div className="overflow-x-auto rounded-xl border border-border">
-              <table className="w-full min-w-[420px] text-left text-xs">
-                <thead className="border-b border-border text-muted"><tr><th className="px-3 py-2">Who</th><th className="px-3 py-2">Date</th><th className="px-3 py-2 text-right">People</th><th className="px-3 py-2 text-right">Value</th></tr></thead>
-                <tbody className="divide-y divide-border">
-                  {preview.list.slice(0, 12).map((b, i) => (
-                    <tr key={i}><td className="px-3 py-2 text-ink">{b.label}</td><td className="tnum px-3 py-2 text-ink2">{fmtDayFull(b.date)}</td><td className="tnum px-3 py-2 text-right text-ink2">{b.people}</td><td className="tnum px-3 py-2 text-right text-ink2">{fmtRp(b.value)}</td></tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="overflow-hidden rounded-xl border border-border">
+              <DataTable
+                bare
+                compact
+                rows={preview.list.slice(0, 12).map((b, i) => ({ ...b, i }))}
+                getKey={(b) => b.i}
+                columns={[
+                  { key: "who", header: "Who", cell: (b) => b.label },
+                  { key: "date", header: "Date", className: "tnum text-ink2", cell: (b) => fmtDayFull(b.date) },
+                  { key: "people", header: "People", numeric: true, className: "text-ink2", cell: (b) => b.people },
+                  { key: "value", header: "Value", numeric: true, className: "text-ink2", cell: (b) => fmtRp(b.value) },
+                ]}
+              />
               {preview.bookings > 12 && <p className="border-t border-border px-3 py-2 text-xs text-muted">Showing the 12 newest of {fmtNum(preview.bookings)}.</p>}
             </div>
           )}

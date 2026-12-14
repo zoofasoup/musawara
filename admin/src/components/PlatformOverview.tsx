@@ -8,6 +8,7 @@ import { addDays } from "../lib/dates";
 import { fmtDateTime, fmtNum, fmtRp } from "../lib/format";
 import type { SharedRange } from "../lib/range";
 import { Callout } from "./Callout";
+import { DataTable, type Column } from "./DataTable";
 import { MoneyStory } from "./MoneyStory";
 import { Bento, Empty } from "./kit";
 import { MetricTrend } from "./MetricTrend";
@@ -69,25 +70,18 @@ function SplitTable({ data }: { data: Platforms }) {
     ...totalsOf(data, key),
     shop: data.shop.reduce((n, r) => n + (r.place === key ? r.sales : 0), 0),
   })).filter((r) => r.key !== "other" || r.spend || r.shop);
-  const head = ["Platform", "Ad spend", "Share of spend", "Shop sales", "Share of sales", "From its ads", "ROAS", "CPA"];
-  const lines = [
-    ...rows.map((r) => [PLATFORM_NAME[r.key], money(r.spend), share(r.spend, all.spend), money(r.shop), share(r.shop, all.sales), money(r.sales), times(r.roas), fmtRp(r.cpa)]),
-    ["Total", money(all.spend), share(all.spend, all.spend), money(all.sales), share(all.sales, all.sales), "–", times(all.roas), fmtRp(all.cpa)],
+  type Row = (typeof rows)[number];
+  const columns: Column<Row>[] = [
+    { key: "platform", header: "Platform", className: "whitespace-nowrap font-medium", cell: (r) => PLATFORM_NAME[r.key], total: "Total" },
+    { key: "spend", header: "Ad spend", numeric: true, cell: (r) => money(r.spend), total: money(all.spend) },
+    { key: "spendShare", header: "Share of spend", numeric: true, hideBelow: "md", cell: (r) => share(r.spend, all.spend), total: share(all.spend, all.spend) },
+    { key: "shop", header: "Shop sales", numeric: true, hideBelow: "sm", cell: (r) => money(r.shop), total: money(all.sales) },
+    { key: "salesShare", header: "Share of sales", numeric: true, hideBelow: "md", cell: (r) => share(r.shop, all.sales), total: share(all.sales, all.sales) },
+    { key: "fromAds", header: "From its ads", numeric: true, hideBelow: "sm", cell: (r) => money(r.sales), total: "–" },
+    { key: "roas", header: "ROAS", numeric: true, cell: (r) => times(r.roas), total: times(all.roas) },
+    { key: "cpa", header: "CPA", numeric: true, cell: (r) => fmtRp(r.cpa), total: fmtRp(all.cpa) },
   ];
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead><tr>{head.map((h, i) => <th key={h} className={`whitespace-nowrap px-3 py-2 text-xs font-medium text-muted ${i ? "text-right" : "text-left"}`}>{h}</th>)}</tr></thead>
-        <tbody>
-          {lines.map((cells) => (
-            <tr key={cells[0]} className={`border-t border-border ${cells[0] === "Total" ? "font-semibold" : ""}`}>
-              {cells.map((c, i) => <td key={i} className={`whitespace-nowrap px-3 py-2 text-ink ${i ? "tnum text-right" : "font-medium"}`}>{c}</td>)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
+  return <DataTable bare compact columns={columns} rows={rows} getKey={(r) => r.key} />;
 }
 
 export function PlatformOverview({ clientId, period, targetCpa, marginPct, reloadKey }: { clientId: number; period: SharedRange; targetCpa: number | null; marginPct: number | null; reloadKey: number }) {
