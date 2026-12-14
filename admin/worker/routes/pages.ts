@@ -5,7 +5,7 @@
 import { Hono, type Context } from "hono";
 import type { Env, Vars } from "../types";
 import { canReachClient } from "../middleware";
-import { backfillProjectPages, checkDoc, docToText, ensureProjectPage, ensureTaskPage, SNAPSHOT_EVERY_MS } from "../lib/pages";
+import { backfillProjectPages, checkDoc, cleanViewConfig, VIEW_KINDS, docToText, ensureProjectPage, ensureTaskPage, SNAPSHOT_EVERY_MS } from "../lib/pages";
 
 const pages = new Hono<{ Bindings: Env; Variables: Vars }>();
 type Ctx = Context<{ Bindings: Env; Variables: Vars }>;
@@ -87,6 +87,51 @@ pages.put("/:id/document", async (c) => {
     await c.env.DB.prepare("UPDATE projects SET notes=? WHERE id=?").bind(docToText(b.body).slice(0, 4000), page.project_id).run();
   }
   return c.json({ version: b.version + 1 });
+});
+
+/** The page a database belongs to, if the caller may reach it. */
+async function reachDatabase(c: Ctx, databaseId: number) {
+  const row = Number.isInteger(databaseId) ? await c.env.DB.prepare("SELECT page_id FROM databases WHERE id=?").bind(databaseId).first<{ page_id: number }>() : null;
+  return row ? reach(c, row.page_id) : null;
+}
+async function reachView(c: Ctx, id: number) {
+  const row = Number.isInteger(id) ? await c.env.DB.prepare("SELECT id, database_id FROM views WHERE id=?").bind(id).first<{ id: number; database_id: number }>() : null;
+  return row && (await reachDatabase(c, row.database_id)) ? row : null;
+}
+
+/** Saved views of a database: { database_id, name, kind, config }. */
+pages.post("/views", async (c) => {
+  const b: any = await c.req.json().catch(() => null);
+  if (!(await reachDatabase(c, Number(b?.database_id)))) return c.json({ error: "Database not found" }, 404);
+  const name = typeof b?.name === "string" ? b.name.trim().slice(0, 60) : "";
+  if (!name) return c.json({ error: "Give the view a name." }, 400);
+  if (!(VIEW_KINDS as readonly unknown[]).includes(b?.kind)) return c.json({ error: "Unknown view type." }, 400);
+  const pos = await c.env.DB.prepare("SELECT COALESCE(MAX(position),-1)+1 AS n FROM views WHERE database_id=?").bind(b.database_id).first<{ n: number }>();
+  const row = await c.env.DB.prepare("INSERT INTO views (database_id, name, kind, config_json, position, created_by) VALUES (?,?,?,?,?,?) RETURNING id")
+    .bind(b.database_id, name, b.kind, JSON.stringify(cleanViewConfig(b.config)), pos!.n, c.get("user").id).first<{ id: number }>();
+  return c.json({ id: row!.id }, 201);
+});
+
+pages.patch("/views/:id", async (c) => {
+  const v = await reachView(c, Number(c.req.param("id")));
+  if (!v) return c.json({ error: "View not found" }, 404);
+  const b: any = await c.req.json().catch(() => null);
+  const sets: string[] = [], vals: unknown[] = [];
+  if (b && "name" in b) { const n = typeof b.name === "string" ? b.name.trim().slice(0, 60) : ""; if (!n) return c.json({ error: "Give the view a name." }, 400); sets.push("name=?"); vals.push(n); }
+  if (b && "config" in b) { sets.push("config_json=?"); vals.push(JSON.stringify(cleanViewConfig(b.config))); }
+  if (b && "kind" in b) { if (!(VIEW_KINDS as readonly unknown[]).includes(b.kind)) return c.json({ error: "Unknown view type." }, 400); sets.push("kind=?"); vals.push(b.kind); }
+  if (!sets.length) return c.json({ error: "Nothing to update" }, 400);
+  await c.env.DB.prepare(`UPDATE views SET ${sets.join(", ")} WHERE id=?`).bind(...vals, v.id).run();
+  return c.json({ ok: true });
+});
+
+pages.delete("/views/:id", async (c) => {
+  const v = await reachView(c, Number(c.req.param("id")));
+  if (!v) return c.json({ error: "View not found" }, 404);
+  const n = await c.env.DB.prepare("SELECT COUNT(*) AS n FROM views WHERE database_id=?").bind(v.database_id).first<{ n: number }>();
+  if (n!.n <= 1) return c.json({ error: "A database keeps at least one view." }, 400);
+  await c.env.DB.prepare("DELETE FROM views WHERE id=?").bind(v.id).run();
+  return c.json({ ok: true });
 });
 
 /** Owner only: give every project without one its page. Safe to run again. */

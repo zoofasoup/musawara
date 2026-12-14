@@ -83,3 +83,19 @@ export async function ensureTaskPage(db: D1Database, taskId: number, actorId: nu
   }
   return page!.id;
 }
+
+export const VIEW_KINDS = ["table", "board"] as const;
+export const SORT_KEYS = ["manual", "due", "title", "status"] as const;
+export const GROUP_KEYS = ["none", "status", "owner"] as const;
+export type ViewConfig = { owner: string; status: string; q: string; sort: (typeof SORT_KEYS)[number]; group: (typeof GROUP_KEYS)[number] };
+
+/** Cleans a saved-view config: only known keys survive and every value is bounded, so nothing odd is stored. */
+export function cleanViewConfig(v: unknown): ViewConfig {
+  const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  const str = (x: unknown, max: number) => (typeof x === "string" ? x.slice(0, max) : "");
+  return {
+    owner: str(o.owner, 12), status: ["todo", "doing", "review", "done"].includes(o.status as string) ? (o.status as string) : "", q: str(o.q, 80),
+    sort: (SORT_KEYS as readonly unknown[]).includes(o.sort) ? (o.sort as ViewConfig["sort"]) : "manual",
+    group: (GROUP_KEYS as readonly unknown[]).includes(o.group) ? (o.group as ViewConfig["group"]) : "none",
+  };
+}

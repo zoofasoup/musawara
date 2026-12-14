@@ -7,6 +7,11 @@ export type Lang = "en" | "id";
 export const LANGS: Lang[] = ["en", "id"];
 
 export const ID: Record<string, string> = {
+  "Saved views": "Tampilan tersimpan", "All tasks": "Semua tugas", "Search tasks": "Cari tugas", "Filter by owner": "Saring menurut pemilik", "Any owner": "Semua pemilik",
+  "Any status": "Semua status", "Sort by": "Urutkan", "Added order": "Urutan masuk",
+  "Group by": "Kelompokkan", "No grouping": "Tanpa kelompok", "Group by status": "Kelompok status", "Group by owner": "Kelompok pemilik",
+  "Update view": "Perbarui tampilan", "Save as view": "Simpan sebagai tampilan", "Delete view": "Hapus tampilan", "View name": "Nama tampilan",
+  "No task matches these filters.": "Tidak ada tugas yang cocok dengan saringan ini.",
   "Search clients, projects, tasks, content…": "Cari klien, proyek, tugas, konten…", "Nothing found": "Tidak ditemukan", "Type at least two letters.": "Ketik minimal dua huruf.",
   "Task notes": "Catatan tugas", "Notes, steps, links…": "Catatan, langkah, tautan…",
   // project tasks database

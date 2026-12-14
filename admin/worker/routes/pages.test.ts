@@ -103,3 +103,29 @@ test("a task gets one body page on first use, the same one every time, and only 
   assert.equal((await call(2, "GET", "/pages/task/999")).status, 404);
   assert.equal((await call(3, "GET", "/pages/task/30")).status, 403, "Ads has no content feature");
 });
+
+test("saved views: create, rename, change filters, delete; unknown settings are dropped and the last view stays", async () => {
+  const { call } = await setup();
+  const got = await json(await call(2, "GET", "/pages/project/1"));
+  const db = got.databases.find((d: any) => d.source === "tasks");
+  const made = await json(await call(2, "POST", "/pages/views", { database_id: db.id, name: "Mine, by due", kind: "table", config: { owner: "2", sort: "due", group: "status", evil: "x", status: "nope" } }));
+  const after = await json(await call(2, "GET", "/pages/project/1"));
+  const view = after.databases.find((d: any) => d.source === "tasks").views.find((v: any) => v.id === made.id);
+  assert.deepEqual(JSON.parse(view.config_json), { owner: "2", status: "", q: "", sort: "due", group: "status" });
+  assert.equal((await call(2, "PATCH", `/pages/views/${made.id}`, { name: "Renamed" })).status, 200);
+  assert.equal((await call(2, "PATCH", `/pages/views/${made.id}`, {})).status, 400);
+  assert.equal((await call(2, "POST", "/pages/views", { database_id: db.id, name: " ", kind: "table" })).status, 400);
+  assert.equal((await call(2, "POST", "/pages/views", { database_id: db.id, name: "x", kind: "calendar" })).status, 400);
+  assert.equal((await call(2, "DELETE", `/pages/views/${made.id}`)).status, 200);
+  for (const v of db.views.slice(1)) assert.equal((await call(2, "DELETE", `/pages/views/${v.id}`)).status, 200);
+  assert.equal((await call(2, "DELETE", `/pages/views/${db.views[0].id}`)).status, 400, "the last view stays");
+});
+
+test("views of another brand's page are out of reach", async () => {
+  const { call } = await setup();
+  const other = await json(await call(1, "GET", "/pages/project/2"));
+  const db = other.databases[0];
+  assert.equal((await call(2, "POST", "/pages/views", { database_id: db.id, name: "x", kind: "table" })).status, 404);
+  assert.equal((await call(2, "PATCH", `/pages/views/${db.views[0].id}`, { name: "x" })).status, 404);
+  assert.equal((await call(2, "DELETE", `/pages/views/${db.views[0].id}`)).status, 404);
+});
