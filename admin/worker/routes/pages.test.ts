@@ -115,7 +115,7 @@ test("saved views: create, rename, change filters, delete; unknown settings are 
   assert.equal((await call(2, "PATCH", `/pages/views/${made.id}`, { name: "Renamed" })).status, 200);
   assert.equal((await call(2, "PATCH", `/pages/views/${made.id}`, {})).status, 400);
   assert.equal((await call(2, "POST", "/pages/views", { database_id: db.id, name: " ", kind: "table" })).status, 400);
-  assert.equal((await call(2, "POST", "/pages/views", { database_id: db.id, name: "x", kind: "calendar" })).status, 400);
+  assert.equal((await call(2, "POST", "/pages/views", { database_id: db.id, name: "x", kind: "gantt" })).status, 400);
   assert.equal((await call(2, "DELETE", `/pages/views/${made.id}`)).status, 200);
   for (const v of db.views.slice(1)) assert.equal((await call(2, "DELETE", `/pages/views/${v.id}`)).status, 200);
   assert.equal((await call(2, "DELETE", `/pages/views/${db.views[0].id}`)).status, 400, "the last view stays");

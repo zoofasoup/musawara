@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { DataTable, type Column } from "../../components/DataTable";
 import { Kanban } from "../../components/Kanban";
+import { MonthCalendar } from "../../components/MonthCalendar";
 import { Segmented } from "../../components/Segmented";
 import { CardSkeleton, ErrorState, SectionTitle } from "../../components/ui";
 import { Btn, ConfirmBtn, useNotify } from "../../components/kit";
@@ -17,7 +18,8 @@ import { shortDay, type Options, type Project } from "./shared";
 
 type Config = { owner: string; status: string; q: string; sort: "manual" | "due" | "title" | "status"; group: "none" | "status" | "owner" };
 const NO_FILTER: Config = { owner: "", status: "", q: "", sort: "manual", group: "none" };
-type SavedView = { id: number; name: string; kind: "table" | "board"; config_json: string };
+type Kind = "table" | "board" | "calendar";
+type SavedView = { id: number; name: string; kind: Kind; config_json: string };
 type PageData = { databases: Array<{ id: number; source: string; views: SavedView[] }> };
 const sameConfig = (a: Config, b: Config) => (Object.keys(a) as Array<keyof Config>).every((k) => a[k] === b[k]);
 const parse = (v: SavedView): Config => ({ ...NO_FILTER, ...(JSON.parse(v.config_json) as Partial<Config>) });
@@ -48,7 +50,7 @@ export function TaskDatabase({ project, options, onChange }: { project: Project;
   const db = page.data?.databases.find((d) => d.source === "tasks");
   const time = useApi<{ entries: Array<{ task_id: number | null; minutes: number }>; total_minutes: number }>(`/admin/time?project_id=${project.id}`);
   const [viewId, setViewId] = useState<number | null>(null);
-  const [view, setView] = useState<"table" | "board">("table");
+  const [view, setView] = useState<Kind>("table");
   const [cfg, setCfg] = useState<Config>(NO_FILTER);
   const [naming, setNaming] = useState<string | null>(null);
   const saved = db?.views.find((v) => v.id === viewId) ?? null;
@@ -171,7 +173,7 @@ export function TaskDatabase({ project, options, onChange }: { project: Project;
   return (
     <section className="space-y-3">
       {node}
-      <SectionTitle right={<Segmented label={t("View")} value={view} onChange={setView} options={[{ value: "table", label: t("Table") }, { value: "board", label: t("Board") }]} />}>
+      <SectionTitle right={<Segmented label={t("View")} value={view} onChange={setView} options={[{ value: "table", label: t("Table") }, { value: "board", label: t("Board") }, { value: "calendar", label: t("Calendar") }]} />}>
         {t("Tasks")} <span className="tnum text-xs font-normal text-muted">{rows.length}</span>{(time.data?.total_minutes ?? 0) > 0 && <span className="tnum ml-2 text-xs font-normal text-muted">{fmtMinutes(time.data!.total_minutes)} {t("logged")}</span>}
       </SectionTitle>
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void add(); }}>
@@ -192,6 +194,18 @@ export function TaskDatabase({ project, options, onChange }: { project: Project;
             </div>
           ))}
         </div>
+      ) : view === "calendar" ? (
+        <MonthCalendar<Task>
+          items={rows}
+          today={now}
+          start={project.start_date > now ? project.start_date.slice(0, 7) : undefined}
+          getId={(x) => x.id}
+          getDate={(x) => x.due_date}
+          onMove={(x, ymd) => patch(x, { due_date: ymd })}
+          renderChip={(x) => (
+            <button type="button" onClick={() => open(x)} title={x.title} className={`block w-full truncate rounded-lg px-1.5 py-1 text-left text-[11px] leading-tight shadow-[var(--shadow-soft)] ${x.status === "done" ? "bg-surface text-muted line-through" : x.due_date && x.due_date < now ? "bg-surface text-crit" : "bg-surface text-ink"}`}>{x.title}</button>
+          )}
+        />
       ) : (
         <Kanban<Task>
           className="lg:grid-cols-4"

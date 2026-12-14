@@ -84,7 +84,7 @@ export async function ensureTaskPage(db: D1Database, taskId: number, actorId: nu
   return page!.id;
 }
 
-export const VIEW_KINDS = ["table", "board"] as const;
+export const VIEW_KINDS = ["table", "board", "calendar", "timeline"] as const;
 export const SORT_KEYS = ["manual", "due", "title", "status"] as const;
 export const GROUP_KEYS = ["none", "status", "owner"] as const;
 export type ViewConfig = { owner: string; status: string; q: string; sort: (typeof SORT_KEYS)[number]; group: (typeof GROUP_KEYS)[number] };
