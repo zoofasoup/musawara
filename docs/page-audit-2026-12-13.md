@@ -1258,4 +1258,21 @@ Target setelah roadmap: rata-rata ≥4/5, tidak ada kategori <3, tugas PM ≤2 m
 9. **Jalankan audit ini tiap bulan?** Script sudah ada (`admin/dev/page-audit.mjs`); bisa dijadwalkan.
 10. **Lisensi ragu (Yoopta, BlockSuite, y-partykit) dianggap tidak boleh.** Setuju, atau ada yang ingin dicek ulang ke pembuatnya?
 
+### Jawaban owner (14 Des 2026)
+
+Semua rekomendasi disetujui. Nomor 6–9 tidak punya rekomendasi tertulis, jadi ditanyakan terpisah dan dijawab owner di hari yang sama. Semua jawaban sudah sesuai dengan yang live (deploy 14 Des, Worker `25e6adcc`), kecuali jadwal audit bulanan (nomor 9), yang belum dipasang.
+
+| # | Keputusan | Jawaban | Dampak |
+|---|---|---|---|
+| 1 | Editor | **Plate (MIT)** | Sudah dipakai di halaman proyek dan panel task |
+| 2 | Format dokumen | **JSON** | Proyek tidak di-sync ke Notion sebagai teks |
+| 3 | Kalender | **Pakai ulang kalender sendiri dulu** | Schedule-X baru dipasang kalau butuh view minggu atau drag lanjutan |
+| 4 | Task dan kartu konten | **Tetap tabel sendiri** | Tugasku, approvals dan Notion sync tetap utuh |
+| 5 | Realtime | **v2** | Masuk paket v2 bersama komentar dan riwayat |
+| 6 | Client di halaman proyek | **Belum, tim saja** | Tidak ada pekerjaan v1 |
+| 7 | Konten | **Tetap tarik dari Notion dulu** | Isi kartu konten belum pakai Plate |
+| 8 | Time tracking | **Timer dan isi manual; client tidak lihat jam** | Sesuai yang live |
+| 9 | Audit bulanan | **Ya, tiap bulan** | Jalankan `npm run audit:pages` sebulan sekali, bandingkan dengan bulan sebelumnya; jadwalnya belum dipasang |
+| 10 | Lisensi ragu | **Dianggap tidak boleh** | Yoopta, BlockSuite, y-partykit tidak dipakai |
+
 Catatan koreksi: draf awal menandai `PUT/DELETE /api/admin/tasks/:id` tanpa cek akses klien. Salah: `worker/routes/admin.ts:46` sudah memasang `reachVia` untuk `/tasks/:id`. Tidak ada temuan keamanan.

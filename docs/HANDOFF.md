@@ -14,7 +14,7 @@ Dibuat 26 Nov 2026. Tidak berisi password, token, atau data pelanggan.
 Ada worktree lain milik pekerjaan lain (`git worktree list`). Jangan diubah atau dihapus tanpa tanya.
 
 ## Keadaan saat ini (dicek 26 Nov)
-- Platform: commit terakhir `e9f96c2`, sama dengan origin. Deploy terakhir versi `ffb2989f` (25 Nov 16:42 WIB). Semua migrasi D1 sudah diterapkan (sampai `0032`).
+- Platform: `feat/platform` di-merge ke `main` lewat PR #1 (`2474fcf`, 14 Des). Deploy terakhir versi Worker `25e6adcc` (14 Des 17:15 WIB). Semua migrasi D1 sudah diterapkan (sampai `0043`). Backup sebelum deploy: `~/musawara-backups/musawara-ads-20261214-1709.sql`.
 - Commit terbaru di platform (Jubelio, Shopee per jam, dashboard sales, migrasi 0031 dan 0032) **dari sesi lain**; di sini hanya terlihat dari pesan commit.
 - Gateway: file di VPS identik dengan lokal, service aktif. **10 commit belum di-push ke GitHub.**
 - Belum di-commit: dua dokumen bisnis di `docs/` dan file ini.
@@ -72,7 +72,7 @@ Data produksi yang pernah diisi: 28 template di nomor Musafar (per 25 Nov).
 ## Terbuka
 **Produk**
 - Sinkron lead ke sistem Musafar (Halo AI): belum dirancang final; token diisi pemilik.
-- Salam dan balasan di luar jam, batas kirim ke nomor baru, ekspor data (kontak, chat, pipeline), teks risiko blokir: **dibuat 6 Des 2026**, sudah di-commit (platform `5b61204`, gateway `dd4128b`), **belum di-deploy**. Urutan: deploy gateway dulu, lalu platform.
+- Salam dan balasan di luar jam, batas kirim ke nomor baru, ekspor data (kontak, chat, pipeline), teks risiko blokir: **dibuat 6 Des 2026**, sudah di-commit (platform `5b61204`, gateway `dd4128b`), sisi platform **sudah live sejak 14 Des**; gateway `dd4128b` menurut catatan 6 Des **belum di-deploy** (belum dicek ulang di VPS); kalau benar, layar Numbers → "Limits, replies, export" menampilkan error muat dan batas kirim belum berlaku sampai gateway di-deploy.
 - Gateway punya `EVENT_PAGES=off` untuk mematikan halaman acara Nobar yang masih publik (daftar nama peserta). Belum dinyalakan di VPS; tunggu keputusan pemilik.
 
 **Rencana jual ke bisnis lain** (`docs/plan-crm-for-others.md`, riset di `docs/research-crm-competitors-2026-11.md`)
