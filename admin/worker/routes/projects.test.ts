@@ -56,3 +56,16 @@ test("only the content team reaches projects, and only for their own brands; bad
   assert.equal((await call(2, "POST", "/tasks", { client_id: 1, title: "t", project_id: other.id })).status, 400, "another brand's project");
   assert.deepEqual((await json(await call(2, "GET", "/plan/projects"))).projects, []);
 });
+
+test("project results show ad numbers over the project's dates, for roles that may see ads only", async () => {
+  const { call, DB } = await setup();
+  await DB.prepare("INSERT INTO spend_entries (client_id, source, category, date, amount) VALUES (1,'shopee','ads','2026-12-05',150000),(1,'shopee','ads','2025-01-01',999999)").run();
+  const id = (await json(await call(1, "POST", "/plan/projects", { ...make, start_date: "2026-12-01", end_date: "2026-12-22" }))).id;
+  const r = await json(await call(1, "GET", `/plan/projects/${id}/results`));
+  assert.equal(r.from, "2026-12-01");
+  assert.equal(r.ad_spend, 150000, "only spend inside the project's dates");
+  assert.equal((await call(2, "GET", `/plan/projects/${id}/results`)).status, 403, "Content does not see ad numbers");
+  assert.equal((await call(1, "GET", "/plan/projects/9999/results")).status, 404);
+  const future = (await json(await call(1, "POST", "/plan/projects", { ...make, start_date: "2999-01-01", end_date: "2999-02-01" }))).id;
+  assert.equal((await json(await call(1, "GET", `/plan/projects/${future}/results`))).started, false);
+});

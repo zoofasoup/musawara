@@ -7,6 +7,7 @@ export type Lang = "en" | "id";
 export const LANGS: Lang[] = ["en", "id"];
 
 export const ID: Record<string, string> = {
+  "Spend & results": "Biaya & hasil", "Same numbers as the client's Overview for these dates.": "Angka yang sama dengan Ringkasan klien untuk tanggal ini.",
   "Client approval": "Persetujuan klien", "Request approval": "Minta persetujuan",
   "task has no due date": "tugas tanpa tenggat", "tasks have no due date": "tugas tanpa tenggat",
   "Save as template": "Simpan sebagai template", "Start from": "Mulai dari", "Empty project": "Proyek kosong", "Template saved": "Template tersimpan",

@@ -14,12 +14,32 @@ import { Btn, Empty, Nested, RowList, Sheet, useNotify } from "../../components/
 import { api, useApi } from "../../lib/api";
 import { HealthPill, ProgressBar, range, shortDay, type Item, type Options, type Project, type Verdict } from "./shared";
 import { ItemRow } from "./ItemRow";
+import { fmtNum, fmtRp } from "../../lib/format";
 import { useAuth } from "../../context/AuthContext";
 import { TaskDatabase } from "./TaskDatabase";
 import { ProjectDocument } from "../../components/BlockEditor/PageDocument";
 import { ProjectSheet } from "./ProjectSheet";
 
 type Detail = { today: string; project: Project; verdict: Verdict; items: Item[]; outside: number };
+
+type Results = { from: string; to: string; started: boolean; ad_spend?: number; leads?: number; purchases?: number; purchase_value?: number; roas?: number | null; cpl?: number | null };
+
+/** "Spend & results": what the brand's ads did over this project's dates. Hidden for roles that do not see ad numbers. */
+function ProjectResults({ project }: { project: Project }) {
+  const res = useApi<Results>(`/admin/plan/projects/${project.id}/results`);
+  if (!res.data || res.error || !res.data.started) return null;
+  const r = res.data;
+  return (
+    <Nested title="Spend & results">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {([["Ad spend", fmtRp(r.ad_spend)], ["Leads", fmtNum(r.leads)], ["Sales", fmtRp(r.purchase_value)], ["ROAS", r.roas == null ? "–" : `${fmtNum(r.roas, 1)}x`]] as const).map(([k, v]) => (
+          <div key={k}><p className="text-xs text-muted">{k}</p><p className="tnum text-lg font-semibold text-ink">{v}</p></div>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-muted">{shortDay(r.from)} to {shortDay(r.to)}. Same numbers as the client's Overview for these dates.</p>
+    </Nested>
+  );
+}
 
 function SaveTemplate({ project, onClose }: { project: Project; onClose: () => void }) {
   const [title, setTitle] = useState(project.title);
@@ -188,6 +208,8 @@ export function ProjectDetail() {
         <div className="mt-2"><ProgressBar percent={v.percent} health={v.health} label="Project progress" /></div>
         {v.next && <p className="mt-2 text-sm text-ink">Do next: <b>{v.next.title}</b>{v.next.date ? ` (${shortDay(v.next.date)})` : ""}</p>}
       </Nested>
+
+      <ProjectResults project={p} />
 
       {outside > 0 && <Callout tone="warn" compact>{outside} {outside === 1 ? "item is" : "items are"} dated outside this project. Change the item's date or the project's dates.</Callout>}
       <ProjectDocument projectId={p.id} />

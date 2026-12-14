@@ -7,6 +7,8 @@ import { Hono, type Context } from "hono";
 import type { Env, Vars } from "../types";
 import { canReachClient, scopeSql } from "../middleware";
 import { isYmd } from "../lib/planning";
+import { clientTotals } from "../lib/metrics";
+import { staffCan } from "../../shared/permissions";
 import { ymdInTz } from "../lib/dates";
 import { childDone, childOverdue, openFirst, outsideRange, projectVerdict, type Child } from "../lib/projects";
 
@@ -108,6 +110,18 @@ projects.get("/projects/:id", async (c) => {
   const order = openFirst(list, t).map((x) => `${x.kind}:${x.id}`);
   const sorted = [...list].sort((a, b) => (order.indexOf(`${a.kind}:${a.id}`) + 1 || 9999) - (order.indexOf(`${b.kind}:${b.id}`) + 1 || 9999));
   return c.json({ today: t, project: p, verdict: projectVerdict(p, list, t), items: withFlags(sorted, t), outside: outsideRange(list, p.start_date, p.end_date).length });
+});
+
+/** What the ads brought in over the project's dates (up to today): spend, leads, sales, ROAS. Only for roles that may see ad numbers. */
+projects.get("/projects/:id/results", async (c) => {
+  if (!staffCan(c.get("user").staff_role, "ads")) return c.json({ error: "Forbidden" }, 403);
+  const p = await find(c, Number(c.req.param("id")));
+  if (!p) return c.json({ error: "Project not found" }, 404);
+  const t = today();
+  const to = p.end_date < t ? p.end_date : t;
+  if (to < p.start_date) return c.json({ from: p.start_date, to, started: false });
+  const x = await clientTotals(c.env, p.client_id, p.start_date, to);
+  return c.json({ from: p.start_date, to, started: true, ad_spend: x.ad_spend, leads: x.leads, purchases: x.purchases, purchase_value: x.purchase_value, roas: x.roas, cpl: x.cpl });
 });
 
 projects.patch("/projects/:id", async (c) => {
