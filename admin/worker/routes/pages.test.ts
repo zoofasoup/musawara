@@ -60,6 +60,14 @@ test("saving is compare-and-set on the version: a stale save is refused and noth
   assert.equal((await DB.prepare("SELECT COUNT(*) n FROM page_versions WHERE page_id=?").bind(page.id).first<any>())!.n, 1, "one snapshot per 10 minutes");
 });
 
+test("saving a project page keeps a plain-text copy in projects.notes for rollback", async () => {
+  const { DB, call } = await setup();
+  const { page } = await json(await call(2, "GET", "/pages/project/1"));
+  const body = [{ type: "h1", children: [{ text: "Goal" }] }, { type: "p", children: [{ text: "Launch " }, { text: "now", bold: true }] }];
+  assert.equal((await call(2, "PUT", `/pages/${page.id}/document`, { body, version: 1 })).status, 200);
+  assert.equal((await DB.prepare("SELECT notes FROM projects WHERE id=1").first<any>())!.notes, "Goal\nLaunch now");
+});
+
 test("bad documents are refused", async () => {
   const { call } = await setup();
   const { page } = await json(await call(2, "GET", "/pages/project/1"));

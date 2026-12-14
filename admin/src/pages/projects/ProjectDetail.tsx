@@ -14,6 +14,7 @@ import { Btn, Empty, Nested, RowList, Sheet, useNotify } from "../../components/
 import { api, useApi } from "../../lib/api";
 import { HealthPill, ProgressBar, range, shortDay, type Item, type Options, type Project, type Verdict } from "./shared";
 import { ItemRow } from "./ItemRow";
+import { ProjectDocument } from "../../components/BlockEditor/PageDocument";
 import { ProjectSheet } from "./ProjectSheet";
 
 type Detail = { today: string; project: Project; verdict: Verdict; items: Item[]; outside: number };
@@ -153,7 +154,7 @@ export function ProjectDetail() {
       </Nested>
 
       {outside > 0 && <Callout tone="warn" compact>{outside} {outside === 1 ? "item is" : "items are"} dated outside this project. Change the item's date or the project's dates.</Callout>}
-      {p.notes && <p className="whitespace-pre-wrap text-sm text-ink2">{p.notes}</p>}
+      <ProjectDocument projectId={p.id} />
 
       {items.length === 0 ? (
         <Empty icon="plus" title="No items yet" hint="Add the first task or content, or attach ones you already have." action={<Btn tone="primary" onClick={() => setSheet("add")}>Add item</Btn>} />

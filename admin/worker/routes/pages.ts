@@ -5,7 +5,7 @@
 import { Hono, type Context } from "hono";
 import type { Env, Vars } from "../types";
 import { canReachClient } from "../middleware";
-import { backfillProjectPages, checkDoc, ensureProjectPage, SNAPSHOT_EVERY_MS } from "../lib/pages";
+import { backfillProjectPages, checkDoc, docToText, ensureProjectPage, SNAPSHOT_EVERY_MS } from "../lib/pages";
 
 const pages = new Hono<{ Bindings: Env; Variables: Vars }>();
 type Ctx = Context<{ Bindings: Env; Variables: Vars }>;
@@ -73,6 +73,10 @@ pages.put("/:id/document", async (c) => {
     await c.env.DB.prepare("INSERT INTO page_versions (page_id, body_json, created_by) VALUES (?,?,?)").bind(page.id, cur.body_json, user.id).run();
   }
   await c.env.DB.prepare("UPDATE pages SET updated_at=datetime('now') WHERE id=?").bind(page.id).run();
+  // The project keeps a plain-text copy of its page for one release so a rollback loses nothing (roadmap PR 3).
+  if (page.kind === "project" && page.project_id) {
+    await c.env.DB.prepare("UPDATE projects SET notes=? WHERE id=?").bind(docToText(b.body).slice(0, 4000), page.project_id).run();
+  }
   return c.json({ version: b.version + 1 });
 });
 

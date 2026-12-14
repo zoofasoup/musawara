@@ -7,10 +7,21 @@ export type Lang = "en" | "id";
 export const LANGS: Lang[] = ["en", "id"];
 
 export const ID: Record<string, string> = {
+  "What does this mean?": "Apa artinya?",
+  "How much money was spent on ads in this period.": "Berapa uang yang dipakai untuk iklan pada periode ini.",
+  "People who wrote to you or left their details because of an ad.": "Orang yang menghubungi atau meninggalkan datanya karena sebuah iklan.",
+  "Cost per lead: ad spend divided by the number of leads.": "Biaya per lead: biaya iklan dibagi jumlah lead.",
+  "Cost per sale: ad spend divided by the number of sales it brought.": "Biaya per penjualan: biaya iklan dibagi jumlah penjualan yang dihasilkan.",
+  "Sales value for every Rp 1 spent on ads. 3x means Rp 3 of sales for each Rp 1.": "Nilai penjualan untuk setiap Rp 1 biaya iklan. 3x berarti Rp 3 penjualan untuk tiap Rp 1.",
+  "Share of people who saw an ad and clicked it.": "Persentase orang yang melihat iklan lalu mengkliknya.",
+  "What it costs to show an ad to 1,000 people.": "Biaya untuk menampilkan iklan ke 1.000 orang.",
+  "How many different people saw your ads.": "Berapa banyak orang berbeda yang melihat iklanmu.",
+  "How many times your ads were shown, including repeat views by the same person.": "Berapa kali iklanmu ditampilkan, termasuk tayangan berulang ke orang yang sama.",
+  "How many times, on average, each person saw your ads.": "Rata-rata berapa kali tiap orang melihat iklanmu.",
   // block editor and project page
-  Text: "Teks", "plain paragraph": "paragraf biasa", "Heading 1": "Judul 1", "Heading 2": "Judul 2", "Heading 3": "Judul 3", "To-do": "To-do",
+  Text: "Teks", "plain paragraph": "paragraf biasa", "Heading 1": "Judul 1", "Heading 2": "Judul 2", "Heading 3": "Judul 3", 
   "Bulleted list": "Daftar bullet", "Numbered list": "Daftar bernomor", Quote: "Kutipan", Divider: "Pembatas", "No match": "Tidak ada",
-  "Choose a block type": "Pilih jenis blok", "Drag to move block": "Seret untuk memindah blok", Done: "Selesai",
+  "Choose a block type": "Pilih jenis blok", "Drag to move block": "Seret untuk memindah blok",
   "Type / to pick a block. Shortcuts: # heading, - bullet, 1. numbered, [] to-do, > quote, --- divider.": "Ketik / untuk memilih blok. Pintasan: # judul, - bullet, 1. bernomor, [] to-do, > kutipan, --- pembatas.",
   "Saving…": "Menyimpan…", Saved: "Tersimpan", "Could not save, will retry on the next change": "Gagal menyimpan, dicoba lagi saat ada perubahan berikutnya",
   "Project page": "Halaman proyek", "Write the project notes…": "Tulis catatan proyek…",

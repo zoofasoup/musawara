@@ -254,3 +254,11 @@ html.app-locked body {
   overscroll-behavior: none;
   touch-action: pan-x pan-y;
 }
+
+/* Block editor (components/BlockEditor): block spacing from theme tokens. */
+.block-editor { outline: none; }
+.block-editor h1 { font-size: 1.75rem; font-weight: 700; margin: 1rem 0 .25rem; }
+.block-editor h2 { font-size: 1.35rem; font-weight: 700; margin: .9rem 0 .2rem; }
+.block-editor h3 { font-size: 1.1rem; font-weight: 600; margin: .8rem 0 .2rem; }
+.block-editor blockquote { border-left: 3px solid var(--color-border); padding-left: .75rem; color: var(--color-ink2); }
+.block-editor [data-slate-placeholder] { color: var(--color-muted); opacity: 1 !important; }
