@@ -26,7 +26,7 @@ test("team pages are only routed inside the gate for their feature", () => {
     assert.ok(at.length >= 1, `${path} is not routed`);
     for (const i of at) assert.equal(gateBefore(i), feature, `${path} must sit inside the ${feature} gate`);
   }
-  for (const [path, feature] of [["onboarding", "settings"], ["assets", "content"], ["organic", "content"], ["sales", "sales"], ["shopee", "sales"]]) {
+  for (const [path, feature] of [["setup", "settings"], ["onboarding", "settings"], ["organic", "content"], ["sales", "sales"], ["shopee", "sales"]]) {
     const i = app.indexOf(`<Route path="${path}"`);
     assert.ok(i > 0, `client tab ${path} is not routed`);
     assert.equal(gateBefore(i), feature, `client tab ${path} must sit inside the ${feature} gate`);

@@ -1,7 +1,7 @@
 // Frame around every page of one client: one frozen bar with the client's menu at the left and the client (with its last
 // sync) at the right, like the CRM. It stays on screen while the page scrolls.
-// The bar has six fixed tabs (Overview, Ads, Sales, Content, Approvals, Brand) and "More" for the report, brand files
-// and setup. Sales holds every source (CS sheet, Jubelio, Shopee) behind one switch.
+// The bar has six fixed tabs (Overview, Ads, Sales, Content, Approvals, Brand) and "More" for the report and setup.
+// Brand holds the guide and the files. Sales holds every source (CS sheet, Jubelio, Shopee) behind one switch.
 // Pages inside it render underneath and keep their own content only.
 
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -55,12 +55,11 @@ export function ClientFrame() {
     ...(can("approvals") ? [approvals] : []),
     { to: `${base}/brand`, label: "Brand", icon: "building" },
   ];
-  // Everything else under "More": the report, the brand files (folded into Brand, PR 12) and setup. Jubelio and Shopee
-  // orders are views of the Sales tab (audit PR 8).
+  // Everything else under "More": the report and Setup (connections + onboarding). Brand files are the Files tab of
+  // Brand (audit PR 12); Jubelio and Shopee orders are views of the Sales tab (audit PR 8).
   const more: Tab[] = [
     ...(can("ads") ? [{ to: `${base}/report`, label: "Report" }] : []),
-    ...(can("content") ? [{ to: `${base}/assets`, label: "Brand files" }] : []),
-    ...(can("settings") ? [{ to: `${base}/onboarding`, label: "Onboarding" }] : []),
+    ...(can("settings") ? [{ to: `${base}/setup`, label: "Setup" }] : []),
   ];
   const moreOn = more.find((t) => pathname === t.to || pathname.startsWith(t.to + "/"));
 

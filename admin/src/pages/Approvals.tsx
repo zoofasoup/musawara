@@ -153,7 +153,7 @@ function NewRequestSheet({ clientId, onClose, onDone }: { clientId: number; onCl
           ) : assets.error ? (
             <ErrorState message={assets.error} onRetry={assets.reload} />
           ) : list.length === 0 ? (
-            <p className="mt-1 text-xs text-muted">No assets yet. <Link to={`/c/${clientId}/assets`} className="text-musawara-ink underline">Add one in the library</Link> first.</p>
+            <p className="mt-1 text-xs text-muted">No assets yet. <Link to={`/c/${clientId}/brand?tab=files`} className="text-musawara-ink underline">Add one in the library</Link> first.</p>
           ) : (
             <ul className="mt-1 max-h-56 space-y-0.5 overflow-y-auto rounded-xl border border-border2 p-1">
               {list.map((a) => (
@@ -275,7 +275,7 @@ export function Approvals({ clientId }: { clientId: number }) {
         subtitle={team ? <Link to={`/c/${clientId}`} className="hover:text-ink hover:underline">{meta.data?.client.name ?? "Client"}</Link> : "Waiting for your approval"}
         actions={team && (
           <>
-            <Link to={`/c/${clientId}/assets`} className="inline-flex min-h-11 items-center rounded-xl px-2.5 text-xs font-medium text-ink2 hover:bg-surface hover:text-ink">Asset library</Link>
+            <Link to={`/c/${clientId}/brand?tab=files`} className="inline-flex min-h-11 items-center rounded-xl px-2.5 text-xs font-medium text-ink2 hover:bg-surface hover:text-ink">Asset library</Link>
             <Btn tone="primary" icon="plus" onClick={() => setCreating(true)}>New request</Btn>
           </>
         )}

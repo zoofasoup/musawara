@@ -77,8 +77,9 @@ function AssetForm({ clientId, asset, onClose, onSaved }: { clientId: number; as
   );
 }
 
-export function Assets({ clientId }: { clientId: number }) {
-  const meta = useApi<{ client: { name: string } }>(`/clients/${clientId}/meta`);
+/** The brand files of one client. `embedded` = the Files tab of Brand, which already has the title and client. */
+export function Assets({ clientId, embedded = false }: { clientId: number; embedded?: boolean }) {
+  const meta = useApi<{ client: { name: string } }>(embedded ? null : `/clients/${clientId}/meta`);
   const list = useApi<{ assets: Asset[] }>(`/approvals/${clientId}/assets`);
   const { notify, node } = useNotify();
   const [q, setQ] = useState("");
@@ -108,7 +109,9 @@ export function Assets({ clientId }: { clientId: number }) {
   return (
     <div className="space-y-4">
       {node}
-      <PageHeader
+      {embedded ? (
+        <div className="flex justify-end"><Btn tone="primary" icon="plus" onClick={() => setEditing("new")}>Add asset</Btn></div>
+      ) : <PageHeader
         title="Asset library"
         subtitle={<Link to={`/c/${clientId}`} className="hover:text-ink hover:underline">{meta.data?.client.name ?? "Client"}</Link>}
         actions={
@@ -117,7 +120,7 @@ export function Assets({ clientId }: { clientId: number }) {
             <Btn tone="primary" icon="plus" onClick={() => setEditing("new")}>Add asset</Btn>
           </>
         }
-      />
+      />}
 
       <div className="flex flex-wrap gap-2">
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, notes, tags" aria-label="Search assets" className="w-full sm:w-72" />

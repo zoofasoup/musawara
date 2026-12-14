@@ -16,7 +16,8 @@ type State = {
 };
 
 
-export function Onboarding({ clientId }: { clientId: number }) {
+/** The onboarding checklist. `embedded` = inside Setup, which has the title. */
+export function Onboarding({ clientId, embedded = false }: { clientId: number; embedded?: boolean }) {
   const { data, error, reload } = useApi<State>(`/admin/clients/${clientId}/onboarding`);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string>();
@@ -41,12 +42,14 @@ export function Onboarding({ clientId }: { clientId: number }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold text-ink">Onboarding</h1>
-        <Link to={`/c/${clientId}`} className={buttonVariants({ variant: "outline", className: "min-h-11 text-xs" })}>
-          Back to dashboard
-        </Link>
-      </div>
+      {!embedded && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-lg font-semibold text-ink">Onboarding</h1>
+          <Link to={`/c/${clientId}`} className={buttonVariants({ variant: "outline", className: "min-h-11 text-xs" })}>
+            Back to dashboard
+          </Link>
+        </div>
+      )}
 
       {data.items.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border2 bg-surface p-6 text-center">

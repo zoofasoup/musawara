@@ -7,6 +7,14 @@ export type Lang = "en" | "id";
 export const LANGS: Lang[] = ["en", "id"];
 
 export const ID: Record<string, string> = {
+  // block editor and project page
+  Text: "Teks", "plain paragraph": "paragraf biasa", "Heading 1": "Judul 1", "Heading 2": "Judul 2", "Heading 3": "Judul 3", "To-do": "To-do",
+  "Bulleted list": "Daftar bullet", "Numbered list": "Daftar bernomor", Quote: "Kutipan", Divider: "Pembatas", "No match": "Tidak ada",
+  "Choose a block type": "Pilih jenis blok", "Drag to move block": "Seret untuk memindah blok", Done: "Selesai",
+  "Type / to pick a block. Shortcuts: # heading, - bullet, 1. numbered, [] to-do, > quote, --- divider.": "Ketik / untuk memilih blok. Pintasan: # judul, - bullet, 1. bernomor, [] to-do, > kutipan, --- pembatas.",
+  "Saving…": "Menyimpan…", Saved: "Tersimpan", "Could not save, will retry on the next change": "Gagal menyimpan, dicoba lagi saat ada perubahan berikutnya",
+  "Project page": "Halaman proyek", "Write the project notes…": "Tulis catatan proyek…",
+  "Everyone with access to this brand edits the same page. If someone saved first, reload to see their changes.": "Semua yang punya akses ke brand ini mengedit halaman yang sama. Kalau orang lain menyimpan lebih dulu, muat ulang untuk melihat perubahannya.",
   // navigation
   Home: "Beranda", "My tasks": "Tugasku", Content: "Konten", Production: "Produksi", Selling: "Penjualan", "Data input": "Input data", "Brand files": "File brand", "Ad spend": "Biaya iklan", "Ad report": "Laporan iklan",
   "Enter ad spend, import ad reports and upload sales for the chosen client.": "Masukkan biaya iklan, impor laporan iklan dan upload penjualan untuk klien yang dipilih.",
@@ -257,6 +265,16 @@ export const ID: Record<string, string> = {
   "These items had no client in Notion. Review the source before assigning them to a client.": "Item ini tidak punya klien di Notion. Cek sumbernya sebelum memasukkannya ke klien.",
   "No status": "Tanpa status", "Open in Notion": "Buka di Notion", "Waiting for your approval": "Menunggu persetujuan Anda",
   "Choose a client above, then New request.": "Pilih klien di atas, lalu Permintaan baru.", "Filter by status": "Saring menurut status",
+  // Brand and Setup (PR 12)
+  Guide: "Panduan", Files: "File", "Brand view": "Tampilan brand", "Files the team sends to the client for approval.": "File yang dikirim tim ke klien untuk disetujui.",
+  "What we know about this brand: voice, look, products and rules.": "Yang kita tahu tentang brand ini: gaya bahasa, tampilan, produk, dan aturan.",
+  Setup: "Penyiapan", "What is connected for this client, and the onboarding checklist.": "Apa yang sudah tersambung untuk klien ini, dan daftar onboarding.",
+  Connections: "Koneksi", "Meta ad accounts": "Akun iklan Meta", "Spend, leads and results on Overview and Ads.": "Spend, leads, dan hasil di Ringkasan dan Iklan.",
+  "Posts and reach on the Content tab.": "Post dan jangkauan di tab Konten.", "Orders on the Sales tab.": "Pesanan di tab Penjualan.",
+  "Orders from every channel on the Sales tab. Linked by the developer.": "Pesanan semua channel di tab Penjualan. Disambungkan oleh developer.",
+  "Content tab": "Tab Konten", "Sales tab": "Tab Penjualan", "Could not check": "Tidak bisa dicek", "Not linked": "Belum ditautkan",
+  "Not tracked": "Belum dipantau", "Not set up for the agency": "Belum disiapkan untuk agensi", "Not used": "Tidak dipakai",
+  "Checking…": "Mengecek…",
 };
 
 export const DICT: Record<Lang, Record<string, string>> = { en: {}, id: ID };
