@@ -25,7 +25,7 @@ export function Segmented<T extends string>({ value, onChange, options, label, f
             aria-checked={on}
             aria-label={o.iconOnly ? o.label : undefined}
             onClick={() => onChange(o.value)}
-            className={cn("press relative z-10 inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-xs font-medium md:min-h-9", on ? "text-ink" : "text-ink2 hover:text-ink")}
+            className={cn("press relative z-10 inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-xs font-medium md:min-h-9", on ? "text-ink" : "text-ink2 hover:text-ink")}
           >
             {o.icon}
             {!o.iconOnly && t(o.label)}

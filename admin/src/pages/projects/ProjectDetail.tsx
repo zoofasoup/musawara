@@ -178,7 +178,7 @@ export function ProjectDetail() {
   const action = (i: Item) => (
     <span className="flex items-center gap-1">
       {i.kind === "task" && !i.done && <Btn size="sm" onClick={() => void act(() => api(`/admin/tasks/${i.id}`, { method: "PUT", body: { status: "done" } }))}>Done</Btn>}
-      {i.kind === "card" && <Link to="/planning" className="px-2 text-xs text-ink2 underline">Open in Content Plan</Link>}
+      {i.kind === "card" && <Link to="/planning" className="inline-flex min-h-11 items-center px-2 text-xs text-ink2 underline">Open in Content Plan</Link>}
       <Btn tone="ghost" size="sm" onClick={() => void act(() => api(`/admin/plan/projects/${p.id}/unlink`, { body: { [i.kind === "card" ? "cards" : "tasks"]: [i.id] } }))}>Detach</Btn>
     </span>
   );

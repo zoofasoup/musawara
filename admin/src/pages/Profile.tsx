@@ -96,7 +96,7 @@ export function Profile() {
             <Input type="password" value={pw.again} onChange={(e) => setPw({ ...pw, again: e.target.value })} autoComplete="new-password" aria-invalid={mismatch} />
           </Field>
           {mismatch && <p className="text-xs text-crit"><T>The two new passwords do not match.</T></p>}
-          <Btn tone="primary" type="submit" loading={savingPw} disabled={!pw.current || pw.next.length < 8 || pw.next !== pw.again}>Change password</Btn>
+          <Btn tone="secondary" type="submit" loading={savingPw} disabled={!pw.current || pw.next.length < 8 || pw.next !== pw.again}>Change password</Btn>
           <p className="text-xs text-muted"><T>Changing it does not sign out other devices yet.</T></p>
         </form>
       </Panel>

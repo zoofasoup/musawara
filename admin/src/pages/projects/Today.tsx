@@ -55,7 +55,7 @@ export function Today() {
     const next = at >= 0 ? STEPS[at + 1] : undefined;
     return next
       ? <Btn size="sm" onClick={() => void act(() => api(`/admin/plan/cards/${i.id}`, { method: "PATCH", body: { progress: next } }), plan.reload)}>Move to {next}</Btn>
-      : <Link to={`/planning?card=${i.id}`} className="px-2 text-xs text-ink2 underline">{t("Open card")}</Link>;
+      : <Link to={`/planning?card=${i.id}`} className="inline-flex min-h-11 items-center px-2 text-xs text-ink2 underline">{t("Open card")}</Link>;
   };
   const openChat = (f: FollowUp) => { setAccountId(f.wa_account_id); nav(`/crm/inbox?c=${encodeURIComponent(f.phone)}`); };
 
@@ -94,7 +94,7 @@ export function Today() {
             {m.client_name && <span>{m.client_name}</span>}
           </p>
         </div>
-        <Link to={m.project_id ? `/projects/${m.project_id}` : "/board"} onClick={() => void api("/admin/my-work/mentions/seen", { body: { ids: [m.id] } })} className="px-2 text-xs text-ink2 underline">{t("Open page")}</Link>
+        <Link to={m.project_id ? `/projects/${m.project_id}` : "/board"} onClick={() => void api("/admin/my-work/mentions/seen", { body: { ids: [m.id] } })} className="inline-flex min-h-11 items-center px-2 text-xs text-ink2 underline">{t("Open page")}</Link>
         <Btn tone="ghost" size="sm" onClick={() => void act(() => api("/admin/my-work/mentions/seen", { body: { ids: [m.id] } }), work.reload)}>{t("Dismiss")}</Btn>
       </li>
     )),
@@ -108,7 +108,7 @@ export function Today() {
             {who === "all" && r.created_by_name && <span>{r.created_by_name}</span>}
           </p>
         </div>
-        <Link to={`/c/${r.client_id}/approvals?req=${r.id}`} className="px-2 text-xs text-ink2 underline">{t("Open approval")}</Link>
+        <Link to={`/c/${r.client_id}/approvals?req=${r.id}`} className="inline-flex min-h-11 items-center px-2 text-xs text-ink2 underline">{t("Open approval")}</Link>
       </li>
     )),
     ...(work.data?.alerts ?? []).map((a) => (
@@ -119,7 +119,7 @@ export function Today() {
             <Pill tone="crit">{a.open} {t(a.open === 1 ? "open alert" : "open alerts")}</Pill>
           </p>
         </div>
-        <Link to={`/c/${a.client_id}/creatives#needs-action`} className="px-2 text-xs text-ink2 underline">{t("See alerts")}</Link>
+        <Link to={`/c/${a.client_id}/creatives#needs-action`} className="inline-flex min-h-11 items-center px-2 text-xs text-ink2 underline">{t("See alerts")}</Link>
       </li>
     )),
   ];

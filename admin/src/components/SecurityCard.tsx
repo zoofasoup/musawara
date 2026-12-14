@@ -119,7 +119,7 @@ export function SecurityCard({ required = false }: { required?: boolean }) {
         <div className="space-y-3">
           <p className="text-sm text-ink2"><T>Adds a code from your phone to every sign-in, so a stolen password alone is not enough.</T></p>
           <FormField label="Your password, to start"><Input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></FormField>
-          <Btn tone="primary" loading={busy} disabled={!password} onClick={start}>Set up</Btn>
+          <Btn tone="secondary" loading={busy} disabled={!password} onClick={start}>Set up</Btn>
         </div>
       )}
     </Panel>

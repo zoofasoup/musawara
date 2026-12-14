@@ -180,7 +180,7 @@ export function AdminHome() {
                   key: "client",
                   header: "Client",
                   cell: (c) => (
-                    <Link to={`/c/${c.id}`} onClick={(e) => e.stopPropagation()} className="flex min-w-0 items-center gap-2.5 font-medium text-ink">
+                    <Link to={`/c/${c.id}`} onClick={(e) => e.stopPropagation()} className="flex min-h-11 min-w-0 items-center gap-2.5 font-medium text-ink">
                       <ClientAvatar name={c.name} logoUrl={c.logo_url} color={c.brand_color} />
                       <span className="truncate">{c.name}</span>
                       {c.unacknowledged_alerts > 0 && <span className="shrink-0" title="Open alerts"><Pill tone="crit" size="sm" dot={false}>{c.unacknowledged_alerts}</Pill></span>}
