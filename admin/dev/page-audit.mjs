@@ -1,6 +1,7 @@
 // Monthly page audit: the same measurements on every page, for every role, at 1440px and 375px.
 // Needs the local audit app running (node dev/audit-server.mjs) and playwright-core with a Chromium:
-//   PW_DIR=<folder with node_modules/playwright-core> node dev/page-audit.mjs <out-dir>
+//   npm run audit:pages            (playwright-core is a dev dependency; writes ../docs/page-audit-<today>/)
+//   or: PW_DIR=<folder with node_modules/playwright-core> node dev/page-audit.mjs <out-dir>
 // Writes <out-dir>/<role>-<slug>-<width>.jpg and <out-dir>/results.json.
 // What it measures per page (same rules as docs/prompts/page-audit-and-oss.md, A3):
 //   load: ms until the network is quiet and no skeleton is left; API and total requests; console errors

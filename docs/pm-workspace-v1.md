@@ -12,6 +12,15 @@ Built on `feat/platform`, one commit per PR, nothing pushed, nothing deployed.
 | 7 | 21ccd59 | Search, filter, sort, group and saved views per project |
 | 8 | 6aac70c | @mentions in pages; the person sees them in My tasks |
 
-Deploy order (hard constraint): D1 backup, apply 0039 and 0040 to the remote database, deploy the Worker, then the SPA. `POST /api/admin/pages/backfill` (Owner) creates a page for every project; a project page is also created on first visit.
+| 14 | b4ff322 | Time tracking: timer or typed minutes on a task, totals per task and project (0041) |
+| 15 | 5988f95 | SOP templates: save a project as a template (Owner), start a project from one (0042) |
+| 10 | 0a09ada | Calendar view of project tasks, drag to change the due date |
+| 17 | a34e5b7 | Content card: Request approval opens the new-request form prefilled |
+| 16 | c890c9a | "Spend & results" block on the project page (a normal block, not an editor element) |
+| 19 | next commit | `npm run audit:pages` (playwright-core as a dev dependency) |
+
+Not done on purpose: PR 11–13 (states, language, 44px targets) overlap with another session's page polish; PR 18 (timeline) needs a task start date, which tasks do not have yet.
+
+Deploy order (hard constraint): D1 backup, apply 0039, 0040, 0041 and 0042 to the remote database, deploy the Worker, then the SPA. `POST /api/admin/pages/backfill` (Owner) creates a page for every project; a project page is also created on first visit.
 
 Not built: full-page task route `/projects/:id/t/:taskId` (the task sheet is the peek), calendar and timeline views, comments, history UI, realtime. Roadmap numbers 10–19 are untouched.
