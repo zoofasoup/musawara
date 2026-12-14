@@ -84,20 +84,24 @@ export function CrmLayout({ children }: { children: ReactNode }) {
   const onNumbers = pathname.startsWith("/crm/connection");
   const settingsTabs = SETTINGS_TABS.filter((t) => owner || !t.ownerOnly);
   const onSettings = SETTINGS_TABS.some((t) => pathname.startsWith(t.to));
+  // Pages bring their own title (PageHeader). While one cannot render (gateway down, loading, no number yet) this names the section instead, so a page never has no h1.
+  const section = [...TABS, ...SETTINGS_TABS].find((t) => pathname.startsWith(t.to));
+  const stand = <h1 className="sr-only">{tr(section?.label ?? "CRM")}</h1>;
   let body: ReactNode;
   if (!list.loaded) {
     body = (
       <div className="space-y-3">
+        {stand}
         <Skeleton className="h-11 w-full max-w-md" />
         <Skeleton className="h-64 w-full" />
       </div>
     );
   } else if (!list.data) {
     // Accounts could not be listed (gateway down or not set up): say so, with a retry, instead of a page that asks to pick a number.
-    body = <GatewayNotice error={list.error} onRetry={list.reload} />;
+    body = <>{stand}<GatewayNotice error={list.error} onRetry={list.reload} /></>;
   } else if (accounts.length === 0 && !onNumbers) {
     body = (
-      <Empty
+      <>{stand}<Empty
         icon="users"
         title="No WhatsApp number yet"
         hint={owner ? "Add a number and scan its QR code before using the inbox, contacts or broadcasts." : CRM_ONLY ? "No WhatsApp number is available to you yet. Please tell an Owner." : "None of your clients has a WhatsApp number yet. Ask an Owner to link one."}
@@ -106,10 +110,10 @@ export function CrmLayout({ children }: { children: ReactNode }) {
             Add a number
           </Link>
         }
-      />
+      /></>
     );
   } else if (!valid && accounts.length) {
-    body = <Skeleton className="h-64 w-full" />; // one render while the selection is corrected
+    body = <>{stand}<Skeleton className="h-64 w-full" /></>; // one render while the selection is corrected
   } else {
     // Keyed by account: switching remounts the page, so nothing from the other number lingers.
     body = <div key={selectedId ?? "none"} className="h-full">{children}</div>;

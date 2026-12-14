@@ -72,6 +72,7 @@ export function CrmInbox() {
   const height = "min-h-[22rem] flex-1"; // fills what is left of the CRM frame (CrmLayout), which already fits the window
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
+      <h1 className="sr-only">{t("Inbox")}</h1>
       {convs.error != null && (
         <Callout tone="warn" compact>{t("Lost contact with the WhatsApp gateway. Showing the last data loaded; retrying every few seconds.")}</Callout>
       )}

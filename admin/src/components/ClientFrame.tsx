@@ -119,7 +119,8 @@ export function ClientFrame() {
           </PillNav>
           {meta.data ? (
             <>
-              <h1 className="sr-only">{meta.data.client.name}</h1>
+              {/* The overview has no title of its own, so the client name is its h1; every other tab brings its own (PageHeader). */}
+              {pathname.replace(/\/$/, "") === `/c/${clientId}` ? <h1 className="sr-only">{meta.data.client.name}</h1> : <span className="sr-only">{meta.data.client.name}</span>}
               <ClientSwitcher
                 current={{ ...meta.data.client, brand_color: accent }}
                 subtitle={`${lastSync ? `${tr("Updated")} ${fmtDateTime(lastSync)}` : tr("Not synced yet")} · ${meta.data.accounts.length} ${tr(meta.data.accounts.length === 1 ? "account" : "accounts")}`}

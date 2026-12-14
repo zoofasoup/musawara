@@ -11,6 +11,7 @@ import { PageHeader } from "../components/PageHeader";
 import { Btn, Panel, Pill, useNotify } from "../components/kit";
 import { FormField as Field } from "../components/FormField";
 import { CRM_ONLY } from "../lib/product";
+import { T } from "../context/LangContext";
 
 export function Profile() {
   const { user, client, setSession, logout } = useAuth();
@@ -71,11 +72,11 @@ export function Profile() {
 
       <Panel className="p-5">
         <form onSubmit={saveName} className="space-y-3">
-          <h2 className="text-sm font-semibold text-ink">Name</h2>
+          <h2 className="text-sm font-semibold text-ink"><T>Name</T></h2>
           <Field label="Display name">
             <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" />
           </Field>
-          <p className="text-xs text-muted">Your email and role are set by the team and cannot be changed here.</p>
+          <p className="text-xs text-muted"><T>Your email and role are set by the team and cannot be changed here.</T></p>
           <Btn tone="primary" type="submit" loading={savingName} disabled={!name.trim() || name.trim() === user.name}>Save name</Btn>
         </form>
       </Panel>
@@ -84,7 +85,7 @@ export function Profile() {
 
       <Panel className="p-5">
         <form onSubmit={savePassword} className="space-y-3">
-          <h2 className="text-sm font-semibold text-ink">Password</h2>
+          <h2 className="text-sm font-semibold text-ink"><T>Password</T></h2>
           <Field label="Current password">
             <Input type="password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} autoComplete="current-password" />
           </Field>
@@ -94,16 +95,16 @@ export function Profile() {
           <Field label="New password again">
             <Input type="password" value={pw.again} onChange={(e) => setPw({ ...pw, again: e.target.value })} autoComplete="new-password" aria-invalid={mismatch} />
           </Field>
-          {mismatch && <p className="text-xs text-crit">The two new passwords do not match.</p>}
+          {mismatch && <p className="text-xs text-crit"><T>The two new passwords do not match.</T></p>}
           <Btn tone="primary" type="submit" loading={savingPw} disabled={!pw.current || pw.next.length < 8 || pw.next !== pw.again}>Change password</Btn>
-          <p className="text-xs text-muted">Changing it does not sign out other devices yet.</p>
+          <p className="text-xs text-muted"><T>Changing it does not sign out other devices yet.</T></p>
         </form>
       </Panel>
 
       <Panel className="flex items-center justify-between gap-3 p-5">
         <div>
-          <h2 className="text-sm font-semibold text-ink">Sign out</h2>
-          <p className="text-xs text-muted">End this session on this device.</p>
+          <h2 className="text-sm font-semibold text-ink"><T>Sign out</T></h2>
+          <p className="text-xs text-muted"><T>End this session on this device.</T></p>
         </div>
         <Btn tone="secondary" onClick={async () => { await logout(); navigate("/login"); }}>Sign out</Btn>
       </Panel>

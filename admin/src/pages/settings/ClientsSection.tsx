@@ -1,4 +1,5 @@
 import { Input } from "@/components/ui/input";
+import { useT, T } from "../../context/LangContext";
 import { useState } from "react";
 import { api, type useApi } from "../../lib/api";
 import { ClientAvatar } from "../../components/Layout";
@@ -23,6 +24,7 @@ async function photoToDataUrl(file: File): Promise<string> {
 type ClientsState = ReturnType<typeof useApi<{ clients: any[] }>>;
 
 function TargetCpa({ c, reload, notify }: { c: any; reload: () => void; notify: Notify }) {
+  const t = useT();
   const saved = c.target_cpa ? String(Math.round(c.target_cpa)) : "";
   const [v, setV] = useState(saved);
   const changed = v !== saved;
@@ -47,7 +49,7 @@ function TargetCpa({ c, reload, notify }: { c: any; reload: () => void; notify: 
             onChange={(e) => setV(e.target.value.replace(/\D/g, ""))}
             inputMode="numeric"
             placeholder="not set"
-            aria-label={`Target CPA for ${c.name}`}
+            aria-label={`${t("Target CPA for")} ${c.name}`}
             className="pl-9 text-right"
           />
         </span>
@@ -59,6 +61,7 @@ function TargetCpa({ c, reload, notify }: { c: any; reload: () => void; notify: 
 
 /** Gross margin in %: what is left of a sale after the cost of the goods, before ads. The Ringkasan shows profit with it. */
 function Margin({ c, reload, notify }: { c: any; reload: () => void; notify: Notify }) {
+  const t = useT();
   const saved = c.margin_pct != null ? String(c.margin_pct) : "";
   const [v, setV] = useState(saved);
   const changed = v !== saved;
@@ -83,7 +86,7 @@ function Margin({ c, reload, notify }: { c: any; reload: () => void; notify: Not
             onChange={(e) => setV(e.target.value.replace(/[^\d.,]/g, ""))}
             inputMode="decimal"
             placeholder="not set"
-            aria-label={`Gross margin in percent for ${c.name}`}
+            aria-label={`${t("Gross margin in percent for")} ${c.name}`}
             className="pr-8 text-right"
           />
           <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted">%</span>
@@ -95,6 +98,7 @@ function Margin({ c, reload, notify }: { c: any; reload: () => void; notify: Not
 }
 
 function ClientCard({ c, reload, notify }: { c: any; reload: () => void; notify: Notify }) {
+  const t = useT();
   const setPhoto = async (file: File | undefined) => {
     if (!file) return;
     try {
@@ -115,7 +119,7 @@ function ClientCard({ c, reload, notify }: { c: any; reload: () => void; notify:
         <span className="absolute inset-0 flex items-center justify-center bg-ink/55 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
           <Icon name="camera" className="h-5 w-5" />
         </span>
-        <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label={`Change photo for ${c.name}`} onChange={(e) => { setPhoto(e.target.files?.[0]); e.target.value = ""; }} />
+        <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label={`${t("Change photo for")} ${c.name}`} onChange={(e) => { setPhoto(e.target.files?.[0]); e.target.value = ""; }} />
       </label>
       <div className="min-w-0 flex-1 basis-32">
         <p className="truncate text-sm font-medium text-ink">{c.name}</p>

@@ -1,4 +1,5 @@
 import { NativeSelect } from "@/components/ui/native-select";
+import { useT, T } from "../../context/LangContext";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CLIENT_HINT, CLIENT_LABEL, CLIENT_ROLES, STAFF_HINT, STAFF_LABEL, STAFF_ROLES, type ClientRole, type StaffRole } from "../../../shared/permissions";
 import { Segmented } from "../../components/Segmented";
@@ -53,6 +54,7 @@ function AccessFields({ role, setRole, ids, setIds, clients }: { role: StaffRole
 }
 
 export function TeamSection({ state, clients, notify }: { state: TeamState; clients: any[]; notify: Notify }) {
+  const t = useT();
   const { data, loading, error, reload } = state;
   const [adding, setAdding] = useState(false);
   const [email, setEmail] = useState("");
@@ -200,7 +202,7 @@ export function TeamSection({ state, clients, notify }: { state: TeamState; clie
                   <NativeSelect
                     className="w-32"
                     value={u.client_role ?? ""}
-                    aria-label={`Role for ${u.name}`}
+                    aria-label={`${t("Role for")} ${u.name}`}
                     onChange={async (e) => {
                       try {
                         await api(`/admin/users/${u.id}`, { method: "PUT", body: { client_role: e.target.value } });
