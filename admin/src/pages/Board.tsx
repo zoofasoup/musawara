@@ -20,10 +20,10 @@ import { CardSkeleton, ErrorState } from "../components/ui";
 import { Btn, ConfirmBtn, Empty, Sheet, useNotify } from "../components/kit";
 import { ProjectChip, shortDay, type Options } from "./projects/shared";
 
-type Task = { id: number; client_id: number; client_name: string; title: string; status: string; assignee: string | null; due_date: string | null; project_id: number | null; project_title: string | null; owner_user_id: number | null; owner_name: string | null };
-type Draft = { id: number | null; client_id: string; title: string; status: string; owner: string; due_date: string; project: string };
+export type Task = { id: number; client_id: number; client_name: string; title: string; status: string; assignee: string | null; due_date: string | null; project_id: number | null; project_title: string | null; owner_user_id: number | null; owner_name: string | null };
+export type Draft = { id: number | null; client_id: string; title: string; status: string; owner: string; due_date: string; project: string };
 
-const COLUMNS = [
+export const COLUMNS = [
   { id: "todo", label: "To do", color: "bg-muted" },
   { id: "doing", label: "In progress", color: "bg-[var(--accent)]" },
   { id: "review", label: "In review", color: "bg-warn" },
@@ -120,7 +120,7 @@ export function Board() {
   );
 }
 
-function TaskSheet({ draft, clients, options, onClose, onSaved }: { draft: Draft; clients: Array<{ id: number; name: string }>; options?: Options; onClose: () => void; onSaved: () => void }) {
+export function TaskSheet({ draft, clients, options, onClose, onSaved }: { draft: Draft; clients: Array<{ id: number; name: string }>; options?: Options; onClose: () => void; onSaved: () => void }) {
   const [d, setD] = useState(draft);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();

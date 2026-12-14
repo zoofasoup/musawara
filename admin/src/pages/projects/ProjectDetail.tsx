@@ -14,6 +14,7 @@ import { Btn, Empty, Nested, RowList, Sheet, useNotify } from "../../components/
 import { api, useApi } from "../../lib/api";
 import { HealthPill, ProgressBar, range, shortDay, type Item, type Options, type Project, type Verdict } from "./shared";
 import { ItemRow } from "./ItemRow";
+import { TaskDatabase } from "./TaskDatabase";
 import { ProjectDocument } from "../../components/BlockEditor/PageDocument";
 import { ProjectSheet } from "./ProjectSheet";
 
@@ -109,6 +110,7 @@ function LinkExisting({ project, onClose, onDone }: { project: Project; onClose:
 export function ProjectDetail() {
   const { id } = useParams();
   const data = useApi<Detail>(`/admin/plan/projects/${id}`);
+  const options = useApi<Options>("/admin/plan/projects/options");
   const [sheet, setSheet] = useState<"add" | "link" | "edit" | null>(null);
   const [showDone, setShowDone] = useState(false);
   const navigate = useNavigate();
@@ -133,7 +135,8 @@ export function ProjectDetail() {
       <RowList>{list.map((i) => <ItemRow key={`${i.kind}-${i.id}`} item={i} action={action(i)} />)}</RowList>
     </section>
   );
-  const late = items.filter((i) => i.overdue), open = items.filter((i) => !i.done && !i.overdue), finished = items.filter((i) => i.done);
+  const cards = items.filter((i) => i.kind === "card");
+  const late = cards.filter((i) => i.overdue), open = cards.filter((i) => !i.done && !i.overdue), finished = cards.filter((i) => i.done);
 
   return (
     <div className="space-y-4">
@@ -156,8 +159,10 @@ export function ProjectDetail() {
       {outside > 0 && <Callout tone="warn" compact>{outside} {outside === 1 ? "item is" : "items are"} dated outside this project. Change the item's date or the project's dates.</Callout>}
       <ProjectDocument projectId={p.id} />
 
-      {items.length === 0 ? (
-        <Empty icon="plus" title="No items yet" hint="Add the first task or content, or attach ones you already have." action={<Btn tone="primary" onClick={() => setSheet("add")}>Add item</Btn>} />
+      <TaskDatabase project={p} options={options.data} onChange={data.reload} />
+
+      {cards.length === 0 ? (
+        <Empty compact icon="plus" title="No content yet" hint="Add a content card or attach ones you already have." action={<Btn tone="primary" onClick={() => setSheet("add")}>Add item</Btn>} />
       ) : (
         <>
           {group("Late", late)}
