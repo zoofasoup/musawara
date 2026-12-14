@@ -23,6 +23,7 @@ import publishSetup from "./publishSetup";
 import planning from "./planning";
 import myWork from "./myWork";
 import pages from "./pages";
+import search from "./search";
 
 const admin = new Hono<{ Bindings: Env; Variables: Vars }>();
 // Every route needs a team login; the role then decides which areas open. Every area below names its feature;
@@ -57,6 +58,7 @@ admin.route("/publish", publishSetup);
 admin.route("/plan", planning);
 admin.route("/my-work", myWork);
 admin.route("/pages", pages);
+admin.route("/search", search);
 
 // Friendly names for common Meta action types (result-type picker).
 const ACTION_TYPE_LABELS: Record<string, string> = {

@@ -1,5 +1,6 @@
 // The team's app frame: a grouped sidebar on desktop, a short tab bar with a "More" sheet on phones, and the
 // client switcher that scopes every page. Clients get a different, simpler frame (see Layout).
+import { CommandMenu } from "./CommandMenu";
 import { useMemo, useState, type ReactNode } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -148,6 +149,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className={`${crm ? "flex h-dvh flex-col overflow-hidden" : "min-h-screen"} transition-[padding] duration-200 md:py-3 md:pr-3 ${collapsed ? "md:pl-[5.5rem]" : "md:pl-[16.5rem]"}`}>
+      <CommandMenu />
       {/* Desktop and tablet: sidebar */}
       <aside aria-label="Main" className={`fixed inset-y-3 left-3 z-20 hidden flex-col gap-4 overflow-y-auto overflow-x-hidden rounded-3xl border border-white/70 py-4 shadow-[var(--shadow-soft)] backdrop-blur-xl transition-[width,background-color] ${peek ? "bg-white/95" : "bg-white/55"} duration-200 md:flex ${narrow ? "w-16 px-2" : "w-60 px-3"} ${peek ? "shadow-[0_12px_40px_rgba(20,24,36,0.18)]" : ""}`}
         onMouseEnter={() => setHover(true)}
