@@ -11,7 +11,7 @@ import { Empty } from "../../components/kit";
 import { PillNav, pillTabCls } from "../../components/PillNav";
 import { Skeleton } from "../../components/ui";
 import { Link } from "react-router-dom";
-import { FileText, Inbox, Kanban, ListChecks, Megaphone, Smartphone, Users } from "@/lib/icons";
+import { FileText, Inbox, Kanban, ListChecks, Megaphone, Settings2, Smartphone, Users } from "@/lib/icons";
 import { useCan } from "../../lib/can";
 import { CRM_ONLY } from "../../lib/product";
 import { useAppLock } from "../../lib/appLock";
@@ -23,9 +23,13 @@ const TABS = [
   { to: "/crm/pipeline", label: "Pipeline", Icon: Kanban },
   { to: "/crm/tasks", label: "Follow-ups", Icon: ListChecks },
   { to: "/crm/contacts", label: "Contacts", Icon: Users },
-  { to: "/crm/templates", label: "Templates", Icon: FileText },
   { to: "/crm/broadcasts", label: "Broadcasts", Icon: Megaphone },
-  { to: "/crm/connection", label: "Numbers", Icon: Smartphone },
+];
+
+// Five menu items plus Settings, which holds Templates and Numbers as its own tabs (each its own route, so both old addresses stay alive).
+const SETTINGS_TABS = [
+  { to: "/crm/templates", label: "Templates", Icon: FileText, ownerOnly: false },
+  { to: "/crm/connection", label: "Numbers", Icon: Smartphone, ownerOnly: true },
 ];
 
 /** Shared frame for every CRM page: the number switcher, the section tabs, then the page. */
@@ -78,6 +82,8 @@ export function CrmLayout({ children }: { children: ReactNode }) {
   );
 
   const onNumbers = pathname.startsWith("/crm/connection");
+  const settingsTabs = SETTINGS_TABS.filter((t) => owner || !t.ownerOnly);
+  const onSettings = SETTINGS_TABS.some((t) => pathname.startsWith(t.to));
   let body: ReactNode;
   if (!list.loaded) {
     body = (
@@ -116,15 +122,29 @@ export function CrmLayout({ children }: { children: ReactNode }) {
         <div className="flex shrink-0 flex-col gap-3 md:flex-row md:items-center md:justify-between">
         {list.data && accounts.length > 0 && <div className="min-w-0 md:order-2"><AccountSwitcher /></div>}
         <PillNav label="CRM" className="min-w-0 md:order-1">
-          {TABS.filter((t) => owner || t.to !== "/crm/connection").map((t) => (
+          {TABS.map((t) => (
             <NavLink key={t.to} to={t.to} className={({ isActive }) => pillTabCls(isActive)}>
               <t.Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
               {tr(t.label)}
               {t.to === "/crm/tasks" && dueCount > 0 && <span className="ml-1.5 rounded-full bg-crit px-1.5 text-[11px] font-semibold text-white">{dueCount}</span>}
             </NavLink>
           ))}
+          <NavLink to={settingsTabs[0].to} className={() => pillTabCls(onSettings)}>
+            <Settings2 className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
+            {tr("Settings")}
+          </NavLink>
         </PillNav>
         </div>
+        {onSettings && settingsTabs.length > 1 && (
+          <PillNav label={tr("Settings")} pinned={false} className="shrink-0 self-start">
+            {settingsTabs.map((t) => (
+              <NavLink key={t.to} to={t.to} className={({ isActive }) => pillTabCls(isActive)}>
+                <t.Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
+                {tr(t.label)}
+              </NavLink>
+            ))}
+          </PillNav>
+        )}
         {/* only this area scrolls (long lists); the inbox fills it and scrolls inside its own panes */}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{body}</div>
       </div>
