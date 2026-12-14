@@ -1,0 +1,12 @@
+import { HairlineIcon, type IconProps } from './icon-base';
+
+const o20 = '<path d="M8.03 2 L11.96 2 C17.23 2 18 2.81 18 7.9 L18 12.1 C18 17.18 17.23 18 11.96 18 L8.03 18 C2.77 18 2 17.18 2 12.1 L2 7.9 C2 2.81 2.77 2 8.03 2 Z"/><path d="M15 2 L15 4.89 A2.28 2.28 0 0 1 12.5 7 L9.25 7 M5 18 L5 15.10 A2.28 2.28 0 0 1 7.5 13 L10.75 13"/><circle cx="7.18" cy="7" r="1.88"/><circle cx="12.81" cy="13" r="1.88"/>';
+const s20 = '<mask id="__ID__0" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20" stroke="none"><rect width="20" height="20" fill="#fff"/><path d="M15 0.29 L15 4.89 A2.28 2.28 0 0 1 12.5 7 L9.25 7 M5 19.71 L5 15.10 A2.28 2.28 0 0 1 7.5 13 L10.75 13" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="7.18" cy="7" r="1.99" fill="#000"/><circle cx="12.81" cy="13" r="1.99" fill="#000"/></mask><g mask="url(#__ID__0)"><path d="M8.03 2 L11.96 2 C17.23 2 18 2.81 18 7.9 L18 12.1 C18 17.18 17.23 18 11.96 18 L8.03 18 C2.77 18 2 17.18 2 12.1 L2 7.9 C2 2.81 2.77 2 8.03 2 Z" fill="currentColor"/></g>';
+const o16 = '<path d="M6.52 1.75 L9.47 1.75 C13.60 1.75 14.25 2.39 14.25 6.42 L14.25 9.57 C14.25 13.60 13.60 14.25 9.47 14.25 L6.52 14.25 C2.39 14.25 1.75 13.60 1.75 9.57 L1.75 6.42 C1.75 2.39 2.39 1.75 6.52 1.75 Z"/><path d="M11.75 1.75 L11.75 4.06 A1.82 1.82 0 0 1 9.87 5.75 L7.43 5.75 M4.25 14.25 L4.25 11.93 A1.82 1.82 0 0 1 6.12 10.25 L8.56 10.25"/><circle cx="5.89" cy="5.75" r="1.50"/><circle cx="10.10" cy="10.25" r="1.50"/>';
+const s16 = '<mask id="__ID__0" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16" stroke="none"><rect width="16" height="16" fill="#fff"/><path d="M11.75 0.38 L11.75 4.06 A1.82 1.82 0 0 1 9.87 5.75 L7.43 5.75 M4.25 15.61 L4.25 11.93 A1.82 1.82 0 0 1 6.12 10.25 L8.56 10.25" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="5.89" cy="5.75" r="1.59" fill="#000"/><circle cx="10.10" cy="10.25" r="1.59" fill="#000"/></mask><g mask="url(#__ID__0)"><path d="M6.52 1.75 L9.47 1.75 C13.60 1.75 14.25 2.39 14.25 6.42 L14.25 9.57 C14.25 13.60 13.60 14.25 9.47 14.25 L6.52 14.25 C2.39 14.25 1.75 13.60 1.75 9.57 L1.75 6.42 C1.75 2.39 2.39 1.75 6.52 1.75 Z" fill="currentColor"/></g>';
+const data = { o20, s20: s20, o16, s16: s16 };
+
+/** Circuit board (Devices). Outline and Solid, drawn at 20 px and fitted to 16. */
+export function CircuitBoardIcon(props: IconProps) {
+  return <HairlineIcon {...props} data={data} />;
+}

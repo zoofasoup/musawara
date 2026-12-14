@@ -1,0 +1,11 @@
+// The demo copy: the CRM-only build on this computer. Never deployed (the database id is not real).
+{
+  "name": "crm-demo-local",
+  "main": "../worker/crmEntry.ts",
+  "compatibility_date": "2026-05-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "../dist-crm", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "crm-demo-local", "migrations_dir": "../migrations", "database_id": "00000000-0000-0000-0000-000000000000" }],
+  "ratelimits": [{ "name": "AUTH_LIMITER", "namespace_id": "12999", "simple": { "limit": 100, "period": 60 } }],
+  "vars": { "APP_MODE": "crm", "APP_NAME": "CRM" }
+}

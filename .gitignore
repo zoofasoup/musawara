@@ -1,4 +1,17 @@
 node_modules/
-.wrangler/
-.dev.vars
+.next/
+out/
+build/
 .DS_Store
+
+# env
+.env
+.env*.local
+.dev.vars
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# cloudflare
+.wrangler/

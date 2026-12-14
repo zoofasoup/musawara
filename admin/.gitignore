@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.seed.sql
+.DS_Store
+dist-crm/

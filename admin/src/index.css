@@ -1,0 +1,264 @@
+@import "tailwindcss";
+
+/* Login is a quiet, readable surface over the Musawara sky. */
+.login-sky { min-height: 100svh; background-color: #e7e1f8; background-size: cover; background-position: center; display: flex; flex-direction: column; }
+.login-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.5rem clamp(1.25rem, 4vw, 3rem); }
+.login-content { flex: 1; width: min(100% - 2rem, 25rem); margin: auto; display: flex; flex-direction: column; justify-content: center; padding: 2rem 0 6rem; }
+.login-card { background: rgba(255,255,255,.94); border: 1px solid rgba(255,255,255,.85); border-radius: 1.5rem; padding: clamp(1.5rem, 4vw, 2rem); box-shadow: 0 12px 40px -18px rgba(53,36,96,.28), 0 2px 8px rgba(53,36,96,.08); }
+.login-intro { text-align: center; padding-bottom: .5rem; }
+.login-intro h1 { margin-top: 1.2rem; }
+.login-intro p { margin: .4rem auto 0; color: var(--color-muted); font-size: .875rem; }
+.login-mark { display: inline-flex; justify-content: center; align-items: center; width: 3rem; height: 3rem; background: var(--color-surface2); border-radius: 1rem; }
+.login-mark img { width: 1.25rem; height: auto; }
+.login-caption { margin-top: 1rem; text-align: center; color: var(--color-ink2); font-size: .75rem; }
+
+/*
+ * Light theme taken from the HPP calculator (public/nuralive/price-calculator).
+ * Brand rules: TASA Orbiter (UI, numbers) and TASA Explorer (display) only;
+ * purple from the logo; lime is only allowed on an ink ground, so it is unused.
+ * local() first, CDN as fallback, same as the calculator.
+ */
+@font-face{font-family:"TASA Orbiter";font-weight:400;font-style:normal;font-display:swap;
+  src:local("TASA Orbiter Regular"),local("TASAOrbiter-Regular"),
+      url("https://cdn.jsdelivr.net/fontsource/fonts/tasa-orbiter@latest/latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"TASA Orbiter";font-weight:500;font-style:normal;font-display:swap;
+  src:local("TASA Orbiter Medium"),local("TASAOrbiter-Medium"),
+      url("https://cdn.jsdelivr.net/fontsource/fonts/tasa-orbiter@latest/latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"TASA Orbiter";font-weight:700;font-style:normal;font-display:swap;
+  src:local("TASA Orbiter Bold"),local("TASAOrbiter-Bold"),
+      url("https://cdn.jsdelivr.net/fontsource/fonts/tasa-orbiter@latest/latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"TASA Explorer";font-weight:700;font-style:normal;font-display:swap;
+  src:local("TASA Explorer Bold"),local("TASAExplorer-Bold"),
+      url("https://cdn.jsdelivr.net/fontsource/fonts/tasa-explorer@latest/latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"TASA Explorer";font-weight:800;font-style:normal;font-display:swap;
+  src:local("TASA Explorer ExtraBold"),local("TASAExplorer-ExtraBold"),
+      url("https://cdn.jsdelivr.net/fontsource/fonts/tasa-explorer@latest/latin-800-normal.woff2") format("woff2")}
+
+/* The app is light-only: make shadcn's dark: variants class-based so a dark OS theme never triggers them. */
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --font-sans: "TASA Orbiter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "TASA Explorer", "TASA Orbiter", ui-sans-serif, system-ui, sans-serif;
+  /* No weight above 500 for body UI; 700 stays for Explorer display numbers. */
+  --font-weight-semibold: 500;
+  --font-weight-bold: 700;
+
+  --color-bg: #eceef5;
+  --color-surface: #ffffff;   /* input and content panels */
+  --color-surface2: #f5f6fa;  /* quiet fills, hover */
+  --color-surface3: #e9ecf4;  /* active segment, skeleton */
+  --color-out: #fbf8ff;       /* result panels, tinted purple */
+  --color-border: #e0e3ec;
+  --color-border2: #c8cddc;   /* inputs: firm edge = typeable */
+  --color-hair: rgba(15, 18, 28, 0.06);
+  --color-ink: #141824;
+  --color-ink2: #4b5263;
+  --color-muted: #5c6474;
+  --color-musawara: #7a2de3;
+  --color-musawara-ink: #6a20cf;
+  --color-good: #0f7a4d;
+  --color-warn: #9a6206;
+  --color-crit: #c02626;
+  /* Categorical chart series, each >= 3:1 on white. */
+  --color-chart-1: #7a2de3;
+  --color-chart-2: #b5700a;
+  --color-chart-3: #0f7a4d;
+  --color-chart-4: #2563a8;
+  --color-role-rose: #be185d; /* Approver: the one role colour that is not a chart colour */
+  /* Pastel per content type (Planning): fill and a slightly stronger edge. Text on them stays ink. */
+  --color-kind-feed: oklch(0.95 0.05 85);
+  --color-kind-feed-edge: oklch(0.86 0.08 85);
+  --color-kind-carousel: oklch(0.94 0.04 285);
+  --color-kind-carousel-edge: oklch(0.85 0.07 285);
+  --color-kind-reel: oklch(0.94 0.045 15);
+  --color-kind-reel-edge: oklch(0.85 0.08 15);
+  --color-kind-story: oklch(0.945 0.045 165);
+  --color-kind-story-edge: oklch(0.85 0.07 165);
+  /* shadcn / ReUI semantic tokens, mapped onto the Musawara palette. */
+  --color-background: var(--color-bg);
+  --color-foreground: var(--color-ink);
+  --color-card: var(--color-surface);
+  --color-card-foreground: var(--color-ink);
+  --color-popover: var(--color-surface);
+  --color-popover-foreground: var(--color-ink);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--on-accent);
+  --color-secondary: var(--color-surface3);
+  --color-secondary-foreground: var(--color-ink);
+  --color-muted-foreground: var(--color-muted);
+  --color-accent: var(--color-surface2);
+  --color-accent-foreground: var(--color-ink);
+  --color-destructive: var(--color-crit);
+  --color-destructive-foreground: #ffffff;
+  --color-success: var(--color-good);
+  --color-success-foreground: #ffffff;
+  --color-warning: var(--color-warn);
+  --color-warning-foreground: #ffffff;
+  --color-info: var(--color-chart-4);
+  --color-info-foreground: #ffffff;
+  --color-invert: var(--color-ink);
+  --color-invert-foreground: #ffffff;
+  --color-input: var(--color-border2);
+  --color-ring: var(--accent);
+  --radius: 0.75rem;
+  --shadow-soft: 0 1px 2px rgba(30, 20, 60, 0.04), 0 6px 20px -8px rgba(30, 20, 60, 0.10);
+  --shadow-panel: 0 12px 28px -14px rgba(30, 20, 60, 0.28), 0 2px 5px -2px rgba(30, 20, 60, 0.12);
+}
+
+:root {
+  --accent: #7a2de3; /* Musawara purple; overridden per client via brand_color */
+  --on-accent: #ffffff;
+}
+
+html {
+  /* A soft lavender wash behind the floating app frame; the flat colour is the fallback. */
+  background: var(--color-bg) linear-gradient(145deg in oklch, oklch(0.93 0.025 295), oklch(0.925 0.018 255)) fixed;
+  color-scheme: light;
+  font-synthesis: none;
+}
+
+body {
+  @apply bg-bg text-ink antialiased;
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+}
+/* Tracking follows size: large headings sit tighter, body text stays at its default. */
+h1 { letter-spacing: -0.02em; }
+h2 { letter-spacing: -0.012em; }
+h3 { letter-spacing: -0.006em; }
+
+/* Touch targets: 44px on phones and tablets (inline text links excluded). */
+@media (max-width: 1023px) {
+  button,
+  select,
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]) {
+    min-height: 2.75rem;
+  }
+  button {
+    min-width: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* dense numeric tables everywhere */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 40%, transparent);
+}
+
+@keyframes shimmer {
+  0% { opacity: 0.5; }
+  50% { opacity: 1; }
+  100% { opacity: 0.5; }
+}
+.skeleton {
+  @apply bg-surface3 rounded;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+/* Sheet: rises from the bottom on phones, scales in on larger screens. */
+@keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+.sheet-scrim { animation: scrim-in 160ms ease-out; }
+.sheet-body { animation: sheet-in 320ms cubic-bezier(0.32, 0.72, 0, 1); }
+@media (min-width: 640px) { @keyframes sheet-in { from { transform: scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } } }
+
+/* Motion. Punchy springs for things that appear or are pressed, a short blur for anything that changes, so change is felt. */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+@keyframes pop-in { from { opacity: 0; transform: scale(0.9) translateY(8px); filter: blur(10px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes pop-out { from { opacity: 1; filter: blur(0); } to { opacity: 0; transform: scale(0.96); filter: blur(6px); } }
+@keyframes swap-in { from { opacity: 0; transform: translateY(4px) scale(0.985); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+.pop-in { animation: pop-in 260ms var(--ease-spring) both; }
+.swap-in { animation: swap-in 280ms var(--ease-out) both; }
+
+/* Press feedback: respond on touch-down, spring back on release. Listing the properties here keeps colour and shadow changes
+   animating too, wherever a component sets its own transition. */
+button:not(:disabled), [role="tab"], [role="radio"], a.press, .press {
+  transition-property: transform, background-color, color, border-color, box-shadow, opacity, filter;
+  transition-duration: 280ms;
+  transition-timing-function: var(--ease-spring);
+}
+button:not(:disabled):active, [role="tab"]:active, [role="radio"]:active, a.press:active, .press:active {
+  transform: scale(0.94);
+  transition-duration: 60ms;
+  transition-timing-function: ease-out;
+}
+
+/* Pointer cursor on every interactive element that isn't disabled or plain text. */
+:where(
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="radio"],
+  [role="checkbox"],
+  [role="menuitem"],
+  [role="option"],
+  [role="switch"],
+  label[for],
+  label:has(input),
+  select,
+  summary,
+  a[href]
+):not(:disabled):not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+/* Borders default to the palette's hairline colour instead of currentColor (the shadcn/ReUI components rely on this). */
+@layer base {
+  *, ::before, ::after, ::backdrop {
+    border-color: var(--color-border);
+  }
+}
+
+/* Glass chrome (see lib/glass.ts): solid when the user asks for less transparency or more contrast. */
+@media (prefers-reduced-transparency: reduce) {
+  [data-glass] {
+    background: #fff !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+@media (prefers-contrast: more) {
+  [data-glass] {
+    background: #fff !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border-color: var(--color-border2) !important;
+  }
+}
+
+/* App screens (the CRM): the page never scrolls or zooms; panes scroll inside themselves. See lib/appLock.ts. */
+html.app-locked,
+html.app-locked body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: pan-x pan-y;
+}
+
+/* Block editor (components/BlockEditor): block spacing from theme tokens. */
+.block-editor { outline: none; }
+.block-editor h1 { font-size: 1.75rem; font-weight: 700; margin: 1rem 0 .25rem; }
+.block-editor h2 { font-size: 1.35rem; font-weight: 700; margin: .9rem 0 .2rem; }
+.block-editor h3 { font-size: 1.1rem; font-weight: 600; margin: .8rem 0 .2rem; }
+.block-editor blockquote { border-left: 3px solid var(--color-border); padding-left: .75rem; color: var(--color-ink2); }
+.block-editor [data-slate-placeholder] { color: var(--color-muted); opacity: 1 !important; }

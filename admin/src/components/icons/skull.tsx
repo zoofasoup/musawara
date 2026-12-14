@@ -1,0 +1,12 @@
+import { HairlineIcon, type IconProps } from './icon-base';
+
+const o20 = '<path d="M7 16.92 L7 15.41 A1.61 1.61 0 0 1 5.81 14.18 A6.98 6.98 0 1 1 14.18 14.18 A1.61 1.61 0 0 1 13 15.41 L13 16.92 A1.07 1.07 0 0 1 12.04 18 L7.95 18 A1.07 1.07 0 0 1 7 16.92 Z"/><circle cx="7.81" cy="9.66" r="1.34"/><circle cx="12.19" cy="9.66" r="1.34"/><path d="M10 12.62 L10 13.43"/><path d="M9 18 L9 16.38 M11 18 L11 16.38"/>';
+const s20 = '<mask id="__ID__0" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20" stroke="none"><rect width="20" height="20" fill="#fff"/><circle cx="7.81" cy="9.66" r="1.55" fill="#000"/><circle cx="12.19" cy="9.66" r="1.55" fill="#000"/><path d="M10 12.62 L10 13.43" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M9 19.34 L9 16.11 M11 19.34 L11 16.11" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></mask><g mask="url(#__ID__0)"><path d="M7 16.92 L7 15.41 A1.61 1.61 0 0 1 5.81 14.18 A6.98 6.98 0 1 1 14.18 14.18 A1.61 1.61 0 0 1 13 15.41 L13 16.92 A1.07 1.07 0 0 1 12.04 18 L7.95 18 A1.07 1.07 0 0 1 7 16.92 Z" fill="currentColor"/></g>';
+const o16 = '<path d="M5.25 13.39 L5.25 12.18 A1.29 1.29 0 0 1 4.30 11.19 A5.59 5.59 0 1 1 11.69 11.19 A1.29 1.29 0 0 1 10.75 12.18 L10.75 13.39 A0.86 0.86 0 0 1 9.79 14.25 L6.20 14.25 A0.86 0.86 0 0 1 5.25 13.39 Z"/><circle cx="6.06" cy="7.58" r="1.07"/><circle cx="9.94" cy="7.58" r="1.07"/><path d="M8.25 9.94 L8.25 10.59"/><path d="M7.25 14.25 L7.25 12.96 M8.75 14.25 L8.75 12.96"/>';
+const s16 = '<mask id="__ID__0" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16" stroke="none"><rect width="16" height="16" fill="#fff"/><circle cx="6.06" cy="7.58" r="1.24" fill="#000"/><circle cx="9.94" cy="7.58" r="1.24" fill="#000"/><path d="M8.25 9.94 L8.25 10.59" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M7.25 15.32 L7.25 12.74 M8.75 15.32 L8.75 12.74" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></mask><g mask="url(#__ID__0)"><path d="M5.25 13.39 L5.25 12.18 A1.29 1.29 0 0 1 4.30 11.19 A5.59 5.59 0 1 1 11.69 11.19 A1.29 1.29 0 0 1 10.75 12.18 L10.75 13.39 A0.86 0.86 0 0 1 9.79 14.25 L6.20 14.25 A0.86 0.86 0 0 1 5.25 13.39 Z" fill="currentColor"/></g>';
+const data = { o20, s20: s20, o16, s16: s16 };
+
+/** Skull (Health). Outline and Solid, drawn at 20 px and fitted to 16. */
+export function SkullIcon(props: IconProps) {
+  return <HairlineIcon {...props} data={data} />;
+}
