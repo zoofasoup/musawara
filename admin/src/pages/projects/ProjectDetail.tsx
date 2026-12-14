@@ -14,11 +14,43 @@ import { Btn, Empty, Nested, RowList, Sheet, useNotify } from "../../components/
 import { api, useApi } from "../../lib/api";
 import { HealthPill, ProgressBar, range, shortDay, type Item, type Options, type Project, type Verdict } from "./shared";
 import { ItemRow } from "./ItemRow";
+import { useAuth } from "../../context/AuthContext";
 import { TaskDatabase } from "./TaskDatabase";
 import { ProjectDocument } from "../../components/BlockEditor/PageDocument";
 import { ProjectSheet } from "./ProjectSheet";
 
 type Detail = { today: string; project: Project; verdict: Verdict; items: Item[]; outside: number };
+
+function SaveTemplate({ project, onClose }: { project: Project; onClose: () => void }) {
+  const [title, setTitle] = useState(project.title);
+  const [kind, setKind] = useState("ads");
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const { notify, node } = useNotify();
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const r = await api<{ tasks: number }>("/admin/templates/from-project", { body: { project_id: project.id, title, template_kind: kind } });
+      notify(`Template saved with ${r.tasks} tasks.`);
+      onClose();
+    } catch (err: any) { setError(err.message); setBusy(false); }
+  }
+  return (
+    <Sheet title="Save as template" onClose={onClose}>
+      {node}
+      <form onSubmit={save} className="space-y-3">
+        <p className="text-xs text-muted">The page text and the tasks are copied. Task due dates become days after the project's start.</p>
+        <Input required aria-label="Template name" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} />
+        <NativeSelect aria-label="Service" className="w-full" value={kind} onChange={(e) => setKind(e.target.value)}>
+          <option value="ads">Ads</option><option value="content">Content</option><option value="onboarding">Onboarding</option>
+        </NativeSelect>
+        {error && <Callout tone="crit" compact>{error}</Callout>}
+        <Btn type="submit" tone="primary" loading={busy} disabled={!title.trim()}>Save template</Btn>
+      </form>
+    </Sheet>
+  );
+}
 
 function AddItem({ project, onClose, onDone }: { project: Project; onClose: () => void; onDone: () => void }) {
   const options = useApi<Options>("/admin/plan/projects/options");
@@ -110,8 +142,9 @@ function LinkExisting({ project, onClose, onDone }: { project: Project; onClose:
 export function ProjectDetail() {
   const { id } = useParams();
   const data = useApi<Detail>(`/admin/plan/projects/${id}`);
+  const { user } = useAuth();
   const options = useApi<Options>("/admin/plan/projects/options");
-  const [sheet, setSheet] = useState<"add" | "link" | "edit" | null>(null);
+  const [sheet, setSheet] = useState<"add" | "link" | "edit" | "template" | null>(null);
   const [showDone, setShowDone] = useState(false);
   const navigate = useNavigate();
   const { notify, node } = useNotify();
@@ -143,7 +176,7 @@ export function ProjectDetail() {
       {node}
       <Link to="/projects" className="inline-flex min-h-11 items-center gap-1 text-sm text-ink2 hover:text-ink"><ArrowLeft className="h-4 w-4" />All projects</Link>
       <PageHeader title={p.title} subtitle={`${p.client_name} · ${range(p)} · ${p.owner_name ?? "No person in charge"}`}
-        actions={<><Btn onClick={() => setSheet("edit")}>Edit</Btn><Btn onClick={() => setSheet("link")}>Attach existing</Btn><Btn tone="primary" icon="plus" onClick={() => setSheet("add")}>Add item</Btn></>} />
+        actions={<>{user?.staff_role === "owner" && <Btn tone="ghost" onClick={() => setSheet("template")}>Save as template</Btn>}<Btn onClick={() => setSheet("edit")}>Edit</Btn><Btn onClick={() => setSheet("link")}>Attach existing</Btn><Btn tone="primary" icon="plus" onClick={() => setSheet("add")}>Add item</Btn></>} />
 
       <Nested>
         <div className="flex flex-wrap items-center gap-3">
@@ -173,6 +206,7 @@ export function ProjectDetail() {
       )}
 
       {sheet === "add" && <AddItem project={p} onClose={() => setSheet(null)} onDone={done} />}
+      {sheet === "template" && <SaveTemplate project={p} onClose={() => setSheet(null)} />}
       {sheet === "link" && <LinkExisting project={p} onClose={() => setSheet(null)} onDone={done} />}
       {sheet === "edit" && <ProjectSheet project={p} onClose={() => setSheet(null)} onDeleted={() => navigate("/projects")} onSaved={(_, out) => { done(); if (out > 0) notify(`${out} item(s) are now outside the project dates.`); }} />}
     </div>

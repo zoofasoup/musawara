@@ -7,6 +7,9 @@ export type Lang = "en" | "id";
 export const LANGS: Lang[] = ["en", "id"];
 
 export const ID: Record<string, string> = {
+  "Save as template": "Simpan sebagai template", "Start from": "Mulai dari", "Empty project": "Proyek kosong", "Template saved": "Template tersimpan",
+  "The page text and the tasks are copied. Task due dates become days after the project's start.": "Teks halaman dan tugas disalin. Tenggat tugas menjadi hitungan hari setelah proyek mulai.",
+  "Save template": "Simpan template", Service: "Layanan", Onboarding: "Onboarding",
   Time: "Waktu", Stop: "Berhenti", "Start timer": "Mulai timer", Minutes: "Menit", Log: "Catat", "Delete entry": "Hapus catatan", logged: "tercatat",
   "Mention a person": "Sebut seseorang", "mentioned you in": "menyebutmu di", Someone: "Seseorang", "Open page": "Buka halaman",
   "Saved views": "Tampilan tersimpan", "All tasks": "Semua tugas", "Search tasks": "Cari tugas", "Filter by owner": "Saring menurut pemilik", "Any owner": "Semua pemilik",

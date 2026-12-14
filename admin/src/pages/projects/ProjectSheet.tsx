@@ -1,7 +1,6 @@
 // Create or edit a big project: brand, name, dates, person in charge, and (when editing) pause / done / cancelled.
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Callout } from "../../components/Callout";
 import { Btn, ConfirmBtn, Sheet } from "../../components/kit";
@@ -14,8 +13,10 @@ export function ProjectSheet({ project, onClose, onSaved, onDeleted }: { project
   const options = useApi<Options>("/admin/plan/projects/options");
   const [f, setF] = useState({
     client_id: String(project?.client_id ?? clientId ?? ""), title: project?.title ?? "", start_date: project?.start_date ?? "", end_date: project?.end_date ?? "",
-    owner: String(project?.owner_user_id ?? ""), status: project?.status_override ?? "", notes: project?.notes ?? "",
+    owner: String(project?.owner_user_id ?? ""), status: project?.status_override ?? "",
   });
+  const templates = useApi<{ templates: Array<{ id: number; title: string; template_kind: string | null; task_count: number }> }>(project ? null : "/admin/templates");
+  const [template, setTemplate] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
 
@@ -23,11 +24,14 @@ export function ProjectSheet({ project, onClose, onSaved, onDeleted }: { project
     e.preventDefault();
     setBusy(true);
     setError(undefined);
-    const body = { title: f.title, start_date: f.start_date, end_date: f.end_date, owner_user_id: f.owner ? Number(f.owner) : null, notes: f.notes };
+    const body = { title: f.title, start_date: f.start_date, end_date: f.end_date, owner_user_id: f.owner ? Number(f.owner) : null };
     try {
       if (project) {
         const r = await api<{ outside: number }>(`/admin/plan/projects/${project.id}`, { method: "PATCH", body: { ...body, status_override: f.status || null } });
         onSaved(project.id, r.outside);
+      } else if (template) {
+        const r = await api<{ id: number }>(`/admin/templates/${template}/use`, { body: { client_id: Number(f.client_id), title: f.title, start_date: f.start_date, end_date: f.end_date || undefined } });
+        onSaved(r.id, 0);
       } else {
         const r = await api<{ id: number }>("/admin/plan/projects", { body: { ...body, client_id: Number(f.client_id) } });
         onSaved(r.id, 0);
@@ -50,10 +54,18 @@ export function ProjectSheet({ project, onClose, onSaved, onDeleted }: { project
             </NativeSelect>
           </div>
         )}
+        {!project && (templates.data?.templates.length ?? 0) > 0 && (
+          <div className={label}>Start from
+            <NativeSelect aria-label="Start from" className="w-full" value={template} onChange={(e) => setTemplate(e.target.value)}>
+              <option value="">Empty project</option>
+              {templates.data!.templates.map((x) => <option key={x.id} value={x.id}>{x.title} ({x.task_count} tasks)</option>)}
+            </NativeSelect>
+          </div>
+        )}
         <div className={label}>Project name<Input required aria-label="Project name" maxLength={120} placeholder="Musafar Overseas" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
         <div className="grid grid-cols-2 gap-2">
           <div className={label}>Starts<Input required type="date" aria-label="Start date" value={f.start_date} onChange={(e) => setF({ ...f, start_date: e.target.value })} /></div>
-          <div className={label}>Ends<Input required type="date" aria-label="End date" min={f.start_date || undefined} value={f.end_date} onChange={(e) => setF({ ...f, end_date: e.target.value })} /></div>
+          <div className={label}>Ends<Input required={!template} type="date" aria-label="End date" min={f.start_date || undefined} value={f.end_date} onChange={(e) => setF({ ...f, end_date: e.target.value })} /></div>
         </div>
         <div className={label}>Person in charge
           <NativeSelect aria-label="Person in charge" className="w-full" value={f.owner} onChange={(e) => setF({ ...f, owner: e.target.value })}>
@@ -71,7 +83,6 @@ export function ProjectSheet({ project, onClose, onSaved, onDeleted }: { project
             </NativeSelect>
           </div>
         )}
-        <div className={label}>Notes<Textarea aria-label="Notes" rows={3} className="py-2" maxLength={4000} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></div>
         {error && <Callout tone="crit" compact>{error}</Callout>}
         <div className="flex flex-wrap items-center gap-2">
           <Btn type="submit" tone="primary" loading={busy}>{project ? "Save" : "Create project"}</Btn>
