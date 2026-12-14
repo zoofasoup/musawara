@@ -138,6 +138,7 @@ The code's own English text is the translation key. `lib/i18n.ts` holds the Indo
   Everyone is signed out once (old `ma_session` JWT cookies are no longer read). Rollback = redeploy the previous version; it reads `users.password_hash` and issues its own cookies. Rolling forward again needs the statement above again.
 
 ## CRM screen
+- CRM pages use the shared `PageHeader`, `ErrorState` and `CardSkeleton` too (`GatewayError` in `crm/data/shared.tsx` only words a gateway failure for `ErrorState`).
 - The CRM is an app-like screen: `AdminShell` gives `/crm/*` a window-high frame (nothing around it scrolls), `CrmLayout` fills it, the inbox panel fills what is left and each pane scrolls inside itself; other CRM pages scroll inside the frame. `lib/appLock.ts` also locks pinch/ctrl+wheel zoom and the viewport scale while a CRM page is open (browser Cmd/Ctrl +/- cannot be blocked).
 - Links in message text are made clickable by `lib/linkify.ts` + `components/Linkified.tsx`: only http(s) and www. addresses, rendered as React nodes (no HTML), opened in a new tab with `noopener noreferrer nofollow`.
 - The sidebar keeps identical row heights collapsed and open (`h-5` group rows, `h-11` header), so items do not move when it opens or closes.

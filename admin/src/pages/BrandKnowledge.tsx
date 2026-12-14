@@ -443,10 +443,9 @@ export function BrandKnowledge({ clientId }: { clientId: number }) {
 
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold text-ink">{t("Brand knowledge")}</h2>
-          <div className="mt-1.5 flex flex-wrap items-center gap-2.5 text-xs text-muted">
+          <div className="flex flex-wrap items-center gap-2.5 text-xs text-muted">
             <span className="flex items-center gap-2">
               <span className="h-1.5 w-24 overflow-hidden rounded-full bg-surface3" aria-hidden>
                 <span className="block h-full rounded-full bg-[var(--accent)]" style={{ width: `${(filled.length / total) * 100}%` }} />

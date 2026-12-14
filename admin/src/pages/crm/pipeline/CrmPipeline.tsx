@@ -6,7 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Kanban } from "../../../components/Kanban";
 import { Btn, Empty, Pill, useNotify } from "../../../components/kit";
 import { fmtRp } from "../../../lib/format";
-import { ErrorPanel, fmtPhone, ListSkeleton, PageHead, TagChip, useDebounced, useGateway } from "../data/shared";
+import { GatewayError, fmtPhone, TagChip, useDebounced, useGateway } from "../data/shared";
+import { PageHeader } from "../../../components/PageHeader";
+import { CardSkeleton } from "../../../components/ui";
 import { AddContactsSheet, type ContactLite } from "./AddContactsSheet";
 import { CustomizeSheet } from "./CustomizeSheet";
 import { LeadSheet } from "./LeadSheet";
@@ -57,8 +59,8 @@ export function CrmPipeline() {
 
   if (!board.account) return <Empty icon="users" title="Pick a WhatsApp number" hint="The pipeline belongs to one number. Choose it in the switcher above." />;
   // Cards wait for the contact names, so they never show as bare numbers first (if the gateway is down they show with numbers).
-  if ((board.loading && !data) || (gw.loading && !gw.data)) return <ListSkeleton rows={4} />;
-  if (board.error || !data) return <ErrorPanel error={board.error} onRetry={board.reload} />;
+  if ((board.loading && !data) || (gw.loading && !gw.data)) return <CardSkeleton lines={4} />;
+  if (board.error || !data) return <GatewayError error={board.error} onRetry={board.reload} />;
 
   const picked = openPhone ? data.leads.find((l) => l.phone === openPhone) : null;
   const colSum = (id: number) => (data.leads.filter((l) => l.stage_id === id).reduce((n, l) => n + (l.value_idr ?? 0), 0));
@@ -66,9 +68,9 @@ export function CrmPipeline() {
   return (
     <div className="space-y-3">
       {node}
-      <PageHead
+      <PageHeader
         title="Pipeline"
-        hint={`${data.leads.length} ${t("cards")} · ${t("open")} ${fmtRp(openValue)} · ${t("won")} ${fmtRp(wonValue)}`}
+        subtitle={`${data.leads.length} ${t("cards")} · ${t("open")} ${fmtRp(openValue)} · ${t("won")} ${fmtRp(wonValue)}`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">

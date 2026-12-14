@@ -18,7 +18,9 @@ import { DataGrid, DataGridContainer, dataGridFeatures, type DataGridFeatures } 
 import { DataGridColumnHeader } from "@/components/reui/data-grid/data-grid-column-header";
 import { DataGridPagination } from "@/components/reui/data-grid/data-grid-pagination";
 import { DataGridTable } from "@/components/reui/data-grid/data-grid-table";
-import { downloadText, ErrorPanel, Field, fmtPhone, ListSkeleton, normalizePhone, PageHead, parseTags, TagChip, useDebounced, useGateway } from "./data/shared";
+import { downloadText, GatewayError, Field, fmtPhone, normalizePhone, parseTags, TagChip, useDebounced, useGateway } from "./data/shared";
+import { PageHeader } from "../../components/PageHeader";
+import { CardSkeleton } from "../../components/ui";
 import { buildPreview, readRows, type ImportPreview } from "./data/importer";
 import { STAGE_CHIP, useFieldValues, usePipeline, type Overview } from "./pipeline/api";
 import { changedValues, FieldsForm } from "./pipeline/FieldsForm";
@@ -579,9 +581,9 @@ export function CrmContacts() {
   return (
     <div className="space-y-4">
       {node}
-      <PageHead
+      <PageHeader
         title="Contacts"
-        hint="Everyone you can message on WhatsApp. Numbers are cleaned automatically: 0812..., +62 812... and 812... all become 62812...."
+        subtitle="Everyone you can message on WhatsApp. Numbers are cleaned automatically: 0812..., +62 812... and 812... all become 62812...."
         actions={
           <>
             <Btn onClick={() => setImporting(true)}>
@@ -600,9 +602,9 @@ export function CrmContacts() {
       />
 
       {list.error && !list.data ? (
-        <ErrorPanel error={list.error} onRetry={list.reload} />
+        <GatewayError error={list.error} onRetry={list.reload} />
       ) : list.loading && !list.data ? (
-        <ListSkeleton rows={8} />
+        <CardSkeleton lines={8} />
       ) : rows.length === 0 ? (
         <Empty
           icon="users"

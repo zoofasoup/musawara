@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft } from "@/lib/icons";
 import { Callout } from "../../../components/Callout";
 import { Btn, ConfirmBtn, type Notify } from "../../../components/kit";
-import { PageHead } from "../data/shared";
+import { PageHeader } from "../../../components/PageHeader";
 import { TONE } from "../../../lib/tone";
 import { fmtNum } from "../../../lib/format";
 import { crm, crmUpload } from "../crmApi";
@@ -132,7 +132,7 @@ export function NewBroadcast({ initialIds, ready, notify, onCancel, onCreated }:
   return (
     <div className="space-y-4">
       <Btn tone="ghost" onClick={onCancel}><ArrowLeft className="size-4" />All broadcasts</Btn>
-      <PageHead title="New broadcast" />
+      <PageHeader title="New broadcast" />
       <ol className="flex flex-wrap gap-2 text-xs" aria-label="Steps">
         {STEPS.map((s, i) => (
           <li key={s} aria-current={i === step ? "step" : undefined} className={`inline-flex min-h-8 items-center rounded-full px-3 ${i === step ? "bg-[color-mix(in_srgb,var(--accent)_12%,white)] font-medium text-musawara-ink" : i < step ? TONE.good.soft : TONE.neutral.soft}`}>

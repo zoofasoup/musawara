@@ -11,7 +11,9 @@ import { templateFile } from "./broadcast/templateFile";
 import { fmtNum } from "../../lib/format";
 import { Btn, ConfirmBtn, Empty, Panel, Pill, useNotify, type Notify } from "../../components/kit";
 import { NativeSelect } from "@/components/ui/native-select";
-import { ErrorPanel, Field, gatewayProblem, ListSkeleton, PageHead, useGateway } from "./data/shared";
+import { GatewayError, Field, gatewayProblem, useGateway } from "./data/shared";
+import { PageHeader } from "../../components/PageHeader";
+import { CardSkeleton } from "../../components/ui";
 import { usePipeline } from "./pipeline/api";
 import { renderMessage, variablesFor } from "./broadcast/audience";
 import { MessageComposer } from "./broadcast/MessageComposer";
@@ -78,7 +80,7 @@ function TemplateEditor({ template, categories, notify, onClose, onChanged }: { 
   return (
     <div className="space-y-4">
       <Btn tone="ghost" onClick={onClose}><ArrowLeft className="size-4" />All templates</Btn>
-      <PageHead title={template ? "Edit template" : "New template"} />
+      <PageHeader title={template ? "Edit template" : "New template"} />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -171,14 +173,14 @@ export function CrmTemplates() {
   return (
     <div className="space-y-4">
       {node}
-      <PageHead title="Templates" hint="Saved messages for broadcasts and quick replies. Type / in a chat to use one." actions={!list.error && <Btn tone="primary" icon="plus" onClick={() => setEditing("new")}>New template</Btn>} />
+      <PageHeader title="Templates" subtitle="Saved messages for broadcasts and quick replies. Type / in a chat to use one." actions={!list.error && <Btn tone="primary" icon="plus" onClick={() => setEditing("new")}>New template</Btn>} />
 
       {missing ? (
         <Empty icon="mail" title="Templates are not available on this gateway yet" hint="The WhatsApp gateway has no template storage. You can still write the message directly when you create a broadcast." />
       ) : list.error && !list.data ? (
-        <ErrorPanel error={list.error} onRetry={list.reload} />
+        <GatewayError error={list.error} onRetry={list.reload} />
       ) : list.loading && !list.data ? (
-        <ListSkeleton />
+        <CardSkeleton lines={5} />
       ) : items.length === 0 ? (
         <Empty icon="mail" title="No templates yet" hint="Save the messages you send often, then pick one with / in a chat or when you create a broadcast." action={<Btn tone="primary" icon="plus" onClick={() => setEditing("new")}>New template</Btn>} />
       ) : (

@@ -8,6 +8,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api, useApi } from "../lib/api";
 import { CardSkeleton, ErrorState, SectionTitle } from "../components/ui";
+import { PageHeader } from "../components/PageHeader";
 import { Btn } from "../components/kit";
 
 type State = {
@@ -43,12 +44,14 @@ export function Onboarding({ clientId, embedded = false }: { clientId: number; e
   return (
     <div className="space-y-6">
       {!embedded && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-lg font-semibold text-ink">Onboarding</h1>
-          <Link to={`/c/${clientId}`} className={buttonVariants({ variant: "outline", className: "min-h-11 text-xs" })}>
-            Back to dashboard
-          </Link>
-        </div>
+        <PageHeader
+          title="Onboarding"
+          actions={
+            <Link to={`/c/${clientId}`} className={buttonVariants({ variant: "outline", className: "min-h-11 text-xs" })}>
+              Back to dashboard
+            </Link>
+          }
+        />
       )}
 
       {data.items.length === 0 ? (

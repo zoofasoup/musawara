@@ -11,7 +11,9 @@ import { crm } from "./crmApi";
 import { fmtNum } from "../../lib/format";
 import { Btn, ConfirmBtn, Empty, Panel, Pill, useNotify, type Notify, type Tone } from "../../components/kit";
 import { NewBroadcast } from "./broadcast/NewBroadcast";
-import { Bubble, ErrorPanel, fmtPhone, fmtWhen, ListSkeleton, PageHead, useGateway, useWaStatus, type WaState } from "./data/shared";
+import { Bubble, GatewayError, fmtPhone, fmtWhen, useGateway, useWaStatus, type WaState } from "./data/shared";
+import { PageHeader } from "../../components/PageHeader";
+import { CardSkeleton } from "../../components/ui";
 
 type Campaign = {
   id: number; name: string; status: string; created_at: number; delay_min: number; delay_max: number;
@@ -107,9 +109,9 @@ function CampaignDetail({ id, ready, notify, onBack }: { id: number; ready: bool
         All broadcasts
       </Btn>
       {g.error && !c ? (
-        <ErrorPanel error={g.error} onRetry={g.reload} />
+        <GatewayError error={g.error} onRetry={g.reload} />
       ) : !c ? (
-        <ListSkeleton />
+        <CardSkeleton lines={5} />
       ) : (
         <>
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -214,12 +216,12 @@ export function CrmCampaigns() {
         </>
       ) : (
         <>
-          <PageHead title="Broadcasts" hint="Send one message to many people, paced so the number stays safe." actions={!list.error && Boolean(list.data?.length) && <Btn tone="primary" icon="plus" onClick={() => setView({ kind: "new", ids: [] })}>New broadcast</Btn>} />
+          <PageHeader title="Broadcasts" subtitle="Send one message to many people, paced so the number stays safe." actions={!list.error && Boolean(list.data?.length) && <Btn tone="primary" icon="plus" onClick={() => setView({ kind: "new", ids: [] })}>New broadcast</Btn>} />
           <WaBanner wa={wa} ready={ready} />
           {list.error && !list.data ? (
-            <ErrorPanel error={list.error} onRetry={list.reload} />
+            <GatewayError error={list.error} onRetry={list.reload} />
           ) : list.loading && !list.data ? (
-            <ListSkeleton />
+            <CardSkeleton lines={5} />
           ) : (list.data ?? []).length === 0 ? (
             <Empty icon="mail" title="No broadcasts yet" hint="Create one to message a tag or a list of numbers. You review the recipients and a sample before anything is sent." action={<Btn tone="primary" icon="plus" onClick={() => setView({ kind: "new", ids: [] })}>New broadcast</Btn>} />
           ) : (

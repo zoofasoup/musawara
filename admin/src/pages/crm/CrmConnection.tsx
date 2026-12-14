@@ -6,6 +6,7 @@ import { Callout } from "../../components/Callout";
 import { Input } from "@/components/ui/input";
 import { useEffect, useState, type FormEvent } from "react";
 import { crm } from "./crmApi";
+import { PageHeader } from "../../components/PageHeader";
 import { Btn, ConfirmBtn, Empty, Panel, Pill, useNotify, type Notify } from "../../components/kit";
 import { Skeleton } from "../../components/ui";
 import { CRM_ONLY } from "../../lib/product";
@@ -343,17 +344,15 @@ export function CrmConnection() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       {node}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-base font-bold text-ink">WhatsApp numbers</h1>
-          <p className="mt-1 text-xs text-muted">Each number has its own contacts, inbox, templates and broadcasts.</p>
-        </div>
-        {manage && !adding && (
+      <PageHeader
+        title="WhatsApp numbers"
+        subtitle="Each number has its own contacts, inbox, templates and broadcasts."
+        actions={manage && !adding && (
           <Btn tone="primary" icon="plus" onClick={() => setAdding(true)}>
             Add number
           </Btn>
         )}
-      </div>
+      />
 
       <Callout tone="warn" compact title="WhatsApp can block a number"><T>{BAN_RISK}</T></Callout>
 

@@ -10,6 +10,7 @@ import { fmtNum, fmtRp } from "../lib/format";
 import { useSharedRange } from "../lib/range";
 import { MetaSections, type Meta } from "../components/MetaSections";
 import { PLATFORM_NAME, totalsOf, type Platforms } from "../components/PlatformOverview";
+import { PageHeader } from "../components/PageHeader";
 import { RangeBar } from "../components/RangeBar";
 import { CreativeGrid, type Creative } from "../components/CreativeCards";
 import { CardSkeleton, ErrorState, SectionTitle } from "../components/ui";
@@ -45,10 +46,7 @@ export function CreativeView({ clientId }: { clientId: number }) {
 
   return (
     <div>
-      <div className="mb-5 flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
-        <h1 className="text-lg font-semibold text-ink">Ads</h1>
-        <RangeBar value={period} />
-      </div>
+      <PageHeader title="Ads" actions={<RangeBar value={period} />} />
       <NeedsAction clientId={clientId} ads={loading || error ? (error ? [] : undefined) : data?.ads ?? []} canAck={user?.role === "admin"} />
       <MetaSections clientId={clientId} period={period}>
       {user?.role === "admin" && !loading && !error && (data?.ads.length ?? 0) >= 3 && (

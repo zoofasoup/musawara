@@ -7,7 +7,9 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Btn, Empty, Panel, useNotify } from "../../components/kit";
 import { fmtDay } from "../../lib/format";
-import { ErrorPanel, fmtPhone, ListSkeleton, PageHead, useGateway } from "./data/shared";
+import { GatewayError, fmtPhone, useGateway } from "./data/shared";
+import { PageHeader } from "../../components/PageHeader";
+import { CardSkeleton } from "../../components/ui";
 import { useTasks, useTasksApi, type Task } from "./pipeline/api";
 
 export function CrmTasks() {
@@ -28,8 +30,8 @@ export function CrmTasks() {
   const act = async (fn: () => Promise<unknown>) => { try { await fn(); reload(); } catch (e: any) { notify(e.message, "err"); } };
 
   if (!account) return <Empty icon="users" title="Pick a WhatsApp number" hint="Follow-ups belong to one number. Choose it in the switcher above." />;
-  if (open.loading && !open.data) return <ListSkeleton rows={4} />;
-  if (open.error || !open.data) return <ErrorPanel error={open.error} onRetry={open.reload} />;
+  if (open.loading && !open.data) return <CardSkeleton lines={4} />;
+  if (open.error || !open.data) return <GatewayError error={open.error} onRetry={open.reload} />;
   const { today, owners, tasks } = open.data;
   const groups: Array<[string, Task[]]> = [
     ["Overdue", tasks.filter((t) => t.due_date && t.due_date < today)],
@@ -51,7 +53,7 @@ export function CrmTasks() {
   return (
     <div className="space-y-3">
       {node}
-      <PageHead title="Follow-ups" hint="What to do next, and for whom." actions={<Btn tone={mine ? "primary" : "secondary"} aria-pressed={mine} onClick={() => setMine(!mine)}>{mine ? "Mine" : "Everyone"}</Btn>} />
+      <PageHeader title="Follow-ups" subtitle="What to do next, and for whom." actions={<Btn tone={mine ? "primary" : "secondary"} aria-pressed={mine} onClick={() => setMine(!mine)}>{mine ? "Mine" : "Everyone"}</Btn>} />
       <Panel className="p-3">
         <form className="grid gap-2 sm:grid-cols-[1fr_1.4fr_auto_auto_auto]" onSubmit={(e) => { e.preventDefault(); if (phone && title.trim()) void act(async () => { await call("POST", "", { phone, title, due_date: due || null, ...(assignee ? { assignee_user_id: Number(assignee) } : {}) }); setTitle(""); setDue(""); }); }}>
           <NativeSelect aria-label={t("Contact")} value={phone} onChange={(e) => setPhone(e.target.value)}>
