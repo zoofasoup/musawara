@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import { useNavigate } from "react-router-dom";
 import { Btn, ConfirmBtn, useIsPhone } from "../../components/kit";
 import { FormField } from "../../components/FormField";
 import { CardSkeleton, ErrorState } from "../../components/ui";
@@ -72,6 +73,7 @@ export function CardEditor({ data, onChanged, onDeleted, notify }: { data: CardA
   };
 
   // The project has its own route, so changing it does not mark the card as edited for Notion.
+  const navigate = useNavigate();
   const projects = useApi<{ projects: { id: number; client_id: number; title: string }[] }>("/admin/plan/projects/options");
   const setProject = (id: number | null) => {
     const before = v.project_id;
@@ -136,6 +138,9 @@ export function CardEditor({ data, onChanged, onDeleted, notify }: { data: CardA
             {card.post_id != null && <option value={card.post_id}>Post #{card.post_id} ({POST_STATUS[card.post_status ?? "draft"]?.label})</option>}
             {(linkable.data?.posts ?? []).filter((p) => p.id !== card.post_id).map((p) => <option key={p.id} value={p.id}>#{p.id} {POST_STATUS[p.status]?.label}: {p.caption || p.kind}</option>)}
           </NativeSelect>
+        </Row>
+        <Row label="Client approval">
+          <Btn size="sm" onClick={() => navigate(`/c/${card.client_id}/approvals?new=1&title=${encodeURIComponent(card.title)}${card.post_id ? `&post=${card.post_id}` : ""}`)}>Request approval</Btn>
         </Row>
       </div>
 

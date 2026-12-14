@@ -7,6 +7,7 @@ export type Lang = "en" | "id";
 export const LANGS: Lang[] = ["en", "id"];
 
 export const ID: Record<string, string> = {
+  "Client approval": "Persetujuan klien", "Request approval": "Minta persetujuan",
   "task has no due date": "tugas tanpa tenggat", "tasks have no due date": "tugas tanpa tenggat",
   "Save as template": "Simpan sebagai template", "Start from": "Mulai dari", "Empty project": "Proyek kosong", "Template saved": "Template tersimpan",
   "The page text and the tasks are copied. Task due dates become days after the project's start.": "Teks halaman dan tugas disalin. Tenggat tugas menjadi hitungan hari setelah proyek mulai.",

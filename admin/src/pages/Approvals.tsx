@@ -114,13 +114,13 @@ function ResubmitSheet({ clientId, req, onClose, onDone }: { clientId: number; r
   );
 }
 
-function NewRequestSheet({ clientId, onClose, onDone }: { clientId: number; onClose: () => void; onDone: () => void }) {
+function NewRequestSheet({ clientId, onClose, onDone, prefill }: { clientId: number; onClose: () => void; onDone: () => void; prefill?: { title: string; post: string } }) {
   const assets = useApi<{ assets: Asset[] }>(`/approvals/${clientId}/assets`);
   const posts = useApi<{ posts: Array<{ id: number; kind: string; caption: string; status: string }> }>(`/clients/${clientId}/publish/posts`);
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(prefill?.title ?? "");
   const [message, setMessage] = useState("");
   const [picked, setPicked] = useState<number[]>([]);
-  const [postId, setPostId] = useState("");
+  const [postId, setPostId] = useState(prefill?.post ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   async function go(e: React.FormEvent) {
@@ -297,7 +297,7 @@ export function Approvals({ clientId }: { clientId: number }) {
         </ul>
       )}
 
-      {creating && <NewRequestSheet clientId={clientId} onClose={() => setCreating(false)} onDone={() => { setCreating(false); notify("Request sent"); list.reload(); }} />}
+      {creating && <NewRequestSheet prefill={{ title: params.get("title") ?? "", post: params.get("post") ?? "" }} clientId={clientId} onClose={() => setCreating(false)} onDone={() => { setCreating(false); notify("Request sent"); list.reload(); }} />}
     </div>
   );
 }
