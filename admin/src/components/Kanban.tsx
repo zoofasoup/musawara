@@ -3,6 +3,7 @@
 // does come from the screen. Build every board from this, never with raw HTML5 drag events.
 import { useState, type ReactNode } from "react";
 import { Icon } from "./icons";
+import { cn } from "@/lib/utils";
 import { DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
 
 export type KanbanColumn = {
@@ -107,7 +108,7 @@ export function Kanban<T>({ columns, items, getId, getColumn, canDrag = () => tr
 
   return (
     <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setActive(null)}>
-      <div className={`grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 ${className}`}>
+      <div className={cn("grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5", className)}>
         {columns.map((col) => {
           const here = items.filter((i) => colOf(i) === col.id);
           return (

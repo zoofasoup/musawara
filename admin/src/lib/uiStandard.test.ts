@@ -57,7 +57,7 @@ test("every raw <button> is a deliberate custom control (tabs, chips, icon butto
   const allowed = new Set([
     "components/AdminShell.tsx", "components/Kanban.tsx", "components/Layout.tsx", "components/kit.tsx", "components/ui.tsx", "components/MetricTrend.tsx", "pages/crm/inbox/MediaBlock.tsx", "components/Segmented.tsx",
     "components/DateRangePicker.tsx", "components/EntityTable.tsx", "components/AlertFeed.tsx", "pages/AdminHome.tsx",
-    "pages/Planning.tsx", "pages/Approvals.tsx", "pages/Assets.tsx", "pages/Organic.tsx", "pages/BrandKnowledge.tsx", "pages/Conversions.tsx",
+    "pages/Planning.tsx", "pages/Board.tsx", "pages/Approvals.tsx", "pages/Assets.tsx", "pages/Organic.tsx", "pages/BrandKnowledge.tsx", "pages/Conversions.tsx",
     "pages/SalesGrid.tsx", "pages/Login.tsx", "pages/Invite.tsx", "pages/Shopee.tsx", "pages/settings/MetaSection.tsx", "pages/settings/TeamSection.tsx",
     "pages/crm/AccountSwitcher.tsx", "pages/crm/CrmCampaigns.tsx", "pages/crm/broadcast/ReviewStep.tsx", "pages/crm/CrmContacts.tsx", "pages/crm/CrmTemplates.tsx",
     "pages/crm/inbox/ConversationList.tsx", "pages/crm/inbox/ThreadView.tsx", "pages/crm/pipeline/CrmPipeline.tsx",
