@@ -7,6 +7,7 @@ export type Lang = "en" | "id";
 export const LANGS: Lang[] = ["en", "id"];
 
 export const ID: Record<string, string> = {
+  Time: "Waktu", Stop: "Berhenti", "Start timer": "Mulai timer", Minutes: "Menit", Log: "Catat", "Delete entry": "Hapus catatan", logged: "tercatat",
   "Mention a person": "Sebut seseorang", "mentioned you in": "menyebutmu di", Someone: "Seseorang", "Open page": "Buka halaman",
   "Saved views": "Tampilan tersimpan", "All tasks": "Semua tugas", "Search tasks": "Cari tugas", "Filter by owner": "Saring menurut pemilik", "Any owner": "Semua pemilik",
   "Any status": "Semua status", "Sort by": "Urutkan", "Added order": "Urutan masuk",

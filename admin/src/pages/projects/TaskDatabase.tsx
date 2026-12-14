@@ -10,6 +10,7 @@ import { CardSkeleton, ErrorState, SectionTitle } from "../../components/ui";
 import { Btn, ConfirmBtn, useNotify } from "../../components/kit";
 import { useT } from "../../context/LangContext";
 import { api, useApi } from "../../lib/api";
+import { fmtMinutes, TimeBox } from "../../components/TimeBox";
 import { TaskDocument } from "../../components/BlockEditor/PageDocument";
 import { COLUMNS, TaskSheet, type Draft, type Task } from "../Board";
 import { shortDay, type Options, type Project } from "./shared";
@@ -45,6 +46,7 @@ export function TaskDatabase({ project, options, onChange }: { project: Project;
   const all = useApi<{ tasks: Task[] }>(`/admin/tasks?client_id=${project.client_id}`);
   const page = useApi<PageData>(`/admin/pages/project/${project.id}`);
   const db = page.data?.databases.find((d) => d.source === "tasks");
+  const time = useApi<{ entries: Array<{ task_id: number | null; minutes: number }>; total_minutes: number }>(`/admin/time?project_id=${project.id}`);
   const [viewId, setViewId] = useState<number | null>(null);
   const [view, setView] = useState<"table" | "board">("table");
   const [cfg, setCfg] = useState<Config>(NO_FILTER);
@@ -66,7 +68,9 @@ export function TaskDatabase({ project, options, onChange }: { project: Project;
   const now = todayJakarta();
   const rows = visible(everyTask, cfg);
   const groups = grouped(rows, cfg.group, options);
-  const refresh = () => { all.reload(); onChange(); };
+  const refresh = () => { all.reload(); time.reload(); onChange(); };
+  const spent = new Map<number, number>();
+  for (const e of time.data?.entries ?? []) if (e.task_id) spent.set(e.task_id, (spent.get(e.task_id) ?? 0) + e.minutes);
 
   const patch = async (task: Task, body: Record<string, unknown>) => {
     try { await api(`/admin/tasks/${task.id}`, { method: "PUT", body }); refresh(); } catch (e: any) { notify(e.message, "err"); throw e; }
@@ -96,6 +100,7 @@ export function TaskDatabase({ project, options, onChange }: { project: Project;
         {options?.owners.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
       </NativeSelect>
     ) },
+    { key: "time", header: "Time", numeric: true, hideBelow: "lg", cell: (x) => <span className="text-ink2">{spent.get(x.id) ? fmtMinutes(spent.get(x.id)!) : "–"}</span> },
     { key: "due", header: "Due", hideBelow: "md", cell: (x) => (
       <Input type="date" aria-label={`${t("Due")}: ${x.title}`} className={`w-40 ${x.status !== "done" && x.due_date && x.due_date < now ? "text-crit" : ""}`} defaultValue={x.due_date ?? ""} min={project.start_date} max={project.end_date}
         onBlur={(e) => { if (e.target.value !== (x.due_date ?? "")) void patch(x, { due_date: e.target.value || null }).catch(() => {}); }} />
@@ -167,7 +172,7 @@ export function TaskDatabase({ project, options, onChange }: { project: Project;
     <section className="space-y-3">
       {node}
       <SectionTitle right={<Segmented label={t("View")} value={view} onChange={setView} options={[{ value: "table", label: t("Table") }, { value: "board", label: t("Board") }]} />}>
-        {t("Tasks")} <span className="tnum text-xs font-normal text-muted">{rows.length}</span>
+        {t("Tasks")} <span className="tnum text-xs font-normal text-muted">{rows.length}</span>{(time.data?.total_minutes ?? 0) > 0 && <span className="tnum ml-2 text-xs font-normal text-muted">{fmtMinutes(time.data!.total_minutes)} {t("logged")}</span>}
       </SectionTitle>
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void add(); }}>
         <Input aria-label={t("Add a task")} placeholder={t("Add a task, press Enter")} maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} />
@@ -206,7 +211,7 @@ export function TaskDatabase({ project, options, onChange }: { project: Project;
           )}
         />
       )}
-      {draft && <TaskSheet body={draft.id !== null ? <TaskDocument key={draft.id} taskId={draft.id} /> : undefined} draft={draft} clients={[{ id: project.client_id, name: project.client_name }]} options={options} onClose={() => setDraft(null)} onSaved={() => { setDraft(null); refresh(); }} />}
+      {draft && <TaskSheet body={draft.id !== null ? <div className="space-y-5"><TimeBox taskId={draft.id} onChange={refresh} /><TaskDocument key={draft.id} taskId={draft.id} /></div> : undefined} draft={draft} clients={[{ id: project.client_id, name: project.client_name }]} options={options} onClose={() => setDraft(null)} onSaved={() => { setDraft(null); refresh(); }} />}
     </section>
   );
 }

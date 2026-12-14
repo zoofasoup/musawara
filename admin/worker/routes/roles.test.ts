@@ -42,6 +42,7 @@ const MATRIX: Array<[string, string, Who[]]> = [
   ["GET", "/api/admin/clients", ["owner", "ads", "content", "crm"]],
   ["GET", "/api/admin/my-work", ["owner", "ads", "content", "crm"]],
   ["POST", "/api/admin/my-work/mentions/seen", ["owner", "ads", "content", "crm"]],
+  ["GET", "/api/admin/time", ["owner", "content"]],
   ["GET", "/api/admin/search?q=al", ["owner", "ads", "content", "crm"]],
   ["POST", "/api/admin/clients", ["owner"]],
   ["DELETE", "/api/admin/clients/1/brand-links/1", ["owner", "content"]],

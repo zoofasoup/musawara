@@ -24,6 +24,7 @@ import planning from "./planning";
 import myWork from "./myWork";
 import pages from "./pages";
 import search from "./search";
+import time from "./time";
 
 const admin = new Hono<{ Bindings: Env; Variables: Vars }>();
 // Every route needs a team login; the role then decides which areas open. Every area below names its feature;
@@ -36,7 +37,7 @@ const gate = (feature: Parameters<typeof requirePerm>[0], ...paths: string[]) =>
 gate("ads", "/overview", "/accounts", "/accounts/*", "/alerts/*", "/clients/:id/sync");
 gate("spend", "/spend", "/spend/*");
 gate("sales", "/conversions", "/conversions/*");
-gate("content", "/organic", "/organic/*", "/publish", "/publish/*", "/plan", "/plan/*", "/pages", "/pages/*", "/tasks", "/tasks/*", "/clients/:id/brand/*", "/clients/:id/brand-links", "/clients/:id/brand-links/*");
+gate("content", "/organic", "/organic/*", "/publish", "/publish/*", "/plan", "/plan/*", "/pages", "/pages/*", "/time", "/time/*", "/tasks", "/tasks/*", "/clients/:id/brand/*", "/clients/:id/brand-links", "/clients/:id/brand-links/*");
 gate("settings", "/token", "/token/*", "/users", "/users/*", "/invites", "/invites/*", "/onboarding/*", "/clients/:id/onboarding", "/clients/:id/onboarding/*", "/clients/:id/share");
 admin.on(["POST"], "/pages/backfill", requirePerm("settings"));
 // Creating, renaming and deleting clients, and their share link, is Owner work.
@@ -59,6 +60,7 @@ admin.route("/plan", planning);
 admin.route("/my-work", myWork);
 admin.route("/pages", pages);
 admin.route("/search", search);
+admin.route("/time", time);
 
 // Friendly names for common Meta action types (result-type picker).
 const ACTION_TYPE_LABELS: Record<string, string> = {
