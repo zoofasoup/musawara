@@ -17,6 +17,7 @@ const myWork = new Hono<{ Bindings: Env; Variables: Vars }>();
 
 export type Revision = { id: number; client_id: number; client_name: string; title: string; version: number; updated_at: string; created_by_name: string | null };
 export type FollowUp = { id: number; wa_account_id: number; phone: string; title: string; due_date: string; assignee_name: string | null; overdue: boolean };
+export type Mention = { id: number; title: string; client_name: string | null; by_name: string | null; created_at: string; project_id: number | null; task_id: number | null };
 export type AlertCount = { client_id: number; client_name: string; open: number };
 
 myWork.get("/", async (c) => {
@@ -25,7 +26,16 @@ myWork.get("/", async (c) => {
   const all = c.req.query("all") === "1" && staffCan(role, "settings");
   const t = ymdInTz("Asia/Jakarta");
   const week = new Date(Date.parse(`${t}T00:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10);
-  const out: { today: string; revisions?: Revision[]; followups?: FollowUp[]; followups_error?: boolean; alerts?: AlertCount[] } = { today: t };
+  const out: { today: string; revisions?: Revision[]; followups?: FollowUp[]; followups_error?: boolean; alerts?: AlertCount[]; mentions?: Mention[] } = { today: t };
+
+  if (staffCan(role, "content")) {
+    const { results } = await c.env.DB.prepare(
+      `SELECT m.id, g.title, cl.name AS client_name, u.name AS by_name, m.created_at, g.project_id, d.task_id
+       FROM mentions m JOIN pages g ON g.id=m.page_id LEFT JOIN documents d ON d.page_id=g.id LEFT JOIN clients cl ON cl.id=g.client_id LEFT JOIN users u ON u.id=m.by_user_id
+       WHERE m.user_id=? AND m.seen_at IS NULL${scopeSql(user, "g.client_id")} ORDER BY m.id DESC LIMIT 50`
+    ).bind(user.id).all<Mention>();
+    out.mentions = results;
+  }
 
   if (staffCan(role, "approvals")) {
     const { results } = await c.env.DB.prepare(
@@ -71,6 +81,16 @@ myWork.get("/", async (c) => {
   }
 
   return c.json(out);
+});
+
+/** Mark my mentions seen: the ones named in `ids`, or all of mine when none are given. */
+myWork.post("/mentions/seen", async (c) => {
+  const b: any = await c.req.json().catch(() => null);
+  const ids: number[] = Array.isArray(b?.ids) ? b.ids.filter((x: unknown): x is number => Number.isInteger(x)).slice(0, 100) : [];
+  const r = ids.length
+    ? await c.env.DB.prepare(`UPDATE mentions SET seen_at=datetime('now') WHERE user_id=? AND seen_at IS NULL AND id IN (${ids.map(() => "?").join(",")})`).bind(c.get("user").id, ...ids).run()
+    : await c.env.DB.prepare("UPDATE mentions SET seen_at=datetime('now') WHERE user_id=? AND seen_at IS NULL").bind(c.get("user").id).run();
+  return c.json({ seen: r.meta.changes ?? 0 });
 });
 
 export default myWork;

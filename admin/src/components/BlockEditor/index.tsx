@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
 import type { Value } from "platejs";
-import { Plate, PlateContent, PlateElement, usePlateEditor, type PlateElementProps, type RenderNodeWrapper } from "platejs/react";
+import { Plate, PlateContent, PlateElement, createPlatePlugin, usePlateEditor, type PlateElementProps, type RenderNodeWrapper } from "platejs/react";
 import { BoldPlugin, ItalicPlugin, BlockquotePlugin, H1Plugin, H2Plugin, H3Plugin, HorizontalRulePlugin } from "@platejs/basic-nodes/react";
 import { BlockquoteRules, BoldRules, HeadingRules, HorizontalRuleRules, ItalicRules } from "@platejs/basic-nodes";
 import { IndentPlugin } from "@platejs/indent/react";
@@ -50,6 +50,18 @@ const BlockList: RenderNodeWrapper = ({ element }) => {
   return (p) => <ListItem {...(p as any)} />;
 };
 
+// @mention: an inline, uneditable chip for a team member. Saved as { type: "mention", userId, value: name }; the server tells the person.
+function Mention(props: PlateElementProps) {
+  const { value } = props.element as any;
+  return (
+    <PlateElement {...props} as="span" className="rounded-md bg-[var(--accent)]/10 px-1 font-medium text-[var(--accent)]">
+      <span contentEditable={false}>@{value}</span>
+      {props.children}
+    </PlateElement>
+  );
+}
+const MentionPlugin = createPlatePlugin({ key: "mention", node: { isElement: true, isInline: true, isVoid: true, component: Mention } });
+
 // Drag handle on every top-level block.
 function DropLine() {
   const { dropLine } = useDropLine();
@@ -87,11 +99,11 @@ const CHOICES: Choice[] = [
   { label: "Divider", hint: "---", run: (e) => e.tf.insertNodes({ type: "hr", children: [{ text: "" }] }) },
 ];
 
-function SlashMenu({ editor, at, onClose }: { editor: any; at: { x: number; y: number }; onClose: () => void }) {
+function SlashMenu({ editor, at, onClose, choices = CHOICES, label = "Choose a block type", plain = false }: { editor: any; at: { x: number; y: number }; onClose: () => void; choices?: Choice[]; label?: string; plain?: boolean }) {
   const t = useT();
   const [q, setQ] = useState("");
   const [i, setI] = useState(0);
-  const list = CHOICES.filter((c) => t(c.label).toLowerCase().includes(q.toLowerCase()));
+  const list = choices.filter((c) => (plain ? c.label : t(c.label)).toLowerCase().includes(q.toLowerCase()));
   // The "/" itself is in the text; the query is typed into the menu only, so removing one character is enough.
   // Turning the block into another type re-renders it, which drops the browser selection: put the caret back at its end.
   const pick = (c: Choice) => {
@@ -115,12 +127,12 @@ function SlashMenu({ editor, at, onClose }: { editor: any; at: { x: number; y: n
     return () => window.removeEventListener("keydown", onKey, true);
   });
   return (
-    <div role="listbox" aria-label={t("Choose a block type")} className="fixed z-50 w-60 rounded-2xl border border-border bg-surface p-1 shadow-[var(--shadow-soft)]" style={{ left: at.x, top: at.y + 24 }}>
+    <div role="listbox" aria-label={t(label)} className="fixed z-50 w-60 rounded-2xl border border-border bg-surface p-1 shadow-[var(--shadow-soft)]" style={{ left: at.x, top: at.y + 24 }}>
       {list.length === 0 && <p className="px-3 py-2 text-sm text-muted">{t("No match")}</p>}
       {list.map((c, n) => (
         <button key={c.label} type="button" role="option" aria-selected={n === i} onMouseDown={(e) => { e.preventDefault(); pick(c); }}
           className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm ${n === i ? "bg-surface2 text-ink" : "text-ink2"}`}>
-          <span>{t(c.label)}</span><span className="text-xs text-muted">{c.hint}</span>
+          <span>{plain ? c.label : t(c.label)}</span><span className="text-xs text-muted">{c.hint}</span>
         </button>
       ))}
     </div>
@@ -131,7 +143,7 @@ export type SaveState = "" | "saving" | "saved" | "failed";
 
 /** `value` is the Plate document (an array of blocks). `onSave` gets the whole document one second after the last change and may
  *  throw to show "failed". The editor keeps its own copy: change `key` to load a different document. */
-export default function BlockEditor({ value, onSave, placeholder, label }: { value: unknown[]; onSave: (doc: unknown[]) => Promise<void>; placeholder?: string; label: string }) {
+export default function BlockEditor({ value, onSave, placeholder, label, people = [] }: { value: unknown[]; onSave: (doc: unknown[]) => Promise<void>; placeholder?: string; label: string; people?: Array<{ id: number; name: string }> }) {
   const t = useT();
   const editor = usePlateEditor({
     plugins: [
@@ -149,13 +161,15 @@ export default function BlockEditor({ value, onSave, placeholder, label }: { val
         render: { belowNodes: BlockList },
       }),
       DndPlugin.configure({ render: { aboveNodes: BlockDraggable } }),
+      MentionPlugin,
     ],
     value: (value.length ? value : [{ type: "p", children: [{ text: "" }] }]) as Value,
   });
   // Each editor listens for drags on its own wrapper: the HTML5 backend refuses to attach twice to the same root, and a task sheet
   // can open over a project page that already holds an editor.
   const [root, setRoot] = useState<HTMLElement | null>(null);
-  const [slash, setSlash] = useState<{ x: number; y: number } | null>(null);
+  const [slash, setSlash] = useState<{ x: number; y: number; kind: "block" | "person" } | null>(null);
+  const peopleChoices: Choice[] = people.map((p) => ({ label: p.name, hint: "", run: (e) => { e.tf.insertNodes({ type: "mention", userId: p.id, value: p.name, children: [{ text: "" }] }); e.tf.insertText(" "); } }));
   const [state, setState] = useState<SaveState>("");
   const timer = useRef<number>(undefined);
   const latest = useRef(onSave);
@@ -176,7 +190,7 @@ export default function BlockEditor({ value, onSave, placeholder, label }: { val
   };
   // Leaving the page with an unsaved change: save it now.
   useEffect(() => () => { if (dirty.current) void flush(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const help = useMemo(() => t("Type / to pick a block. Shortcuts: # heading, - bullet, 1. numbered, [] to-do, > quote, --- divider."), [t]);
+  const help = useMemo(() => t("Type / to pick a block, @ to mention someone. Shortcuts: # heading, - bullet, 1. numbered, [] to-do, > quote, --- divider."), [t]);
 
   return (
     <div ref={setRoot}>
@@ -189,15 +203,16 @@ export default function BlockEditor({ value, onSave, placeholder, label }: { val
             aria-label={label}
             onBlur={() => void flush()}
             onKeyDown={(e) => {
-              if (e.key === "/" && !slash) {
+              const kind = e.key === "/" ? "block" : e.key === "@" && people.length ? "person" : null;
+              if (kind && !slash) {
                 const r = window.getSelection()?.getRangeAt(0).getBoundingClientRect();
-                if (r) setTimeout(() => setSlash({ x: r.left, y: r.top }), 0);
+                if (r) setTimeout(() => setSlash({ x: r.left, y: r.top, kind }), 0);
               }
             }}
           />
         </div>
       </Plate>
-      {slash && <SlashMenu editor={editor} at={slash} onClose={() => setSlash(null)} />}
+      {slash && <SlashMenu editor={editor} at={slash} onClose={() => setSlash(null)} {...(slash.kind === "person" ? { choices: peopleChoices, label: "Mention a person", plain: true } : {})} />}
       <p className="mt-2 flex justify-between gap-3 text-xs text-muted">
         <span>{help}</span>
         <span aria-live="polite">{state === "saving" ? t("Saving…") : state === "saved" ? t("Saved") : state === "failed" ? t("Could not save, will retry on the next change") : ""}</span>

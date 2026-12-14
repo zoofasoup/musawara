@@ -52,7 +52,7 @@ test("each role gets only its own parts", async () => {
   assert.deepEqual(ads.alerts, [{ client_id: 1, client_name: "A", open: 1 }], "open, shown types, own clients only");
 
   const content = await get(3);
-  assert.deepEqual(Object.keys(content).sort(), ["revisions", "today"]);
+  assert.deepEqual(Object.keys(content).sort(), ["mentions", "revisions", "today"]);
   assert.deepEqual(content.revisions.map((r: any) => r.id), [1], "mine, sent back, own clients only");
 
   const crm = await get(4);

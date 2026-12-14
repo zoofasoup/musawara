@@ -129,3 +129,23 @@ test("views of another brand's page are out of reach", async () => {
   assert.equal((await call(2, "PATCH", `/pages/views/${db.views[0].id}`, { name: "x" })).status, 404);
   assert.equal((await call(2, "DELETE", `/pages/views/${db.views[0].id}`)).status, 404);
 });
+
+test("an @mention in a saved page reaches the person once, never the writer, never someone outside the brand", async () => {
+  const { DB, call } = await setup();
+  const { page } = await json(await call(1, "GET", "/pages/project/1"));
+  const doc = (...ids: number[]) => [{ type: "p", children: [{ text: "hi " }, ...ids.map((userId) => ({ type: "mention", userId, value: "x", children: [{ text: "" }] }))] }];
+  assert.equal((await call(1, "PUT", `/pages/${page.id}/document`, { body: doc(2, 1, 3), version: 1 })).status, 200);
+  const rows = (await DB.prepare("SELECT user_id, by_user_id FROM mentions WHERE page_id=? ORDER BY user_id").bind(page.id).all<any>()).results;
+  assert.deepEqual(rows.map((r) => ({ ...r })), [{ user_id: 2, by_user_id: 1 }], "Cici (content, on the brand) is told; the writer and Ads are not");
+  assert.equal((await call(1, "PUT", `/pages/${page.id}/document`, { body: doc(2), version: 2 })).status, 200);
+  assert.equal((await DB.prepare("SELECT COUNT(*) n FROM mentions").first<any>())!.n, 1, "saving again does not repeat it");
+  const work = await json(await call(2, "GET", "/my-work"));
+  assert.equal(work.mentions.length, 1);
+  assert.equal(work.mentions[0].project_id, 1);
+  assert.equal(work.mentions[0].by_name, "Owner");
+  assert.deepEqual(await json(await call(2, "POST", "/my-work/mentions/seen", {})), { seen: 1 });
+  assert.equal((await json(await call(2, "GET", "/my-work"))).mentions.length, 0);
+  const other = await json(await call(1, "GET", "/pages/project/2"));
+  await call(1, "PUT", `/pages/${other.page.id}/document`, { body: doc(2), version: 1 });
+  assert.equal((await DB.prepare("SELECT COUNT(*) n FROM mentions WHERE page_id=?").bind(other.page.id).first<any>())!.n, 0, "Cici has no access to brand 2");
+});

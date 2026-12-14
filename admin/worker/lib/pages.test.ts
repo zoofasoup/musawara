@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkDoc, docToText, notesToDoc } from "./pages.ts";
+import { checkDoc, docToText, mentionIds, notesToDoc } from "./pages.ts";
 
 test("notes become one paragraph per line and read back as the same text", () => {
   const doc = notesToDoc("Goal\n\nLaunch on 10 Dec\r\nsecond");
@@ -18,4 +18,11 @@ test("docToText flattens nested blocks, checkDoc refuses what is not a Plate val
   assert.ok(checkDoc([{ type: "p" }]));
   assert.ok(checkDoc([null]));
   assert.ok(checkDoc([{ children: [{ text: "x".repeat(600 * 1024) }] }]), "over the size cap");
+});
+
+test("mentionIds finds every person once, in nested blocks too", () => {
+  const m = (userId: number) => ({ type: "mention", userId, children: [{ text: "" }] });
+  assert.deepEqual(mentionIds([{ type: "p", children: [{ text: "a" }, m(2), m(2)] }, { type: "ul", children: [{ type: "li", children: [m(5)] }] }]).sort(), [2, 5]);
+  assert.deepEqual(mentionIds([{ type: "p", children: [{ type: "mention", userId: "2", children: [] }] }]), [], "ids must be numbers");
+  assert.deepEqual(mentionIds("x"), []);
 });

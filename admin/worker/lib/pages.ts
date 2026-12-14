@@ -99,3 +99,31 @@ export function cleanViewConfig(v: unknown): ViewConfig {
     group: (GROUP_KEYS as readonly unknown[]).includes(o.group) ? (o.group as ViewConfig["group"]) : "none",
   };
 }
+
+/** Ids of the people @mentioned in a Plate value (inline nodes `{ type: "mention", userId }`), each once. */
+export function mentionIds(nodes: unknown): number[] {
+  const found = new Set<number>();
+  const walk = (n: any) => {
+    if (!n || typeof n !== "object") return;
+    if (n.type === "mention" && Number.isInteger(n.userId) && n.userId > 0) found.add(n.userId);
+    if (Array.isArray(n.children)) n.children.forEach(walk);
+  };
+  if (Array.isArray(nodes)) nodes.forEach(walk);
+  return [...found];
+}
+
+/** Records new mentions (people in `now` but not in `before`, never yourself) for team members who may open the page's brand. */
+export async function recordMentions(db: D1Database, page: { id: number; client_id: number | null }, before: unknown, now: unknown, byUserId: number): Promise<number> {
+  const old = new Set(mentionIds(before));
+  let added = 0;
+  for (const uid of mentionIds(now)) {
+    if (old.has(uid) || uid === byUserId) continue;
+    const r = await db.prepare(
+      `INSERT OR IGNORE INTO mentions (page_id, user_id, by_user_id)
+       SELECT ?, u.id, ? FROM users u WHERE u.id=? AND u.role='admin' AND u.staff_role IN ('owner','content')
+         AND (u.staff_role='owner' OR ? IS NULL OR EXISTS (SELECT 1 FROM user_clients uc WHERE uc.user_id=u.id AND uc.client_id=?))`
+    ).bind(page.id, byUserId, uid, page.client_id, page.client_id).run();
+    added += r.meta.changes ?? 0;
+  }
+  return added;
+}

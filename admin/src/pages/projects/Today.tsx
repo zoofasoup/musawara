@@ -22,7 +22,8 @@ type TodayItem = Item & { project_title: string | null; client_name: string };
 type Revision = { id: number; client_id: number; client_name: string; title: string; version: number; updated_at: string; created_by_name: string | null };
 type FollowUp = { id: number; wa_account_id: number; phone: string; title: string; due_date: string; assignee_name: string | null; overdue: boolean };
 type AlertCount = { client_id: number; client_name: string; open: number };
-type MyWork = { today: string; revisions?: Revision[]; followups?: FollowUp[]; followups_error?: boolean; alerts?: AlertCount[] };
+type Mention = { id: number; title: string; client_name: string | null; by_name: string | null; project_id: number | null; task_id: number | null };
+type MyWork = { today: string; mentions?: Mention[]; revisions?: Revision[]; followups?: FollowUp[]; followups_error?: boolean; alerts?: AlertCount[] };
 
 // A dated row of either kind, so cards, tasks and follow-ups sort into the same Late / Today / This week groups.
 type Dated = { key: string; date: string; overdue: boolean; row: ReactNode };
@@ -84,6 +85,19 @@ export function Today() {
   ].sort((a, b) => a.date.localeCompare(b.date) || a.key.localeCompare(b.key));
 
   const waiting: ReactNode[] = [
+    ...(work.data?.mentions ?? []).map((m) => (
+      <li key={`men-${m.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 p-3">
+        <div className="min-w-0 flex-1 basis-48">
+          <p className="truncate text-sm font-medium text-ink">{m.title}</p>
+          <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+            <Pill tone="accent">{m.by_name ?? t("Someone")} {t("mentioned you in")}</Pill>
+            {m.client_name && <span>{m.client_name}</span>}
+          </p>
+        </div>
+        <Link to={m.project_id ? `/projects/${m.project_id}` : "/board"} onClick={() => void api("/admin/my-work/mentions/seen", { body: { ids: [m.id] } })} className="px-2 text-xs text-ink2 underline">{t("Open page")}</Link>
+        <Btn tone="ghost" size="sm" onClick={() => void act(() => api("/admin/my-work/mentions/seen", { body: { ids: [m.id] } }), work.reload)}>{t("Dismiss")}</Btn>
+      </li>
+    )),
     ...(work.data?.revisions ?? []).map((r) => (
       <li key={`rev-${r.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 p-3">
         <div className="min-w-0 flex-1 basis-48">

@@ -7,6 +7,7 @@ export type Lang = "en" | "id";
 export const LANGS: Lang[] = ["en", "id"];
 
 export const ID: Record<string, string> = {
+  "Mention a person": "Sebut seseorang", "mentioned you in": "menyebutmu di", Someone: "Seseorang", "Open page": "Buka halaman",
   "Saved views": "Tampilan tersimpan", "All tasks": "Semua tugas", "Search tasks": "Cari tugas", "Filter by owner": "Saring menurut pemilik", "Any owner": "Semua pemilik",
   "Any status": "Semua status", "Sort by": "Urutkan", "Added order": "Urutan masuk",
   "Group by": "Kelompokkan", "No grouping": "Tanpa kelompok", "Group by status": "Kelompok status", "Group by owner": "Kelompok pemilik",
@@ -33,7 +34,7 @@ export const ID: Record<string, string> = {
   Text: "Teks", "plain paragraph": "paragraf biasa", "Heading 1": "Judul 1", "Heading 2": "Judul 2", "Heading 3": "Judul 3", 
   "Bulleted list": "Daftar bullet", "Numbered list": "Daftar bernomor", Quote: "Kutipan", Divider: "Pembatas", "No match": "Tidak ada",
   "Choose a block type": "Pilih jenis blok", "Drag to move block": "Seret untuk memindah blok",
-  "Type / to pick a block. Shortcuts: # heading, - bullet, 1. numbered, [] to-do, > quote, --- divider.": "Ketik / untuk memilih blok. Pintasan: # judul, - bullet, 1. bernomor, [] to-do, > kutipan, --- pembatas.",
+  "Type / to pick a block, @ to mention someone. Shortcuts: # heading, - bullet, 1. numbered, [] to-do, > quote, --- divider.": "Ketik / untuk memilih blok, @ untuk menyebut orang. Pintasan: # judul, - bullet, 1. bernomor, [] to-do, > kutipan, --- pembatas.",
   "Saving…": "Menyimpan…", Saved: "Tersimpan", "Could not save, will retry on the next change": "Gagal menyimpan, dicoba lagi saat ada perubahan berikutnya",
   "Project page": "Halaman proyek", "Write the project notes…": "Tulis catatan proyek…",
   "Everyone with access to this brand edits the same page. If someone saved first, reload to see their changes.": "Semua yang punya akses ke brand ini mengedit halaman yang sama. Kalau orang lain menyimpan lebih dulu, muat ulang untuk melihat perubahannya.",
