@@ -17,10 +17,11 @@ Built on `feat/platform`, one commit per PR, nothing pushed, nothing deployed.
 | 10 | 0a09ada | Calendar view of project tasks, drag to change the due date |
 | 17 | a34e5b7 | Content card: Request approval opens the new-request form prefilled |
 | 16 | c890c9a | "Spend & results" block on the project page (a normal block, not an editor element) |
-| 19 | next commit | `npm run audit:pages` (playwright-core as a dev dependency) |
+| 18 | next commit | Timeline view: bars from task start to due date, drag a bar to shift both (0043) |
+| 19 | 0950490 | `npm run audit:pages` (playwright-core as a dev dependency) |
 
-Not done on purpose: PR 11–13 (states, language, 44px targets) overlap with another session's page polish; PR 18 (timeline) needs a task start date, which tasks do not have yet.
+Not done on purpose: PR 11–13 (states, language, 44px targets) overlap with another session's page polish; PR 18 (timeline) is built on a new optional task start date (migration 0043).
 
-Deploy order (hard constraint): D1 backup, apply 0039, 0040, 0041 and 0042 to the remote database, deploy the Worker, then the SPA. `POST /api/admin/pages/backfill` (Owner) creates a page for every project; a project page is also created on first visit.
+Deploy order (hard constraint): D1 backup, apply 0039 to 0043 to the remote database, deploy the Worker, then the SPA. `POST /api/admin/pages/backfill` (Owner) creates a page for every project; a project page is also created on first visit.
 
 Not built: full-page task route `/projects/:id/t/:taskId` (the task sheet is the peek), calendar and timeline views, comments, history UI, realtime. Roadmap numbers 10–19 are untouched.

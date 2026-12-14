@@ -69,3 +69,15 @@ test("project results show ad numbers over the project's dates, for roles that m
   const future = (await json(await call(1, "POST", "/plan/projects", { ...make, start_date: "2999-01-01", end_date: "2999-02-01" }))).id;
   assert.equal((await json(await call(1, "GET", `/plan/projects/${future}/results`))).started, false);
 });
+
+test("a task can carry a start date, never later than its due date", async () => {
+  const { call, DB } = await setup();
+  const made = await json(await call(2, "POST", "/tasks", { client_id: 1, title: "Shoot", start_date: "2026-12-05", due_date: "2026-12-09" }));
+  assert.equal(made.task.start_date, "2026-12-05");
+  assert.equal((await call(2, "POST", "/tasks", { client_id: 1, title: "x", start_date: "2026-12-10", due_date: "2026-12-09" })).status, 400);
+  assert.equal((await call(2, "PUT", `/tasks/${made.task.id}`, { start_date: "2026-12-12" })).status, 400, "checked against the stored due date");
+  assert.equal((await call(2, "PUT", `/tasks/${made.task.id}`, { start_date: "2026-12-06", due_date: "2026-12-12" })).status, 200);
+  assert.equal((await call(2, "PUT", `/tasks/${made.task.id}`, { start_date: null })).status, 200);
+  assert.equal((await DB.prepare("SELECT start_date FROM tasks WHERE id=?").bind(made.task.id).first<any>())!.start_date, null);
+  assert.equal((await call(2, "PUT", `/tasks/${made.task.id}`, { start_date: "soon" })).status, 400);
+});

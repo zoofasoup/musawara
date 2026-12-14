@@ -6,6 +6,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { DataTable, type Column } from "../../components/DataTable";
 import { Kanban } from "../../components/Kanban";
 import { MonthCalendar } from "../../components/MonthCalendar";
+import { Timeline } from "../../components/Timeline";
 import { Segmented } from "../../components/Segmented";
 import { CardSkeleton, ErrorState, SectionTitle } from "../../components/ui";
 import { Btn, ConfirmBtn, useNotify } from "../../components/kit";
@@ -18,7 +19,7 @@ import { shortDay, type Options, type Project } from "./shared";
 
 type Config = { owner: string; status: string; q: string; sort: "manual" | "due" | "title" | "status"; group: "none" | "status" | "owner" };
 const NO_FILTER: Config = { owner: "", status: "", q: "", sort: "manual", group: "none" };
-type Kind = "table" | "board" | "calendar";
+type Kind = "table" | "board" | "calendar" | "timeline";
 type SavedView = { id: number; name: string; kind: Kind; config_json: string };
 type PageData = { databases: Array<{ id: number; source: string; views: SavedView[] }> };
 const sameConfig = (a: Config, b: Config) => (Object.keys(a) as Array<keyof Config>).every((k) => a[k] === b[k]);
@@ -87,7 +88,7 @@ export function TaskDatabase({ project, options, onChange }: { project: Project;
       refresh();
     } catch (e: any) { notify(e.message, "err"); } finally { setBusy(false); }
   };
-  const open = (x: Task) => setDraft({ id: x.id, client_id: String(x.client_id), title: x.title, status: x.status, owner: x.owner_user_id ? String(x.owner_user_id) : "", due_date: x.due_date ?? "", project: String(project.id) });
+  const open = (x: Task) => setDraft({ id: x.id, client_id: String(x.client_id), title: x.title, status: x.status, owner: x.owner_user_id ? String(x.owner_user_id) : "", due_date: x.due_date ?? "", start_date: x.start_date ?? "", project: String(project.id) });
 
   const columns: Column<Task>[] = [
     { key: "title", header: "Name", cell: (x) => <Btn tone="ghost" size="sm" className={`!h-auto max-w-[16rem] !justify-start whitespace-normal text-left ${x.status === "done" ? "text-muted line-through" : ""}`} onClick={() => open(x)}>{x.title}</Btn> },
@@ -173,7 +174,7 @@ export function TaskDatabase({ project, options, onChange }: { project: Project;
   return (
     <section className="space-y-3">
       {node}
-      <SectionTitle right={<Segmented label={t("View")} value={view} onChange={setView} options={[{ value: "table", label: t("Table") }, { value: "board", label: t("Board") }, { value: "calendar", label: t("Calendar") }]} />}>
+      <SectionTitle right={<Segmented label={t("View")} value={view} onChange={setView} options={[{ value: "table", label: t("Table") }, { value: "board", label: t("Board") }, { value: "calendar", label: t("Calendar") }, { value: "timeline", label: t("Timeline") }]} />}>
         {t("Tasks")} <span className="tnum text-xs font-normal text-muted">{rows.length}</span>{(time.data?.total_minutes ?? 0) > 0 && <span className="tnum ml-2 text-xs font-normal text-muted">{fmtMinutes(time.data!.total_minutes)} {t("logged")}</span>}
       </SectionTitle>
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void add(); }}>
@@ -194,6 +195,20 @@ export function TaskDatabase({ project, options, onChange }: { project: Project;
             </div>
           ))}
         </div>
+      ) : view === "timeline" ? (
+        <Timeline<Task>
+          items={rows}
+          from={project.start_date}
+          to={project.end_date}
+          today={now}
+          getId={(x) => x.id}
+          getLabel={(x) => x.title}
+          getStart={(x) => x.start_date ?? null}
+          getEnd={(x) => x.due_date}
+          barClass={(x) => (x.status === "done" ? "bg-good/60" : x.due_date && x.due_date < now ? "bg-crit/70" : x.status === "doing" || x.status === "review" ? "bg-[var(--accent)]" : "bg-ink2/40")}
+          onOpen={open}
+          onMove={(x, start, end) => patch(x, { start_date: x.start_date ? start : null, due_date: x.due_date ? end : null })}
+        />
       ) : view === "calendar" ? (
         <MonthCalendar<Task>
           items={rows}

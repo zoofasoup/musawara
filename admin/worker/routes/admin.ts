@@ -308,7 +308,7 @@ admin.put("/onboarding/:itemId", async (c) => {
 admin.get("/tasks", async (c) => {
   const clientId = c.req.query("client_id");
   const rows = await c.env.DB.prepare(
-    `SELECT t.id, t.client_id, c.name client_name, t.title, t.status, t.assignee, t.due_date, t.project_id, pr.title project_title, t.owner_user_id, u.name owner_name
+    `SELECT t.id, t.client_id, c.name client_name, t.title, t.status, t.assignee, t.due_date, t.start_date, t.project_id, pr.title project_title, t.owner_user_id, u.name owner_name
      FROM tasks t JOIN clients c ON c.id=t.client_id LEFT JOIN projects pr ON pr.id=t.project_id LEFT JOIN users u ON u.id=t.owner_user_id
      WHERE 1=1${clientId ? " AND t.client_id=?" : ""}${scopeSql(c.get("user"), "t.client_id")}
      ORDER BY t.due_date IS NULL, t.due_date, t.id`
@@ -342,9 +342,9 @@ admin.post("/tasks", async (c) => {
   const bad = await checkTaskLinks(c.env.DB, Number(v.client_id), v);
   if (bad) return c.json({ error: bad }, 400);
   const task = await c.env.DB.prepare(
-    "INSERT INTO tasks (client_id, title, status, assignee, due_date, project_id, owner_user_id) VALUES (?,?,?,?,?,?,?) RETURNING *"
+    "INSERT INTO tasks (client_id, title, status, assignee, due_date, start_date, project_id, owner_user_id) VALUES (?,?,?,?,?,?,?,?) RETURNING *"
   )
-    .bind(v.client_id, v.title, v.status ?? "todo", v.assignee ?? null, v.due_date ?? null, v.project_id ?? null, v.owner_user_id ?? null)
+    .bind(v.client_id, v.title, v.status ?? "todo", v.assignee ?? null, v.due_date ?? null, v.start_date ?? null, v.project_id ?? null, v.owner_user_id ?? null)
     .first();
   return c.json({ task });
 });
@@ -352,8 +352,11 @@ admin.post("/tasks", async (c) => {
 admin.put("/tasks/:id", async (c) => {
   const parsed = parseTaskInput(await c.req.json().catch(() => ({})), true);
   if ("error" in parsed) return c.json({ error: parsed.error }, 400);
-  const current = await c.env.DB.prepare("SELECT client_id FROM tasks WHERE id=?").bind(c.req.param("id")).first<{ client_id: number }>();
+  const current = await c.env.DB.prepare("SELECT client_id, start_date, due_date FROM tasks WHERE id=?").bind(c.req.param("id")).first<{ client_id: number; start_date: string | null; due_date: string | null }>();
   if (!current) return c.json({ error: "Task not found" }, 404);
+  const start = parsed.value.start_date !== undefined ? parsed.value.start_date : current.start_date;
+  const due = parsed.value.due_date !== undefined ? parsed.value.due_date : current.due_date;
+  if (start && due && start > due) return c.json({ error: "A task cannot start after it is due" }, 400);
   const bad = await checkTaskLinks(c.env.DB, current.client_id, parsed.value);
   if (bad) return c.json({ error: bad }, 400);
   const entries = Object.entries(parsed.value).filter(([k]) => k !== "client_id");

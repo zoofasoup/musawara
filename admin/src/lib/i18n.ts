@@ -7,6 +7,7 @@ export type Lang = "en" | "id";
 export const LANGS: Lang[] = ["en", "id"];
 
 export const ID: Record<string, string> = {
+  Timeline: "Linimasa", "Open task": "Buka tugas", "task has no dates": "tugas tanpa tanggal", "tasks have no dates": "tugas tanpa tanggal", "Start date": "Tanggal mulai",
   "Spend & results": "Biaya & hasil", "Same numbers as the client's Overview for these dates.": "Angka yang sama dengan Ringkasan klien untuk tanggal ini.",
   "Client approval": "Persetujuan klien", "Request approval": "Minta persetujuan",
   "task has no due date": "tugas tanpa tenggat", "tasks have no due date": "tugas tanpa tenggat",

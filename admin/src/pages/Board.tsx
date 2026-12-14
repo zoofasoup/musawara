@@ -20,8 +20,8 @@ import { CardSkeleton, ErrorState } from "../components/ui";
 import { Btn, ConfirmBtn, Empty, Sheet, useNotify } from "../components/kit";
 import { ProjectChip, shortDay, type Options } from "./projects/shared";
 
-export type Task = { id: number; client_id: number; client_name: string; title: string; status: string; assignee: string | null; due_date: string | null; project_id: number | null; project_title: string | null; owner_user_id: number | null; owner_name: string | null };
-export type Draft = { id: number | null; client_id: string; title: string; status: string; owner: string; due_date: string; project: string };
+export type Task = { id: number; client_id: number; client_name: string; title: string; status: string; assignee: string | null; due_date: string | null; start_date?: string | null; project_id: number | null; project_title: string | null; owner_user_id: number | null; owner_name: string | null };
+export type Draft = { id: number | null; client_id: string; title: string; status: string; owner: string; due_date: string; start_date?: string; project: string };
 
 export const COLUMNS = [
   { id: "todo", label: "To do", color: "bg-muted" },
@@ -144,6 +144,7 @@ export function TaskSheet({ draft, clients, options, onClose, onSaved, body }: {
       title: d.title,
       status: d.status,
       due_date: d.due_date || null,
+      ...(d.start_date !== undefined ? { start_date: d.start_date || null } : {}),
       project_id: d.project ? Number(d.project) : null,
       owner_user_id: d.owner ? Number(d.owner) : null,
     };
@@ -176,6 +177,11 @@ export function TaskSheet({ draft, clients, options, onClose, onSaved, body }: {
             {options?.owners.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
           </NativeSelect>
         </FormField>
+        {d.start_date !== undefined && (
+          <FormField label="Start date">
+            <Input type="date" value={d.start_date} max={d.due_date || undefined} onChange={(e) => set({ start_date: e.target.value })} className="w-full" />
+          </FormField>
+        )}
         <FormField label="Due date">
           <Input type="date" value={d.due_date} onChange={(e) => set({ due_date: e.target.value })} className="w-full" />
         </FormField>
