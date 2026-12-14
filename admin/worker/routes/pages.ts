@@ -5,7 +5,7 @@
 import { Hono, type Context } from "hono";
 import type { Env, Vars } from "../types";
 import { canReachClient } from "../middleware";
-import { backfillProjectPages, checkDoc, docToText, ensureProjectPage, SNAPSHOT_EVERY_MS } from "../lib/pages";
+import { backfillProjectPages, checkDoc, docToText, ensureProjectPage, ensureTaskPage, SNAPSHOT_EVERY_MS } from "../lib/pages";
 
 const pages = new Hono<{ Bindings: Env; Variables: Vars }>();
 type Ctx = Context<{ Bindings: Env; Variables: Vars }>;
@@ -44,6 +44,15 @@ pages.get("/project/:projectId", async (c) => {
   if (!project || !canReachClient(c.get("user"), project.client_id)) return c.json({ error: "Project not found" }, 404);
   const pageId = await ensureProjectPage(c.env.DB, pid, c.get("user").id);
   const page = await reach(c, pageId!);
+  return page ? c.json(await payload(c, page)) : c.json({ error: "Page not found" }, 404);
+});
+
+/** The body page of a task, made on first use. */
+pages.get("/task/:taskId", async (c) => {
+  const tid = Number(c.req.param("taskId"));
+  const task = Number.isInteger(tid) ? await c.env.DB.prepare("SELECT client_id FROM tasks WHERE id=?").bind(tid).first<{ client_id: number }>() : null;
+  if (!task || !canReachClient(c.get("user"), task.client_id)) return c.json({ error: "Task not found" }, 404);
+  const page = await reach(c, (await ensureTaskPage(c.env.DB, tid, c.get("user").id))!);
   return page ? c.json(await payload(c, page)) : c.json({ error: "Page not found" }, 404);
 });
 

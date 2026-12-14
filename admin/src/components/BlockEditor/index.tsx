@@ -152,6 +152,9 @@ export default function BlockEditor({ value, onSave, placeholder, label }: { val
     ],
     value: (value.length ? value : [{ type: "p", children: [{ text: "" }] }]) as Value,
   });
+  // Each editor listens for drags on its own wrapper: the HTML5 backend refuses to attach twice to the same root, and a task sheet
+  // can open over a project page that already holds an editor.
+  const [root, setRoot] = useState<HTMLElement | null>(null);
   const [slash, setSlash] = useState<{ x: number; y: number } | null>(null);
   const [state, setState] = useState<SaveState>("");
   const timer = useRef<number>(undefined);
@@ -176,7 +179,8 @@ export default function BlockEditor({ value, onSave, placeholder, label }: { val
   const help = useMemo(() => t("Type / to pick a block. Shortcuts: # heading, - bullet, 1. numbered, [] to-do, > quote, --- divider."), [t]);
 
   return (
-    <DndProvider backend={HTML5Backend}>
+    <div ref={setRoot}>
+    {root && <DndProvider backend={HTML5Backend} options={{ rootElement: root }}>
       <Plate editor={editor} onValueChange={changed}>
         <div className="relative pl-8">
           <PlateContent
@@ -198,6 +202,7 @@ export default function BlockEditor({ value, onSave, placeholder, label }: { val
         <span>{help}</span>
         <span aria-live="polite">{state === "saving" ? t("Saving…") : state === "saved" ? t("Saved") : state === "failed" ? t("Could not save, will retry on the next change") : ""}</span>
       </p>
-    </DndProvider>
+    </DndProvider>}
+    </div>
   );
 }

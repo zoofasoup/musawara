@@ -10,6 +10,7 @@ import { CardSkeleton, ErrorState, SectionTitle } from "../../components/ui";
 import { Btn, useNotify } from "../../components/kit";
 import { useT } from "../../context/LangContext";
 import { api, useApi } from "../../lib/api";
+import { TaskDocument } from "../../components/BlockEditor/PageDocument";
 import { COLUMNS, TaskSheet, type Draft, type Task } from "../Board";
 import { shortDay, type Options, type Project } from "./shared";
 
@@ -96,7 +97,7 @@ export function TaskDatabase({ project, options, onChange }: { project: Project;
           )}
         />
       )}
-      {draft && <TaskSheet draft={draft} clients={[{ id: project.client_id, name: project.client_name }]} options={options} onClose={() => setDraft(null)} onSaved={() => { setDraft(null); refresh(); }} />}
+      {draft && <TaskSheet body={draft.id !== null ? <TaskDocument key={draft.id} taskId={draft.id} /> : undefined} draft={draft} clients={[{ id: project.client_id, name: project.client_name }]} options={options} onClose={() => setDraft(null)} onSaved={() => { setDraft(null); refresh(); }} />}
     </section>
   );
 }

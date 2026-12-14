@@ -7,6 +7,7 @@ export type Lang = "en" | "id";
 export const LANGS: Lang[] = ["en", "id"];
 
 export const ID: Record<string, string> = {
+  "Task notes": "Catatan tugas", "Notes, steps, links…": "Catatan, langkah, tautan…",
   // project tasks database
   Table: "Tabel", Name: "Nama", "Add a task": "Tambah tugas", "Add a task, press Enter": "Tambah tugas, tekan Enter",
   "No tasks yet. Type a name above and press Enter.": "Belum ada tugas. Ketik nama di atas lalu tekan Enter.", "No content yet": "Belum ada konten",

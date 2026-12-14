@@ -88,3 +88,18 @@ test("a team member only reaches pages of their own brands; Ads has no content f
   assert.equal((await call(1, "GET", "/pages/project/999")).status, 404);
   assert.deepEqual(await json(await call(1, "POST", "/pages/backfill")), { created: 1 }, "owner's visit created project 2's page, so only project 1 is left");
 });
+
+test("a task gets one body page on first use, the same one every time, and only for reachable tasks", async () => {
+  const { DB, call } = await setup();
+  await DB.prepare("INSERT INTO tasks (id,client_id,title,project_id) VALUES (30,1,'Poster',1),(31,2,'Other',NULL)").run();
+  const a = await json(await call(2, "GET", "/pages/task/30"));
+  const b = await json(await call(2, "GET", "/pages/task/30"));
+  assert.equal(a.page.id, b.page.id);
+  assert.equal(a.page.project_id, 1);
+  assert.equal((await DB.prepare("SELECT COUNT(*) n FROM documents WHERE task_id=30").first<any>())!.n, 1);
+  assert.equal((await call(2, "PUT", `/pages/${a.page.id}/document`, { body: [{ type: "p", children: [{ text: "steps" }] }], version: 1 })).status, 200);
+  assert.equal((await DB.prepare("SELECT notes FROM projects WHERE id=1").first<any>())!.notes, "Goal\nSecond line", "a task body never touches the project's notes");
+  assert.equal((await call(2, "GET", "/pages/task/31")).status, 404, "other brand");
+  assert.equal((await call(2, "GET", "/pages/task/999")).status, 404);
+  assert.equal((await call(3, "GET", "/pages/task/30")).status, 403, "Ads has no content feature");
+});

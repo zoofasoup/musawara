@@ -66,3 +66,20 @@ export async function backfillProjectPages(db: D1Database): Promise<number> {
   for (const r of results) await ensureProjectPage(db, r.id);
   return results.length;
 }
+
+/** The page that holds a task's body (its notes, checklist), made on first use. Safe to run again and under a race. */
+export async function ensureTaskPage(db: D1Database, taskId: number, actorId: number | null = null): Promise<number | null> {
+  const found = () => db.prepare("SELECT page_id FROM documents WHERE task_id=?").bind(taskId).first<{ page_id: number }>();
+  const existing = await found();
+  if (existing) return existing.page_id;
+  const t = await db.prepare("SELECT id, client_id, project_id, title FROM tasks WHERE id=?").bind(taskId).first<{ id: number; client_id: number; project_id: number | null; title: string }>();
+  if (!t) return null;
+  const page = await db.prepare("INSERT INTO pages (kind, title, client_id, project_id, created_by) VALUES ('page', ?, ?, ?, ?) RETURNING id").bind(t.title, t.client_id, t.project_id, actorId).first<{ id: number }>();
+  const made = await db.prepare("INSERT OR IGNORE INTO documents (page_id, task_id, body_json) VALUES (?, ?, ?)").bind(page!.id, taskId, JSON.stringify(notesToDoc(""))).run();
+  if (!made.meta.changes) {
+    // Someone else made it first: drop our spare page and use theirs.
+    await db.prepare("DELETE FROM pages WHERE id=?").bind(page!.id).run();
+    return (await found())!.page_id;
+  }
+  return page!.id;
+}

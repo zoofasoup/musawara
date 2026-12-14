@@ -120,7 +120,7 @@ export function Board() {
   );
 }
 
-export function TaskSheet({ draft, clients, options, onClose, onSaved }: { draft: Draft; clients: Array<{ id: number; name: string }>; options?: Options; onClose: () => void; onSaved: () => void }) {
+export function TaskSheet({ draft, clients, options, onClose, onSaved, body }: { body?: React.ReactNode; draft: Draft; clients: Array<{ id: number; name: string }>; options?: Options; onClose: () => void; onSaved: () => void }) {
   const [d, setD] = useState(draft);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -193,6 +193,7 @@ export function TaskSheet({ draft, clients, options, onClose, onSaved }: { draft
           )}
         </div>
       </form>
+      {body && <div className="mt-5 border-t border-border/70 pt-4">{body}</div>}
     </Sheet>
   );
 }
