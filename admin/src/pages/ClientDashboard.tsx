@@ -81,6 +81,7 @@ function ClientSummary({ clientId, period, meta }: { clientId: number; period: S
 
 export function ClientDashboard({ clientId, share = false }: { clientId: number; share?: boolean }) {
   const { user } = useAuth();
+  const framed = user?.role !== "client"; // the team's ClientFrame names the page; the client portal does not
   const period = useSharedRange();
   const meta = useApi<Meta>(`/clients/${clientId}/meta`);
   const alerts = useApi<{ alerts: Alert[] }>(`/clients/${clientId}/alerts`);
@@ -119,6 +120,7 @@ export function ClientDashboard({ clientId, share = false }: { clientId: number;
     <div style={{ ["--accent" as any]: accent, ["--on-accent" as any]: onAccent(accent) }}>
       {node}
       {/* header: the signed-in pages get it from ClientFrame; the public share link has no frame */}
+      {!share && !framed && meta.data && <h1 className="sr-only">{meta.data.client.name}</h1>}
       {share && (
         <div className="mb-3 flex items-center gap-3">
           {meta.data ? (

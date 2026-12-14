@@ -59,8 +59,8 @@ export function CrmPipeline() {
 
   if (!board.account) return <Empty icon="users" title="Pick a WhatsApp number" hint="The pipeline belongs to one number. Choose it in the switcher above." />;
   // Cards wait for the contact names, so they never show as bare numbers first (if the gateway is down they show with numbers).
-  if ((board.loading && !data) || (gw.loading && !gw.data)) return <CardSkeleton lines={4} />;
-  if (board.error || !data) return <GatewayError error={board.error} onRetry={board.reload} />;
+  if ((board.loading && !data) || (gw.loading && !gw.data)) return <><h1 className="sr-only">{t("Pipeline")}</h1><CardSkeleton lines={4} /></>;
+  if (board.error || !data) return <><h1 className="sr-only">{t("Pipeline")}</h1><GatewayError error={board.error} onRetry={board.reload} /></>;
 
   const picked = openPhone ? data.leads.find((l) => l.phone === openPhone) : null;
   const colSum = (id: number) => (data.leads.filter((l) => l.stage_id === id).reduce((n, l) => n + (l.value_idr ?? 0), 0));

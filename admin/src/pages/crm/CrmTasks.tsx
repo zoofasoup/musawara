@@ -30,8 +30,8 @@ export function CrmTasks() {
   const act = async (fn: () => Promise<unknown>) => { try { await fn(); reload(); } catch (e: any) { notify(e.message, "err"); } };
 
   if (!account) return <Empty icon="users" title="Pick a WhatsApp number" hint="Follow-ups belong to one number. Choose it in the switcher above." />;
-  if (open.loading && !open.data) return <CardSkeleton lines={4} />;
-  if (open.error || !open.data) return <GatewayError error={open.error} onRetry={open.reload} />;
+  if (open.loading && !open.data) return <><h1 className="sr-only">{t("Follow-ups")}</h1><CardSkeleton lines={4} /></>;
+  if (open.error || !open.data) return <><h1 className="sr-only">{t("Follow-ups")}</h1><GatewayError error={open.error} onRetry={open.reload} /></>;
   const { today, owners, tasks } = open.data;
   const groups: Array<[string, Task[]]> = [
     ["Overdue", tasks.filter((t) => t.due_date && t.due_date < today)],

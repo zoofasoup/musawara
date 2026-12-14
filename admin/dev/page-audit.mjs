@@ -42,6 +42,12 @@ const PAGES = {
   public: [['login', '/login'], ['invite', '/invite/bukan-token'], ['reset', '/reset/bukan-token'], ['share', '/share/demo-musafar-share-token']],
 };
 const WIDTHS = [[1440, 900], [375, 812]];
+// ONLY=input-data,profil keeps just those page slugs (and ROLE=admin one role), for a quick re-check while fixing.
+const only = process.env.ONLY?.split(',');
+for (const [role, list] of Object.entries(PAGES)) {
+  if (process.env.ROLE && process.env.ROLE !== role) PAGES[role] = [];
+  else if (only) PAGES[role] = list.filter(([slug]) => only.includes(slug));
+}
 
 // Runs in the page: everything measurable from the DOM.
 function inspect() {
@@ -49,7 +55,7 @@ function inspect() {
   const name = (el) => (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') && document.getElementById(el.getAttribute('aria-labelledby'))?.textContent || el.textContent || el.getAttribute('title') || el.querySelector('img[alt]')?.alt || '').trim();
   const interactive = [...document.querySelectorAll('a[href],button,input,select,textarea,[role=button],[role=tab],[tabindex]:not([tabindex="-1"])')].filter(vis);
   const unnamed = interactive.filter((el) => ['A', 'BUTTON'].includes(el.tagName) || el.getAttribute('role') === 'button').filter((el) => !name(el)).map((el) => el.outerHTML.slice(0, 120));
-  const small = interactive.filter((el) => { const r = el.getBoundingClientRect(); return r.height < 44 || r.width < 44; })
+  const small = interactive.filter((el) => !(el.getAttribute('aria-hidden') === 'true' || el.tabIndex === -1 && el.tagName === 'INPUT')).filter((el) => { const r = el.getBoundingClientRect(); return r.height < 44 || r.width < 44; })
     .filter((el) => !(el.tagName === 'A' && getComputedStyle(el).display === 'inline')).map((el) => `${el.tagName.toLowerCase()} "${name(el).slice(0, 30)}" ${Math.round(el.getBoundingClientRect().width)}x${Math.round(el.getBoundingClientRect().height)}`);
   // Any CSS colour (rgb, oklab, oklch…) to [r,g,b,a] through a canvas, so modern colour spaces are read right.
   const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true });

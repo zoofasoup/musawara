@@ -37,7 +37,7 @@ type Part = "spend" | "report" | "sales";
 export function Input() {
   const t = useT();
   const can = useCan();
-  const { clientId, clients } = useClientScope();
+  const { clientId, clients, loading: clientsLoading, error: clientsError, reload: reloadClients } = useClientScope();
   const client = clients.find((c) => c.id === clientId);
   const [params, setParams] = useSearchParams();
   const parts: Part[] = ["spend", "report", ...(can("sales") ? (["sales"] as const) : [])];
@@ -47,7 +47,11 @@ export function Input() {
   return (
     <div className="space-y-6">
       <PageHeader title="Data input" subtitle="Enter ad spend, import ad reports and upload sales for the chosen client." actions={<ClientFilter />} />
-      {!client ? (
+      {!clients.length && clientsError ? (
+        <ErrorState message={clientsError} onRetry={reloadClients} />
+      ) : !clients.length && clientsLoading ? (
+        <CardSkeleton lines={3} />
+      ) : !client ? (
         <Empty icon="building" title="Choose a client first" hint="Every cost and sale belongs to one client. Pick one at the top right." />
       ) : (
         <>

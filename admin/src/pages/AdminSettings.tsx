@@ -2,6 +2,7 @@
 // ad accounts, team) with a status strip on top that doubles as navigation.
 
 import { PageHeader } from "../components/PageHeader";
+import { useT } from "../context/LangContext";
 import { useApi } from "../lib/api";
 import { Icon, type IconName } from "../components/icons";
 import { AccountsSection, accountHealth } from "./settings/AccountsSection";
@@ -14,6 +15,7 @@ import { TONE } from "../lib/tone";
 const tileTone = (t: Tone) => TONE[t === "accent" ? "neutral" : t].soft;
 
 function Tile({ href, icon, label, value, sub, tone }: { href: string; icon: IconName; label: string; value: string; sub: string; tone: Tone }) {
+  const t = useT();
   return (
     <a
       href={href}
@@ -27,9 +29,9 @@ function Tile({ href, icon, label, value, sub, tone }: { href: string; icon: Ico
         <Icon name={icon} className="h-5 w-5" />
       </span>
       <span className="min-w-0">
-        <span className="block text-xs font-medium uppercase tracking-wider text-muted">{label}</span>
-        <span className="block truncate text-sm font-medium text-ink">{value}</span>
-        <span className="block truncate text-xs text-muted">{sub}</span>
+        <span className="block text-xs font-medium uppercase tracking-wider text-muted">{t(label)}</span>
+        <span className="block truncate text-sm font-medium text-ink">{t(value)}</span>
+        <span className="block truncate text-xs text-muted">{t(sub)}</span>
       </span>
     </a>
   );

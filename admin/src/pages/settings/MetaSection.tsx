@@ -1,8 +1,10 @@
 import { Input } from "@/components/ui/input";
+import { useT } from "../../context/LangContext";
 import { TONE } from "../../lib/tone";
 import { useState } from "react";
 import { api, type useApi } from "../../lib/api";
 import { Icon } from "../../components/icons";
+import { CardSkeleton, ErrorState } from "../../components/ui";
 import { Btn, Panel, Pill, Section, type Notify } from "../../components/kit";
 
 export type TokenStatus = { configured: boolean; source?: string; ok?: boolean; name?: string; error?: string };
@@ -15,7 +17,8 @@ const STEPS = [
 ];
 
 export function MetaSection({ state, notify }: { state: ReturnType<typeof useApi<TokenStatus>>; notify: Notify }) {
-  const { data, loading, reload } = state;
+  const { data, loading, error, reload } = state;
+  const t = useT();
   const [token, setToken] = useState("");
   const [show, setShow] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -44,6 +47,9 @@ export function MetaSection({ state, notify }: { state: ReturnType<typeof useApi
 
   return (
     <Section id="meta" step={1} done={valid} icon="key" title="Meta connection" hint="One token for everything Meta: ad data, organic Instagram and Page content, and sending sales as offline conversions.">
+      {error && !data ? (
+        <ErrorState message={error} onRetry={reload} />
+      ) : (
       <Panel className="p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -56,14 +62,14 @@ export function MetaSection({ state, notify }: { state: ReturnType<typeof useApi
             </span>
             <div>
               <p className="text-sm font-medium text-ink">
-                {loading ? "Checking with Meta…" : valid ? "Connected" : configured ? "Token rejected by Meta" : "Not connected yet"}
+                {t(loading ? "Checking with Meta…" : valid ? "Connected" : configured ? "Token rejected by Meta" : "Not connected yet")}
               </p>
               <p className="text-xs text-muted">
                 {valid
                   ? `${data?.name ? data.name + " · " : ""}stored ${data?.source === "env" ? "as a deployment secret" : "encrypted in the database"}`
                   : configured
-                    ? "Paste a new token below."
-                    : "Paste a system user token to start pulling data."}
+                    ? t("Paste a new token below.")
+                    : t("Paste a system user token to start pulling data.")}
               </p>
             </div>
           </div>
@@ -89,10 +95,10 @@ export function MetaSection({ state, notify }: { state: ReturnType<typeof useApi
                   type={show ? "text" : "password"}
                   value={token}
                   onChange={(e) => setToken(e.target.value)}
-                  placeholder="Paste token (starts with EAA…)"
+                  placeholder={t("Paste token (starts with EAA…)")}
                   autoComplete="off"
                   spellCheck={false}
-                  aria-label="Meta access token"
+                  aria-label={t("Meta access token")}
                   className="pr-11 font-mono"
                 />
                 <button
@@ -114,7 +120,7 @@ export function MetaSection({ state, notify }: { state: ReturnType<typeof useApi
               )}
             </div>
             <p className="flex items-center gap-1.5 text-xs text-muted">
-              <Icon name="shield" className="h-3.5 w-3.5" /> Encrypted before it is stored, never shown again after saving.
+              <Icon name="shield" className="h-3.5 w-3.5" /> {t("Encrypted before it is stored, never shown again after saving.")}
             </p>
           </form>
         )}
@@ -122,19 +128,20 @@ export function MetaSection({ state, notify }: { state: ReturnType<typeof useApi
         <details className="group mt-4 border-t border-border pt-3">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-xs font-medium text-ink2 hover:text-ink">
             <Icon name="info" className="h-4 w-4" />
-            How do I get a token?
+            {t("How do I get a token?")}
             <Icon name="chevronDown" className="ml-auto h-4 w-4 transition-transform group-open:rotate-180" />
           </summary>
           <ol className="mt-2 space-y-2 text-xs text-ink2">
             {STEPS.map((s, i) => (
               <li key={i} className="flex gap-2.5">
                 <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-surface3 text-xs font-medium text-ink">{i + 1}</span>
-                <span className="pt-0.5">{s}</span>
+                <span className="pt-0.5">{t(s)}</span>
               </li>
             ))}
           </ol>
         </details>
       </Panel>
+      )}
     </Section>
   );
 }

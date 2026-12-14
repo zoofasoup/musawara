@@ -1,5 +1,6 @@
 // Two-factor authentication: set it up with an authenticator app, keep backup codes, turn it off. Used on the profile page and
 // as the whole screen when a team account is required to have it.
+import { T } from "../context/LangContext";
 import { useState } from "react";
 import qrcode from "qrcode-generator";
 import { Input } from "@/components/ui/input";
@@ -74,7 +75,7 @@ export function SecurityCard({ required = false }: { required?: boolean }) {
     <Panel className="space-y-3 p-5">
       <div className="flex items-center gap-2">
         <Icon name="shield" className="h-4 w-4 text-ink2" />
-        <h2 className="text-sm font-semibold text-ink">Two-factor authentication</h2>
+        <h2 className="text-sm font-semibold text-ink"><T>Two-factor authentication</T></h2>
         {on && <Pill tone="good" size="sm">On</Pill>}
       </div>
       {required && !on && !setup && !codes && (
@@ -116,9 +117,9 @@ export function SecurityCard({ required = false }: { required?: boolean }) {
         </div>
       ) : (
         <div className="space-y-3">
-          <p className="text-sm text-ink2">Adds a code from your phone to every sign-in, so a stolen password alone is not enough.</p>
+          <p className="text-sm text-ink2"><T>Adds a code from your phone to every sign-in, so a stolen password alone is not enough.</T></p>
           <FormField label="Your password, to start"><Input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></FormField>
-          <Btn tone="primary" loading={busy} disabled={!password} onClick={start}>Set up</Btn>
+          <Btn tone="secondary" loading={busy} disabled={!password} onClick={start}>Set up</Btn>
         </div>
       )}
     </Panel>

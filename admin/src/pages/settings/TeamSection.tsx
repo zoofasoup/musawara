@@ -1,4 +1,5 @@
 import { NativeSelect } from "@/components/ui/native-select";
+import { useT, T } from "../../context/LangContext";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CLIENT_HINT, CLIENT_LABEL, CLIENT_ROLES, STAFF_HINT, STAFF_LABEL, STAFF_ROLES, type ClientRole, type StaffRole } from "../../../shared/permissions";
 import { Segmented } from "../../components/Segmented";
@@ -7,6 +8,7 @@ import { useState } from "react";
 import { api, homeOrigin, type useApi } from "../../lib/api";
 import { Icon } from "../../components/icons";
 import { RolePill, ROLE_LOOK, type AnyRole } from "../../lib/roles";
+import { CardSkeleton, ErrorState } from "../../components/ui";
 import { Btn, ConfirmBtn, CopyBtn, Empty, Panel, Pill, Section, type Notify } from "../../components/kit";
 import { CRM_ONLY } from "../../lib/product";
 import { editStartRole } from "../../lib/crmRoles";
@@ -52,6 +54,7 @@ function AccessFields({ role, setRole, ids, setIds, clients }: { role: StaffRole
 }
 
 export function TeamSection({ state, clients, notify }: { state: TeamState; clients: any[]; notify: Notify }) {
+  const t = useT();
   const { data, loading, error, reload } = state;
   const [adding, setAdding] = useState(false);
   const [email, setEmail] = useState("");
@@ -177,9 +180,9 @@ export function TeamSection({ state, clients, notify }: { state: TeamState; clie
       </ul>
 
       {loading ? (
-        <div className="h-24 skeleton rounded-xl" />
+        <CardSkeleton lines={3} />
       ) : error ? (
-        <p className="text-sm text-crit">{error}</p>
+        <ErrorState message={error} onRetry={reload} />
       ) : users.length === 0 && invites.length === 0 ? (
         <Empty icon="users" title="No one here yet" hint={CRM_ONLY ? "Invite your teammates." : "Invite teammates or give a client a login to their dashboard."} />
       ) : (
@@ -199,7 +202,7 @@ export function TeamSection({ state, clients, notify }: { state: TeamState; clie
                   <NativeSelect
                     className="w-32"
                     value={u.client_role ?? ""}
-                    aria-label={`Role for ${u.name}`}
+                    aria-label={`${t("Role for")} ${u.name}`}
                     onChange={async (e) => {
                       try {
                         await api(`/admin/users/${u.id}`, { method: "PUT", body: { client_role: e.target.value } });

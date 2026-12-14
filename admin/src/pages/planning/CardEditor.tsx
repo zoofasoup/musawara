@@ -1,5 +1,6 @@
 // One planning card, Notion style: title, properties (saved one by one as you change them), brief, links, discussion.
 // Used by the peek (CardPeek) and the full page (CardPage), so both always show the same thing.
+import { useT } from "../../context/LangContext";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -217,6 +218,7 @@ function LinkProp({ label, value, onSave }: { label: string; value: string; onSa
 }
 
 function Conversation({ id, notify }: { id: number; notify: Notify }) {
+  const t = useT();
   const details = useApi<{ comments: { id: number; author_name: string; body: string; created_at: string }[]; links: { id: number; title: string; url: string }[] }>(`/admin/plan/cards/${id}/details`);
   const [comment, setComment] = useState("");
   const [title, setTitle] = useState("");
@@ -234,20 +236,20 @@ function Conversation({ id, notify }: { id: number; notify: Notify }) {
   const links = details.data?.links ?? [];
   const comments = details.data?.comments ?? [];
   return (
-    <section className="mt-6 space-y-3 border-t border-border pt-4" aria-label="Discussion and links">
-      <h3 className="text-base font-semibold text-ink">Links</h3>
+    <section className="mt-6 space-y-3 border-t border-border pt-4" aria-label={t("Discussion and links")}>
+      <h3 className="text-base font-semibold text-ink">{t("Links")}</h3>
       {links.length > 0 && <ul className="space-y-2">{links.map((l) => <li key={l.id}><a className="break-all text-sm text-musawara-ink underline" href={l.url} target="_blank" rel="noopener noreferrer">{l.title} ↗</a></li>)}</ul>}
       {adding ? (
         <div className="space-y-2">
-          <Input className="w-full" aria-label="Link title" placeholder="Link title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
+          <Input className="w-full" aria-label={t("Link title")} placeholder={t("Link title")} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
           <Input className="w-full" aria-label="Link URL" placeholder="https://…" type="url" value={url} onChange={(e) => setUrl(e.target.value)} />
-          <Btn onClick={() => add("links", { title, url }, () => { setTitle(""); setUrl(""); setAdding(false); })} disabled={busy || !title.trim() || !url.trim()}>Save link</Btn>
+          <Btn onClick={() => add("links", { title, url }, () => { setTitle(""); setUrl(""); setAdding(false); })} disabled={busy || !title.trim() || !url.trim()}>{t("Save link")}</Btn>
         </div>
-      ) : <Btn tone="ghost" size="sm" icon="plus" onClick={() => setAdding(true)}>Add link</Btn>}
-      <h3 className="pt-2 text-base font-semibold text-ink">Discussion</h3>
-      {comments.length ? <ul className="space-y-3">{comments.map((c) => <li key={c.id} className="rounded-2xl bg-surface2 p-3"><p className="text-xs text-muted">{c.author_name} · {c.created_at} UTC</p><p className="mt-1 whitespace-pre-wrap break-words text-sm">{c.body}</p></li>)}</ul> : <p className="text-xs text-muted">No comments yet.</p>}
-      <Textarea className="w-full" aria-label="Add comment" placeholder="Add a comment" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={5000} />
-      <Btn onClick={() => add("comments", { body: comment }, () => setComment(""))} disabled={busy || !comment.trim()}>Add comment</Btn>
+      ) : <Btn tone="ghost" size="sm" icon="plus" onClick={() => setAdding(true)}>{t("Add link")}</Btn>}
+      <h3 className="pt-2 text-base font-semibold text-ink">{t("Discussion")}</h3>
+      {comments.length ? <ul className="space-y-3">{comments.map((c) => <li key={c.id} className="rounded-2xl bg-surface2 p-3"><p className="text-xs text-muted">{c.author_name} · {c.created_at} UTC</p><p className="mt-1 whitespace-pre-wrap break-words text-sm">{c.body}</p></li>)}</ul> : <p className="text-xs text-muted">{t("No comments yet.")}</p>}
+      <Textarea className="w-full" aria-label={t("Add comment")} placeholder={t("Add a comment")} value={comment} onChange={(e) => setComment(e.target.value)} maxLength={5000} />
+      <Btn onClick={() => add("comments", { body: comment }, () => setComment(""))} disabled={busy || !comment.trim()}>{t("Add comment")}</Btn>
     </section>
   );
 }

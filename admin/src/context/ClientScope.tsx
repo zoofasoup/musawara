@@ -8,6 +8,9 @@ export type ScopeClient = { id: number; name: string };
 type Scope = {
   clients: ScopeClient[];
   loading: boolean;
+  /** Why the client list could not be loaded, if it could not. */
+  error?: string;
+  reload?: () => void;
   /** The chosen client, or null for all clients. */
   clientId: number | null;
   setClientId: (id: number | null) => void;
@@ -33,6 +36,8 @@ export function ClientScopeProvider({ children }: { children: ReactNode }) {
   const isAdmin = user?.role === "admin";
   const [clients, setClients] = useState<ScopeClient[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | undefined>();
+  const [tick, setTick] = useState(0);
   const [clientId, setId] = useState<number | null>(stored);
 
   useEffect(() => {
@@ -42,14 +47,16 @@ export function ClientScopeProvider({ children }: { children: ReactNode }) {
     }
     let alive = true;
     setLoading(true);
+    setError(undefined);
     api<{ clients: ScopeClient[] }>("/admin/clients")
       .then((d) => alive && setClients(d.clients))
-      .catch(() => {})
+      .catch((e: any) => alive && setError(e?.message || "Could not load clients"))
       .finally(() => alive && setLoading(false));
     return () => {
       alive = false;
     };
-  }, [isAdmin]);
+  }, [isAdmin, tick]);
+  const reload = useCallback(() => setTick((t) => t + 1), []);
 
   // A saved choice for a client that no longer exists falls back to "all".
   const valid = clientId !== null && (loading || clients.length === 0 || clients.some((c) => c.id === clientId)) ? clientId : null;
@@ -65,8 +72,8 @@ export function ClientScopeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<Scope>(
-    () => ({ clients, loading, clientId: valid, setClientId, singleId: valid ?? clients[0]?.id ?? null }),
-    [clients, loading, valid, setClientId]
+    () => ({ clients, loading, error, reload, clientId: valid, setClientId, singleId: valid ?? clients[0]?.id ?? null }),
+    [clients, loading, error, reload, valid, setClientId]
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

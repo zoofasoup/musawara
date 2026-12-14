@@ -7,7 +7,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useApi } from "../lib/api";
 import { useCan } from "../lib/can";
 import { fmtAgo, fmtDateTime, fmtNum, fmtRp } from "../lib/format";
-import { CardSkeleton, SectionTitle } from "../components/ui";
+import { CardSkeleton, ErrorState, SectionTitle } from "../components/ui";
 import { Btn, Empty, Panel, Pill, useNotify, type Notify } from "../components/kit";
 import { Callout } from "../components/Callout";
 import { PageHeader } from "../components/PageHeader";
@@ -92,10 +92,11 @@ function CsSales({ clientId, jubelio }: { clientId: number; jubelio: boolean }) 
 }
 
 function SavedSales({ clientId, refreshKey, notify, onChanged }: { clientId: number; refreshKey: number; notify: Notify; onChanged: () => void }) {
-  const { data, loading } = useApi<{ months: any[]; rows: SavedSale[]; sheetSync: { at: string; inserted: number; updated: number; error?: string } | null }>(
+  const { data, loading, error, reload } = useApi<{ months: any[]; rows: SavedSale[]; sheetSync: { at: string; inserted: number; updated: number; error?: string } | null }>(
     `/admin/conversions/sales?client_id=${clientId}&k=${refreshKey}`
   );
-  if (loading && !data) return <div className="h-24 skeleton rounded-xl" />;
+  if (loading && !data) return <CardSkeleton lines={3} />;
+  if (error && !data) return <ErrorState message={error} onRetry={reload} />;
   if (!data || data.months.length === 0) return <Empty icon="database" title="No sales saved yet" hint="Sales appear here once the CS Google Sheet syncs, or after an upload in Data input." />;
   const total = data.months.reduce((s, m) => s + m.n, 0);
   const sent = data.months.reduce((s, m) => s + (m.sent ?? 0), 0);
@@ -122,8 +123,9 @@ function SavedSales({ clientId, refreshKey, notify, onChanged }: { clientId: num
 }
 
 function History({ clientId, refreshKey }: { clientId: number; refreshKey: number }) {
-  const { data, loading } = useApi<{ batches: any[] }>(`/admin/conversions/batches?k=${refreshKey}`);
-  if (loading && !data) return <div className="h-20 skeleton rounded-xl" />;
+  const { data, loading, error, reload } = useApi<{ batches: any[] }>(`/admin/conversions/batches?k=${refreshKey}`);
+  if (loading && !data) return <CardSkeleton lines={2} />;
+  if (error && !data) return <ErrorState message={error} onRetry={reload} />;
   const mine = (data?.batches ?? []).filter((b) => b.client_id === clientId);
   if (!mine.length) return <Empty compact icon="database" title="Nothing sent to Meta yet" hint="Every send appears here with what was sent, skipped and failed." />;
   return (

@@ -330,6 +330,7 @@ export function Section({
   action?: ReactNode;
   children: ReactNode;
 }) {
+  const t = useT();
   return (
     <section id={id} className="scroll-mt-20">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -344,9 +345,9 @@ export function Section({
           <div className="min-w-0">
             <h2 className="text-base font-bold leading-tight text-ink">
               <span className="mr-1.5 text-muted">{step}.</span>
-              {title}
+              {t(title)}
             </h2>
-            <p className="text-xs text-muted">{hint}</p>
+            <p className="text-xs text-muted">{t(hint)}</p>
           </div>
         </div>
         {action}
