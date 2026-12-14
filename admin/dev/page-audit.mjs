@@ -42,6 +42,12 @@ const PAGES = {
   public: [['login', '/login'], ['invite', '/invite/bukan-token'], ['reset', '/reset/bukan-token'], ['share', '/share/demo-musafar-share-token']],
 };
 const WIDTHS = [[1440, 900], [375, 812]];
+// ONLY=input-data,profil keeps just those page slugs (and ROLE=admin one role), for a quick re-check while fixing.
+const only = process.env.ONLY?.split(',');
+for (const [role, list] of Object.entries(PAGES)) {
+  if (process.env.ROLE && process.env.ROLE !== role) PAGES[role] = [];
+  else if (only) PAGES[role] = list.filter(([slug]) => only.includes(slug));
+}
 
 // Runs in the page: everything measurable from the DOM.
 function inspect() {

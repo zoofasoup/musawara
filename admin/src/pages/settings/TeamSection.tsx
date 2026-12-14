@@ -7,6 +7,7 @@ import { useState } from "react";
 import { api, homeOrigin, type useApi } from "../../lib/api";
 import { Icon } from "../../components/icons";
 import { RolePill, ROLE_LOOK, type AnyRole } from "../../lib/roles";
+import { CardSkeleton, ErrorState } from "../../components/ui";
 import { Btn, ConfirmBtn, CopyBtn, Empty, Panel, Pill, Section, type Notify } from "../../components/kit";
 import { CRM_ONLY } from "../../lib/product";
 import { editStartRole } from "../../lib/crmRoles";
@@ -177,9 +178,9 @@ export function TeamSection({ state, clients, notify }: { state: TeamState; clie
       </ul>
 
       {loading ? (
-        <div className="h-24 skeleton rounded-xl" />
+        <CardSkeleton lines={3} />
       ) : error ? (
-        <p className="text-sm text-crit">{error}</p>
+        <ErrorState message={error} onRetry={reload} />
       ) : users.length === 0 && invites.length === 0 ? (
         <Empty icon="users" title="No one here yet" hint={CRM_ONLY ? "Invite your teammates." : "Invite teammates or give a client a login to their dashboard."} />
       ) : (

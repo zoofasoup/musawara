@@ -6,6 +6,7 @@ import { api, useApi } from "../../lib/api";
 import { ClientAvatar } from "../../components/Layout";
 import { Icon } from "../../components/icons";
 import { fmtAgo, fmtDateTime, fmtDayFull, fmtNum, hoursSince } from "../../lib/format";
+import { CardSkeleton, ErrorState } from "../../components/ui";
 import { Btn, ConfirmBtn, CopyBtn, Empty, Panel, Pill, Section, type Notify, type Tone } from "../../components/kit";
 
 const ymdAdd = (ymd: string, days: number) => new Date(Date.parse(ymd + "T00:00:00Z") + days * 86_400_000).toISOString().slice(0, 10);
@@ -41,8 +42,8 @@ function Stat({ icon, label, value, sub }: { icon: Parameters<typeof Icon>[0]["n
 
 function SyncHistory({ id }: { id: number }) {
   const jobs = useApi<{ jobs: any[] }>(`/admin/accounts/${id}/sync-jobs`);
-  if (jobs.loading) return <div className="h-12 skeleton rounded-xl" />;
-  if (jobs.error) return <p className="text-xs text-crit">{jobs.error}</p>;
+  if (jobs.loading) return <CardSkeleton lines={2} />;
+  if (jobs.error) return <ErrorState message={jobs.error} onRetry={jobs.reload} />;
   if (!jobs.data?.jobs.length) return <p className="text-xs text-muted">No runs yet.</p>;
   return (
     <ul className="divide-y divide-border rounded-xl border border-border">
@@ -310,9 +311,9 @@ export function AccountsSection({
       )}
 
       {loading ? (
-        <div className="h-32 skeleton rounded-xl" />
+        <CardSkeleton lines={3} />
       ) : error ? (
-        <p className="text-sm text-crit">{error}</p>
+        <ErrorState message={error} onRetry={reload} />
       ) : list.length === 0 ? (
         <Empty icon="chart" title="No ad accounts connected" hint={clients.length ? "Connect a Meta ad account to a client to start pulling spend and results." : "Add a client first, then connect its ad accounts."} />
       ) : (

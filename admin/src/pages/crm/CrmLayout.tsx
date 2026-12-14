@@ -93,8 +93,8 @@ export function CrmLayout({ children }: { children: ReactNode }) {
       </div>
     );
   } else if (!list.data) {
-    // Accounts could not be listed (gateway down or not set up): the page shows its own notice.
-    body = onNumbers ? <GatewayNotice error={list.error} onRetry={list.reload} /> : children;
+    // Accounts could not be listed (gateway down or not set up): say so, with a retry, instead of a page that asks to pick a number.
+    body = <GatewayNotice error={list.error} onRetry={list.reload} />;
   } else if (accounts.length === 0 && !onNumbers) {
     body = (
       <Empty

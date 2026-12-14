@@ -4,6 +4,7 @@ import { api, type useApi } from "../../lib/api";
 import { ClientAvatar } from "../../components/Layout";
 import { fmtDigits } from "../../lib/format";
 import { Icon } from "../../components/icons";
+import { CardSkeleton, ErrorState } from "../../components/ui";
 import { Btn, ConfirmBtn, Empty, Panel, Pill, Section, type Notify } from "../../components/kit";
 
 /** Center-crop to a 192px square JPEG data URL (white behind transparent PNGs). */
@@ -203,9 +204,9 @@ export function ClientsSection({ state, notify }: { state: ClientsState; notify:
         </form>
       )}
       {loading ? (
-        <div className="h-24 skeleton rounded-xl" />
+        <CardSkeleton lines={3} />
       ) : error ? (
-        <p className="text-sm text-crit">{error}</p>
+        <ErrorState message={error} onRetry={reload} />
       ) : clients.length === 0 ? (
         <Empty icon="building" title="No clients yet" hint="Add your first client, then connect its Meta ad accounts." action={<Btn tone="primary" icon="plus" onClick={() => setAdding(true)}>Add client</Btn>} />
       ) : (

@@ -3,6 +3,7 @@ import { TONE } from "../../lib/tone";
 import { useState } from "react";
 import { api, type useApi } from "../../lib/api";
 import { Icon } from "../../components/icons";
+import { CardSkeleton, ErrorState } from "../../components/ui";
 import { Btn, Panel, Pill, Section, type Notify } from "../../components/kit";
 
 export type TokenStatus = { configured: boolean; source?: string; ok?: boolean; name?: string; error?: string };
@@ -15,7 +16,7 @@ const STEPS = [
 ];
 
 export function MetaSection({ state, notify }: { state: ReturnType<typeof useApi<TokenStatus>>; notify: Notify }) {
-  const { data, loading, reload } = state;
+  const { data, loading, error, reload } = state;
   const [token, setToken] = useState("");
   const [show, setShow] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -44,6 +45,9 @@ export function MetaSection({ state, notify }: { state: ReturnType<typeof useApi
 
   return (
     <Section id="meta" step={1} done={valid} icon="key" title="Meta connection" hint="One token for everything Meta: ad data, organic Instagram and Page content, and sending sales as offline conversions.">
+      {error && !data ? (
+        <ErrorState message={error} onRetry={reload} />
+      ) : (
       <Panel className="p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -135,6 +139,7 @@ export function MetaSection({ state, notify }: { state: ReturnType<typeof useApi
           </ol>
         </details>
       </Panel>
+      )}
     </Section>
   );
 }
