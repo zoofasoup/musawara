@@ -1,5 +1,8 @@
 import { Delta, Skeleton } from "./ui";
 import { Nested } from "./kit";
+import { useT } from "../context/LangContext";
+import { JargonHint } from "./JargonHint";
+import { jargonFor } from "../lib/jargon";
 
 export function KpiCard({
   label,
@@ -34,6 +37,9 @@ export function KpiCard({
   /** false = comparison switched off: no delta line. */
   compare?: boolean;
 }) {
+  const t = useT();
+  // Terms like CPA or ROAS get a tap-to-open plain explanation, for the team and the client portal alike.
+  const hint = jargonFor(label) ? <JargonHint term={label} /> : null;
   const box = "border-b border-r border-border bg-surface px-3.5 py-3";
   const body = loading ? (
     <>
@@ -60,7 +66,7 @@ export function KpiCard({
   if (bare) {
     return (
       <div className="min-w-0">
-        <p className="mb-1 text-xs font-medium text-muted">{label}</p>
+        <p className="mb-1 flex items-center gap-1 text-xs font-medium text-muted">{label}{hint}</p>
         {body}
       </div>
     );
@@ -69,10 +75,10 @@ export function KpiCard({
   if (flat) {
     return (
       <div className={box}>
-        <p className="text-xs font-medium uppercase tracking-wider text-muted">{label}</p>
+        <p className="flex items-center gap-1 text-xs font-medium uppercase tracking-wider text-muted">{label}{hint}</p>
         <div className="mt-1">{body}</div>
       </div>
     );
   }
-  return <Nested title={label}>{body}</Nested>;
+  return <Nested title={hint ? <span className="flex items-center gap-1">{t(label)}{hint}</span> : label}>{body}</Nested>;
 }

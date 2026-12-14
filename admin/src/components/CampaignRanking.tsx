@@ -32,7 +32,7 @@ export function CampaignRanking({ rows, limit = 8 }: { rows: RankInput[]; limit?
             <p className="tnum mt-0.5 text-xs text-muted">
               {r.goal !== "lead"
                 ? [r.cost == null ? "Nothing delivered yet" : `${GOAL_LABEL[r.goal]} ${fmtRp(r.cost)}`, pct(r.ratio)].filter(Boolean).join(" · ")
-                : r.cpl == null ? "No leads yet" : [`Cost / lead ${fmtRp(r.cpl)}`, `${fmtNum(r.leads)} leads`, pct(r.ratio)].filter(Boolean).join(" · ")}
+                : r.cpl == null ? "No leads yet" : [`CPL ${fmtRp(r.cpl)}`, `${fmtNum(r.leads)} leads`, pct(r.ratio)].filter(Boolean).join(" · ")}
             </p>
           </li>
         ))}
