@@ -14,9 +14,9 @@ export function JargonHint({ term }: { term: string }) {
           back with a negative margin so the row does not grow; only the 16px circle inside is drawn. */}
       <PopoverTrigger
         aria-label={`${term}: ${t("What does this mean?")}`}
-        className="inline-flex size-4 shrink-0 items-center justify-center rounded-full text-muted outline-none hover:text-ink max-lg:-m-3.5 focus-visible:[&>span]:ring-2 focus-visible:[&>span]:ring-ring"
+        className="inline-flex size-4 shrink-0 items-center justify-center rounded-full text-muted outline-none hover:text-ink max-lg:-m-3 focus-visible:[&>span]:ring-2 focus-visible:[&>span]:ring-ring"
       >
-        <span aria-hidden="true" className="inline-flex size-4 items-center justify-center rounded-full border border-border text-[10px] font-semibold leading-none">i</span>
+        <span aria-hidden="true" className="inline-flex size-4 items-center justify-center rounded-full border border-border text-xs font-semibold leading-none">i</span>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-64 text-xs font-normal normal-case tracking-normal text-ink">
         <p><b className="font-semibold">{term}</b>. {t(text)}</p>

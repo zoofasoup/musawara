@@ -19,7 +19,7 @@ export const ROLE_LOOK: Record<AnyRole, { icon: IconName; soft: string; dot: str
 export function RolePill({ role, size = "default", children }: { role: AnyRole | null | undefined; size?: "sm" | "default"; children?: ReactNode }) {
   const look = role ? ROLE_LOOK[role] : null;
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-xl font-semibold", size === "sm" ? "px-2.5 py-0.5 text-[11px]" : "min-h-7 px-3 py-1 text-xs", look?.soft ?? "bg-surface3 text-muted")}>
+    <span className={cn("inline-flex items-center gap-1 rounded-xl font-semibold", size === "sm" ? "px-2 py-0.5 text-xs" : "min-h-7 px-3 py-1 text-xs", look?.soft ?? "bg-surface3 text-muted")}>
       <Icon name={look?.icon ?? "user"} className={size === "sm" ? "h-3 w-3" : "h-3.5 w-3.5"} />
       {children ?? look?.label ?? "No role"}
     </span>

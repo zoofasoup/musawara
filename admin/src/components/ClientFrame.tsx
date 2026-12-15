@@ -28,7 +28,7 @@ type Tab = { to: string; label: string; icon?: IconName; end?: boolean; badge?: 
 
 function Badge({ tab }: { tab: Tab }) {
   if (!tab.badge) return null;
-  return <span className={`tnum rounded-full px-1.5 text-[11px] font-semibold ${tab.tone === "crit" ? TONE.crit.soft : TONE.accent.soft}`}>{tab.badge}</span>;
+  return <span className={`tnum rounded-full px-1 text-xs font-semibold ${tab.tone === "crit" ? TONE.crit.soft : TONE.accent.soft}`}>{tab.badge}</span>;
 }
 
 export function ClientFrame() {
@@ -91,8 +91,11 @@ export function ClientFrame() {
     <ClientScopeOverride clientId={clientId}>
       <div style={{ ["--accent" as any]: accent }}>
         <div ref={top} aria-hidden className="h-px -mt-px" />
-        <div className={`sticky top-[3.75rem] z-20 -mx-4 -mt-3 mb-2 flex items-center gap-3 px-4 py-3 transition-[background-color,box-shadow] duration-200 md:top-0 md:-mx-6 md:-mt-1 md:justify-between md:px-6 print:static ${frozen ? "bg-bg/85 shadow-[0_8px_20px_-14px_rgba(20,24,36,0.35)] backdrop-blur-xl md:rounded-b-2xl" : ""}`}>
-          <PillNav label="Client menu" pinned={false} className="min-w-0 flex-1 md:flex-initial">
+        {/* The overview has no title of its own, so the client name is its h1; every other tab brings its own (PageHeader). */}
+        {meta.data && (pathname.replace(/\/$/, "") === `/c/${clientId}` ? <h1 className="sr-only">{meta.data.client.name}</h1> : <span className="sr-only">{meta.data.client.name}</span>)}
+        {/* tablet and up: the client's pages are the sub menu of Overview in the sidebar, so this bar is for phones only */}
+        <div className={`md:hidden sticky top-[3.75rem] z-20 -mx-4 -mt-3 mb-2 flex items-center gap-3 px-4 py-3 transition-[background-color,box-shadow] duration-200 print:static ${frozen ? "bg-bg/85 shadow-[0_8px_20px_-14px_rgba(24,24,24,0.35)] backdrop-blur-xl md:rounded-b-2xl" : ""}`}>
+          <PillNav label="Client menu" pinned={false} className="min-w-0 flex-1">
             {tabs.map((t) => (
               <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => pillTabCls(isActive)}>
                 {t.icon && <Icon name={t.icon} className="hidden h-4 w-4 sm:block" />}
@@ -119,15 +122,16 @@ export function ClientFrame() {
           </PillNav>
           {meta.data ? (
             <>
-              {/* The overview has no title of its own, so the client name is its h1; every other tab brings its own (PageHeader). */}
-              {pathname.replace(/\/$/, "") === `/c/${clientId}` ? <h1 className="sr-only">{meta.data.client.name}</h1> : <span className="sr-only">{meta.data.client.name}</span>}
-              <ClientSwitcher
-                current={{ ...meta.data.client, brand_color: accent }}
-                subtitle={`${lastSync ? `${tr("Updated")} ${fmtDateTime(lastSync)}` : tr("Not synced yet")} · ${meta.data.accounts.length} ${tr(meta.data.accounts.length === 1 ? "account" : "accounts")}`}
-              />
+              {/* tablet and up: the client picker is in the top bar; on a phone the top bar is the slim header, so it stays here */}
+              <div className="md:hidden">
+                <ClientSwitcher
+                  current={{ ...meta.data.client, brand_color: accent }}
+                  subtitle={`${lastSync ? `${tr("Updated")} ${fmtDateTime(lastSync)}` : tr("Not synced yet")} · ${meta.data.accounts.length} ${tr(meta.data.accounts.length === 1 ? "account" : "accounts")}`}
+                />
+              </div>
             </>
           ) : (
-            <div className="h-11 w-14 shrink-0 rounded-2xl skeleton md:w-64" />
+            <div className="h-11 w-14 shrink-0 rounded-2xl skeleton md:hidden" />
           )}
         </div>
 

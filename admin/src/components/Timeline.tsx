@@ -70,7 +70,7 @@ export function Timeline<T>({ items, getId, getLabel, getStart, getEnd, barClass
     <div className="space-y-2">
       <div className="overflow-x-auto rounded-2xl border border-border/70 bg-surface shadow-[var(--shadow-soft)]">
         <div className="relative" style={{ width: `${days * WIDTH + 160}px` }}>
-          <div className="sticky top-0 flex h-7 border-b border-border/70 bg-surface2 text-[11px] text-muted" aria-hidden="true">
+          <div className="sticky top-0 flex h-7 border-b border-border/70 bg-surface2 text-xs text-muted" aria-hidden="true">
             <div className="w-40 shrink-0 px-3 leading-7">{t("Task")}</div>
             <div className="relative flex-1">{weeks.map((w) => <span key={w.at} className="absolute top-0 leading-7" style={{ left: w.at * WIDTH + 4 }}>{w.label}</span>)}</div>
           </div>

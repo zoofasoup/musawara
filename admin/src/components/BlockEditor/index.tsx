@@ -198,7 +198,7 @@ export default function BlockEditor({ value, onSave, placeholder, label, people 
       <Plate editor={editor} onValueChange={changed}>
         <div className="relative pl-8">
           <PlateContent
-            className="block-editor min-h-40 text-[15px] leading-7 text-ink"
+            className="block-editor min-h-40 text-base leading-7 text-ink"
             placeholder={placeholder}
             aria-label={label}
             onBlur={() => void flush()}

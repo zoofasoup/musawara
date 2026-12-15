@@ -173,11 +173,11 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
     <div
       data-slot="data-grid-pagination"
       className={cn(
-        "flex grow flex-col flex-wrap items-center justify-between gap-2.5 py-2.5 sm:flex-row sm:py-0",
+        "flex grow flex-col flex-wrap items-center justify-between gap-2 py-2 sm:flex-row sm:py-0",
         mergedProps.className
       )}
     >
-      <div className="order-2 flex flex-wrap items-center gap-x-2.5 pb-2.5 sm:order-1 sm:pb-0">
+      <div className="order-2 flex flex-wrap items-center gap-x-2 pb-2 sm:order-1 sm:pb-0">
         {isLoading ? (
           mergedProps.sizesSkeleton
         ) : (
@@ -218,7 +218,7 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
           </>
         )}
       </div>
-      <div className="order-1 flex flex-col items-center justify-center gap-2.5 pt-2.5 sm:order-2 sm:flex-row sm:justify-end sm:pt-0">
+      <div className="order-1 flex flex-col items-center justify-center gap-2 pt-2 sm:order-2 sm:flex-row sm:justify-end sm:pt-0">
         {isLoading ? (
           mergedProps.infoSkeleton
         ) : (
@@ -253,7 +253,7 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
                       }
                       className={cn(
                         PAGE_BUTTON_WIDTH_CLASS,
-                        "px-1.5 text-sm",
+                        "px-1 text-sm",
                         "text-muted-foreground",
                         {
                           "bg-accent text-accent-foreground":

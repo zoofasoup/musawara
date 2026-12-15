@@ -79,7 +79,7 @@ export const ID: Record<string, string> = {
   "Request changes": "Minta perubahan", "Sync now": "Sinkron sekarang", "Syncing…": "Menyinkron…", Search: "Cari", All: "Semua", Dismiss: "Tutup", Copy: "Salin", Copied: "Tersalin",
   Next: "Lanjut", Back: "Kembali", Retry: "Ulangi", Send: "Kirim", Update: "Terapkan", Apply: "Terapkan", Today: "Hari ini", Yes: "Ya", No: "Tidak",
   // states
-  "Something went wrong": "Terjadi kesalahan", "Nothing here yet": "Belum ada apa-apa", "No clients yet": "Belum ada klien", "Add your first client in Settings.": "Tambahkan klien pertamamu di Pengaturan.",
+  "No access": "Tidak ada akses", "You do not have access to this. Ask an Owner if you need it.": "Kamu tidak punya akses ke sini. Minta Owner kalau perlu.", "Something went wrong": "Terjadi kesalahan", "Nothing here yet": "Belum ada apa-apa", "No clients yet": "Belum ada klien", "Add your first client in Settings.": "Tambahkan klien pertamamu di Pengaturan.",
   "No clients match.": "Tidak ada klien yang cocok.", "No data in this date range": "Tidak ada data di rentang tanggal ini", "No alerts": "Tidak ada peringatan", "Nothing open": "Tidak ada yang terbuka",
   "Numbers appear after the first sync.": "Angka muncul setelah sinkron pertama.", "Anomaly detection runs after every sync.": "Deteksi anomali berjalan setiap selesai sinkron.",
   // overview and clients
@@ -111,6 +111,11 @@ export const ID: Record<string, string> = {
   Calendar: "Kalender", Month: "Bulan", Week: "Minggu", Draft: "Draf", Scheduled: "Terjadwal", Published: "Terbit", Failed: "Gagal",
   Connected: "Terhubung", "Not connected": "Belum terhubung", Online: "Aktif", "In progress": "Berjalan", Winner: "Menang", Weak: "Lemah", Winning: "Menang", "On par": "Sebanding", Watch: "Awasi", "No leads": "Tanpa lead",
   Language: "Bahasa", "Switch language": "Ganti bahasa",
+  Notifications: "Notifikasi", "No open alerts. All clear.": "Tidak ada peringatan terbuka. Semua aman.", "more, shown on Home": "lagi, lihat di Beranda",
+  Due: "Tenggat", Assigned: "Ditugaskan", Unassigned: "Belum ada PIC",
+  "Start copy": "Mulai copy", "Ready to edit": "Siap diedit", "Start editing": "Mulai edit", Schedule: "Jadwalkan", "Mark posted": "Tandai tayang", "Back to Ready to Post": "Kembali ke Ready to Post",
+  "Previous card": "Kartu sebelumnya", "Next card": "Kartu berikutnya", "Open full page": "Buka halaman penuh", "Link copied": "Link tersalin", "Files and links": "File dan link", Actions: "Aksi", Details: "Detail", "Target post": "Target tayang",
+  "Expand sidebar": "Buka sidebar", "Collapse sidebar": "Ciutkan sidebar",
   // CRM: number settings (limit, greeting, away, export)
   "This CRM connects to WhatsApp the way WhatsApp Web does, not through Meta's official API. WhatsApp can limit or block any number at any time, especially after messages to people who do not know the business or after spam reports. The daily limit lowers that risk but cannot remove it, and a blocked number and its chats may not come back.": "CRM ini terhubung ke WhatsApp seperti WhatsApp Web, bukan lewat API resmi Meta. WhatsApp bisa membatasi atau memblokir nomor kapan saja, terutama setelah pesan ke orang yang tidak mengenal bisnis Anda atau setelah dilaporkan sebagai spam. Batas harian mengurangi risiko itu tetapi tidak menghilangkannya, dan nomor yang diblokir beserta chatnya mungkin tidak kembali.",
   "WhatsApp can block a number": "WhatsApp bisa memblokir nomor",
@@ -179,7 +184,7 @@ export const ID: Record<string, string> = {
   "Not in contacts": "Belum jadi kontak",
   "{n} of {all} conversations": "{n} dari {all} percakapan",
   "No conversation matches.": "Tidak ada percakapan yang cocok.",
-  "Clear filters": "Hapus saringan",
+  "Clear filters": "Hapus saringan", "Pick a date": "Pilih tanggal", "to move": "pindah", "to open": "buka", Clear: "Hapus", Rejected: "Ditolak", "to check": "perlu dicek", "Show rows": "Tampilkan baris",
   "You": "Anda",
   "unread": "belum dibaca",
   "Unread": "Belum dibaca",
@@ -434,6 +439,13 @@ export const ID: Record<string, string> = {
   "Creative fatigue": "Kreatif jenuh",
   "Zero results": "Tanpa hasil",
   "Sync failure": "Sinkron gagal",
+  // Appearance (Profile): light, dark or follow the device.
+  "Appearance": "Tampilan",
+  "Theme": "Tema",
+  "Light": "Terang",
+  "Dark": "Gelap",
+  "System": "Sistem",
+  "System follows the light or dark setting of this device. Saved in this browser.": "Sistem mengikuti pengaturan terang atau gelap perangkat ini. Disimpan di browser ini.",
 };
 
 export const DICT: Record<Lang, Record<string, string>> = { en: {}, id: ID };

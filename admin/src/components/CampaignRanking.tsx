@@ -39,7 +39,7 @@ export function CampaignRanking({ rows, limit = 8 }: { rows: RankInput[]; limit?
       </ul>
       {typical != null && <p className="mt-3 text-xs text-muted">Typical cost per lead for this client: <span className="tnum text-ink2">{fmtRp(typical)}</span>. Each campaign is compared with others of the same goal (at least three): winning is 20% or more below typical, weak 50% or more above.</p>}
       {hint && (
-        <p className="mt-3 rounded-2xl bg-[color-mix(in_srgb,var(--accent)_10%,white)] px-4 py-3 text-sm text-ink">
+        <p className="mt-3 rounded-2xl bg-[color-mix(in_srgb,var(--accent)_10%,var(--color-surface))] px-4 py-3 text-sm text-ink">
           Consider moving budget from <b>{hint.from.name}</b> ({hint.from.cpl ? fmtRp(hint.from.cpl) : "no leads"} per lead) to <b>{hint.to.name}</b> ({fmtRp(hint.to.cpl)} per lead).
         </p>
       )}

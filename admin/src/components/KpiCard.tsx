@@ -3,6 +3,12 @@ import { Nested } from "./kit";
 import { useT } from "../context/LangContext";
 import { JargonHint } from "./JargonHint";
 import { jargonFor } from "../lib/jargon";
+import { Icon, type IconName } from "./icons";
+
+/** A small glyph per kind of number, so a row of cards can be told apart at a glance. Labels with no entry stay text only. */
+const GLYPH: Record<string, IconName> = {
+  "Total spend": "spend", "Ad spend": "spend", Spend: "spend", Leads: "users", Purchases: "tag", Sales: "tag", ROAS: "chart", CPA: "chart", CPL: "chart", "Open alerts": "alert", Reach: "eye", Clicks: "link",
+};
 
 export function KpiCard({
   label,
@@ -39,8 +45,10 @@ export function KpiCard({
 }) {
   const t = useT();
   // Terms like CPA or ROAS get a tap-to-open plain explanation, for the team and the client portal alike.
+  const glyph = GLYPH[label];
   const hint = jargonFor(label) ? <JargonHint term={label} /> : null;
-  const box = "border-b border-r border-border bg-surface px-3.5 py-3";
+  const named = (translate: boolean) => glyph ? <span className="flex items-center gap-1"><Icon name={glyph} className="h-3.5 w-3.5 shrink-0" />{translate ? t(label) : label}{hint}</span> : null;
+  const box = "border-b border-r border-border bg-surface px-3 py-3";
   const body = loading ? (
     <>
       <Skeleton className="h-6 w-24" />
@@ -66,7 +74,7 @@ export function KpiCard({
   if (bare) {
     return (
       <div className="min-w-0">
-        <p className="mb-1 flex items-center gap-1 text-xs font-medium text-muted">{label}{hint}</p>
+        <p className="mb-1 flex items-center gap-1 text-xs font-medium text-muted">{named(false) ?? <>{label}{hint}</>}</p>
         {body}
       </div>
     );
@@ -80,5 +88,5 @@ export function KpiCard({
       </div>
     );
   }
-  return <Nested title={hint ? <span className="flex items-center gap-1">{t(label)}{hint}</span> : label}>{body}</Nested>;
+  return <Nested title={named(true) ?? (hint ? <span className="flex items-center gap-1">{t(label)}{hint}</span> : label)}>{body}</Nested>;
 }

@@ -29,7 +29,7 @@ export function HatchBars({ days }: { days: DayPoint[] }) {
               if (!active || !payload?.length) return null;
               const p = payload[0].payload as DayPoint;
               return (
-                <div className="rounded-xl bg-ink px-3 py-2 text-xs text-white shadow-panel">
+                <div className="rounded-xl bg-tip px-3 py-2 text-xs text-on-tip shadow-panel">
                   <p className="opacity-70">{fmtDayFull(p.date)}</p>
                   <p className="tnum font-semibold">{fmtRp(p.value)}</p>
                 </div>

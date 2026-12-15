@@ -185,7 +185,7 @@ export function EntityTable({ clientId, from, to, compare, bare }: { clientId: n
               <span className="w-4 shrink-0" />
             )}
             <div className="min-w-0">
-              <p className={`truncate text-[13px] text-ink ${level === "campaign" ? "font-medium" : ""}`} title={e.name ?? e.entity_id}>{e.name ?? e.entity_id}</p>
+              <p className={`truncate text-sm text-ink ${level === "campaign" ? "font-medium" : ""}`} title={e.name ?? e.entity_id}>{e.name ?? e.entity_id}</p>
               {level === "campaign" && e.objective && <p className="truncate text-xs uppercase tracking-wide text-muted">{e.objective.replace(/^OUTCOME_/, "")}</p>}
               <div className="mt-1 md:hidden"><StatusBadge status={e.effective_status ?? e.status} /></div>
             </div>
@@ -194,7 +194,7 @@ export function EntityTable({ clientId, from, to, compare, bare }: { clientId: n
       },
     },
     { key: "delivery", header: "Delivery", hideBelow: "md", cell: ({ e }) => <StatusBadge status={e.effective_status ?? e.status} /> },
-    { key: "budget", header: "Budget", numeric: true, hideBelow: "xl", className: "text-[12px] text-ink2", cell: ({ e, level }) => budgetText(e, level) },
+    { key: "budget", header: "Budget", numeric: true, hideBelow: "xl", className: "text-xs text-ink2", cell: ({ e, level }) => budgetText(e, level) },
     { key: "spend", header: "Spend", numeric: true, sortable: true, total: fmtRp(total.spend), cell: ({ e }) => fmtRp(e.spend) },
     { key: "leads", header: "Leads", numeric: true, sortable: true, total: fmtNum(total.leads), cell: ({ e }) => fmtNum(e.leads) },
     {
@@ -203,7 +203,7 @@ export function EntityTable({ clientId, from, to, compare, bare }: { clientId: n
       numeric: true,
       sortable: true,
       total: fmtRp(total.cpl),
-      cell: ({ e }) => <>{fmtRp(e.cpl)}<Delta current={e.cpl} previous={e.previous.cpl} direction="lower-better" className="ml-1.5" /></>,
+      cell: ({ e }) => <>{fmtRp(e.cpl)}<Delta current={e.cpl} previous={e.previous.cpl} direction="lower-better" className="ml-1" /></>,
     },
     { key: "link_clicks", header: "Link clicks", numeric: true, sortable: true, hideBelow: "lg", className: "text-ink2", total: fmtNum(total.link_clicks), cell: ({ e }) => fmtNum(e.link_clicks) },
     { key: "cpc", header: "CPC", numeric: true, sortable: true, hideBelow: "lg", className: "text-ink2", total: fmtRp(total.cpc), cell: ({ e }) => fmtRp(cpcOf(e)) },
@@ -221,7 +221,7 @@ export function EntityTable({ clientId, from, to, compare, bare }: { clientId: n
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by name"
           aria-label="Search campaigns"
-          className="min-h-11 min-w-0 flex-1 rounded-full border border-border2 bg-surface px-3 text-xs text-ink placeholder:text-muted lg:min-h-8 sm:max-w-[16rem]"
+          className="min-w-0 flex-1 sm:max-w-[16rem]"
         />
       </div>
 

@@ -42,7 +42,7 @@ export function Picker({ items, value, onChange, multiple = true, label, searchP
   let lastGroup: string | undefined
   return (
     <Popover open={open} onOpenChange={(o) => { setOpen(o); if (o) { setQ(""); setActive(0) } }}>
-      <PopoverTrigger aria-label={label} className={cn("press inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface px-3 text-sm text-ink hover:bg-surface2 md:min-h-9", triggerClassName)}>
+      <PopoverTrigger aria-label={label} className={cn("press inline-flex min-h-11 items-center gap-1 rounded-xl border border-border bg-surface px-3 text-sm text-ink hover:bg-surface2 md:min-h-9", triggerClassName)}>
         {children}
       </PopoverTrigger>
       <PopoverContent align={align} className="w-80 max-w-[92vw] gap-0 rounded-2xl p-0">
@@ -56,7 +56,7 @@ export function Picker({ items, value, onChange, multiple = true, label, searchP
           onChange={(e) => { setQ(e.target.value); setActive(0) }}
           onKeyDown={onKey}
           placeholder={searchPlaceholder}
-          className="min-h-11 w-full rounded-t-2xl border-b border-border bg-transparent px-3 text-sm outline-none placeholder:text-muted"
+          className="min-h-11 md:min-h-8 w-full rounded-t-2xl border-b border-border bg-transparent px-3 text-sm outline-none placeholder:text-muted"
         />
         <ul id={listId} role="listbox" aria-multiselectable={multiple} className="max-h-72 overflow-y-auto p-1">
           {shown.length === 0 && <li className="px-3 py-3 text-sm text-muted">{emptyText}</li>}
@@ -66,13 +66,13 @@ export function Picker({ items, value, onChange, multiple = true, label, searchP
             lastGroup = i.group
             return (
               <React.Fragment key={i.value}>
-                {head && <li role="presentation" className="px-3 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wide text-muted">{head}</li>}
+                {head && <li role="presentation" className="px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-wide text-muted">{head}</li>}
                 <li
                   role="option"
                   aria-selected={on}
                   onMouseDown={(e) => { e.preventDefault(); pick(i) }}
                   onMouseEnter={() => setActive(idx)}
-                  className={cn("flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3 py-1.5 text-sm md:min-h-9", idx === active && "bg-surface2")}
+                  className={cn("flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3 py-1 text-sm md:min-h-9", idx === active && "bg-surface2")}
                 >
                   {multiple && <span className={cn("inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border", on ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]" : "border-border")}>{on && <Check className="h-3 w-3" aria-hidden />}</span>}
                   <span className="min-w-0 flex-1">

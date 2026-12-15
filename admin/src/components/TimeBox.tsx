@@ -55,7 +55,7 @@ export function TimeBox({ taskId, onChange }: { taskId: number; onChange?: () =>
       {entries.length > 0 && (
         <ul className="divide-y divide-border/70 rounded-xl bg-surface2/60 text-sm">
           {entries.slice(0, 8).map((e) => (
-            <li key={e.id} className="flex items-center gap-2 px-3 py-1.5">
+            <li key={e.id} className="flex items-center gap-2 px-3 py-1">
               <span className="tnum w-14 shrink-0 text-ink">{fmtMinutes(e.minutes)}</span>
               <span className="min-w-0 flex-1 truncate text-xs text-ink2">{e.user_name} · {e.day}{e.note ? ` · ${e.note}` : ""}</span>
               {(e.user_id === user?.id || user?.staff_role === "owner") && <ConfirmBtn label={t("Delete")} confirmLabel={t("Delete entry")} icon="trash" onConfirm={() => void act(() => api(`/admin/time/${e.id}`, { method: "DELETE" }))} />}

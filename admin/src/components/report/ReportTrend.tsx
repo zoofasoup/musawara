@@ -20,9 +20,9 @@ export function ReportTrend({ trend, resultLabel, showCompare }: { trend: Trend;
   return (
     <Card className="p-4">
       <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink2">
-        <span className="inline-flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: "var(--accent)" }} />Spend</span>
-        <span className="inline-flex items-center gap-1.5"><span className="inline-block h-0.5 w-3.5 rounded" style={{ background: LINE }} />{resultLabel}</span>
-        {hasPrev && <span className="inline-flex items-center gap-1.5"><span className="inline-block w-3.5 border-t-2 border-dashed border-ink2" />Spend, previous period</span>}
+        <span className="inline-flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: "var(--accent)" }} />Spend</span>
+        <span className="inline-flex items-center gap-1"><span className="inline-block h-0.5 w-3.5 rounded" style={{ background: LINE }} />{resultLabel}</span>
+        {hasPrev && <span className="inline-flex items-center gap-1"><span className="inline-block w-3.5 border-t-2 border-dashed border-ink2" />Spend, previous period</span>}
       </div>
       <div className="h-56 w-full sm:h-64" role="img" aria-label={`Spend and ${resultLabel} over the period`}>
         <ResponsiveContainer>

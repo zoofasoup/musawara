@@ -62,7 +62,7 @@ export function CreativeQuadrant({ ads, onSelect }: { ads: Creative[]; onSelect?
                 if (!active || !payload?.length) return null;
                 const a = payload[0].payload as P;
                 return (
-                  <div className="max-w-56 rounded-xl bg-ink px-3 py-2 text-xs text-white shadow-panel">
+                  <div className="max-w-56 rounded-xl bg-tip px-3 py-2 text-xs text-on-tip shadow-panel">
                     <p className="font-semibold">{a.name ?? a.entity_id}</p>
                     <p className="tnum opacity-80">Spend {fmtRp(a.spend)}</p>
                     <p className="tnum opacity-80">{a.noLeads ? "No leads yet" : `Cost / lead ${fmtRp(a.cpl)} · ${fmtNum(a.leads)} leads`}</p>
@@ -75,7 +75,7 @@ export function CreativeQuadrant({ ads, onSelect }: { ads: Creative[]; onSelect?
           </ScatterChart>
         </ResponsiveContainer>
         {/* the four corners say what to do; kept out of the way of the dots */}
-        <div className="pointer-events-none absolute inset-0 pl-[3.2rem] pr-3 pb-8 pt-2 text-[11px] font-semibold">
+        <div className="pointer-events-none absolute inset-0 pl-[3.2rem] pr-3 pb-8 pt-2 text-xs font-semibold">
           <div className="relative h-full w-full">
             <span className="absolute left-1 top-0 text-muted">Test or drop</span>
             <span className="absolute right-1 top-0 text-crit">Burning money</span>
@@ -86,9 +86,9 @@ export function CreativeQuadrant({ ads, onSelect }: { ads: Creative[]; onSelect?
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink2">
         {(["winner", "ok", "weak", "fatigued", "low_data"] as const).map((v) => (
-          <span key={v} className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: COLOR[v] }} />{NAME[v]}</span>
+          <span key={v} className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full" style={{ background: COLOR[v] }} />{NAME[v]}</span>
         ))}
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full border-2 border-dashed border-ink2" />No leads</span>
+        <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full border-2 border-dashed border-ink2" />No leads</span>
         <span className="text-muted">Dot size = leads. Dashed lines = this client's typical spend and cost per lead. {note}</span>
       </div>
     </div>

@@ -48,10 +48,10 @@ export function MetricTrend({ days, compare, metrics = METRICS }: { days: Point[
               role="tab"
               aria-selected={on}
               onClick={() => setKey(x.key)}
-              className={`min-w-0 rounded-2xl border px-3 py-2.5 text-left transition-colors ${on ? "border-transparent bg-surface2 shadow-[inset_0_0_0_1.5px_var(--tab-color)]" : "border-border/70 hover:bg-surface2/60"}`}
+              className={`min-w-0 rounded-2xl border px-3 py-2 text-left transition-colors ${on ? "border-transparent bg-surface2 shadow-[inset_0_0_0_1.5px_var(--tab-color)]" : "border-border/70 hover:bg-surface2/60"}`}
               style={{ ["--tab-color" as any]: x.color }}
             >
-              <span className="flex items-center gap-1.5 text-xs text-muted">
+              <span className="flex items-center gap-1 text-xs text-muted">
                 <span className="inline-block h-2 w-2 rounded-full" style={{ background: x.color }} />
                 {x.label}
               </span>
@@ -83,7 +83,7 @@ export function MetricTrend({ days, compare, metrics = METRICS }: { days: Point[
                 if (!active || !payload?.length) return null;
                 const p = payload[0].payload as (typeof data)[number];
                 return (
-                  <div className="rounded-xl bg-ink px-3 py-2 text-xs text-white shadow-panel">
+                  <div className="rounded-xl bg-tip px-3 py-2 text-xs text-on-tip shadow-panel">
                     <p className="opacity-70">{fmtDayFull(p.date)}</p>
                     <p className="tnum font-semibold">{m.label}: {m.fmt(p.value)}</p>
                     {p.prev != null && <p className="tnum opacity-70">{p.prevDate ? fmtDayFull(p.prevDate) : "Compared"}: {m.fmt(p.prev)}</p>}
@@ -91,7 +91,7 @@ export function MetricTrend({ days, compare, metrics = METRICS }: { days: Point[
                 );
               }}
             />
-            <Bar dataKey="value" fill={`color-mix(in srgb, ${m.color} 38%, white)`} radius={[6, 6, 6, 6]} maxBarSize={28} activeBar={{ fill: m.color }} isAnimationActive={false} />
+            <Bar dataKey="value" fill={`color-mix(in srgb, ${m.color} 38%, var(--color-surface))`} radius={[6, 6, 6, 6]} maxBarSize={28} activeBar={{ fill: m.color }} isAnimationActive={false} />
             {hasCompare && <Line dataKey="prev" stroke="var(--color-ink2)" strokeWidth={1.5} strokeDasharray="4 4" dot={false} isAnimationActive={false} />}
           </ComposedChart>
         </ResponsiveContainer>

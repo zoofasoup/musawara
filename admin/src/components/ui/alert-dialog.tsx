@@ -28,7 +28,7 @@ function AlertDialogOverlay({
     <AlertDialogPrimitive.Backdrop
       data-slot="alert-dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-[fade-in_180ms_ease-out] data-closed:animate-[fade-out_120ms_ease-in_forwards]",
+        "fixed inset-0 isolate z-50 bg-black/10 duration-100 dark:bg-black/45 supports-backdrop-filter:backdrop-blur-xs data-open:animate-[fade-in_180ms_ease-out] data-closed:animate-[fade-out_120ms_ease-in_forwards]",
         className
       )}
       {...props}
@@ -50,7 +50,7 @@ function AlertDialogContent({
         data-slot="alert-dialog-content"
         data-size={size}
         className={cn(
-          "group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 gap-5 rounded-3xl border border-white/80 bg-white/90 p-6 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_28px_70px_-16px_rgba(20,24,36,0.4)] backdrop-blur-2xl outline-none data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-sm data-open:animate-[pop-in_260ms_var(--ease-spring)] data-closed:animate-[pop-out_140ms_ease-in_forwards] data-closed:overflow-hidden",
+          "group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 gap-5 rounded-3xl border border-rim/80 bg-glass/90 p-6 text-ink shadow-[inset_0_1px_0_var(--glass-hi),0_28px_70px_-16px_rgba(24,24,24,0.4)] backdrop-blur-2xl outline-none data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-sm data-open:animate-[pop-in_260ms_var(--ease-spring)] data-closed:animate-[pop-out_140ms_ease-in_forwards] data-closed:overflow-hidden",
           className
         )}
         {...props}
@@ -67,7 +67,7 @@ function AlertDialogHeader({
     <div
       data-slot="alert-dialog-header"
       className={cn(
-        "grid grid-rows-[auto_1fr] place-items-center gap-1.5 text-center has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-4 sm:group-data-[size=default]/alert-dialog-content:place-items-start sm:group-data-[size=default]/alert-dialog-content:text-left sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]",
+        "grid grid-rows-[auto_1fr] place-items-center gap-1 text-center has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-4 sm:group-data-[size=default]/alert-dialog-content:place-items-start sm:group-data-[size=default]/alert-dialog-content:text-left sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]",
         className
       )}
       {...props}

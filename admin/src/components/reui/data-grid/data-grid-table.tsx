@@ -45,7 +45,7 @@ const headerCellSpacingVariants = ({ size }: { size?: "dense" | "default" }) =>
   size === "dense" ? "px-2 h-8" : "px-3"
 
 const bodyCellSpacingVariants = ({ size }: { size?: "dense" | "default" }) =>
-  size === "dense" ? "px-2 py-1.5" : "px-3 py-2"
+  size === "dense" ? "px-2 py-1" : "px-3 py-2"
 
 // The truncation wrapper used when cell selection is on: it consumes the
 // td padding with negative margins and restores it as its own, so its
@@ -57,11 +57,11 @@ const bodyCellTruncateWrapVariants = ({
   size?: "dense" | "default"
 }) =>
   size === "dense"
-    ? "-mx-2 -my-1.5 truncate px-2 py-1.5"
+    ? "-mx-2 -my-1 truncate px-2 py-1"
     : "-mx-3 -my-2 truncate px-3 py-2"
 
 const footerCellSpacingVariants = ({ size }: { size?: "dense" | "default" }) =>
-  size === "dense" ? "px-2 py-1.5" : "px-3 py-2"
+  size === "dense" ? "px-2 py-1" : "px-3 py-2"
 
 function getPinningStyles<TData extends object>(
   column: Column<DataGridFeatures, TData, unknown>
@@ -1917,7 +1917,7 @@ function DataGridTableFootRow({ children }: { children: ReactNode }) {
       data-slot="data-grid-table-foot-row"
       className={cn(
         props.tableLayout?.footerBackground &&
-          "bg-muted/40 dark:bg-[color:var(--data-grid-surface,var(--data-grid-card-surface,var(--background)))]",
+          "bg-muted/40",
         props.tableLayout?.rowBorder && footRowBottomBorderClasses,
         props.tableLayout?.cellBorder && "*:last:border-e-0",
         // The fill foot cell is the :last child, so the rule above only
@@ -1957,7 +1957,7 @@ function DataGridTableFootRowCell({
         "text-secondary-foreground/80 align-middle font-medium",
         spacing,
         props.tableLayout?.footerBackground &&
-          "bg-muted/40 dark:bg-[color:var(--data-grid-surface,var(--data-grid-card-surface,var(--background)))]",
+          "bg-muted/40",
         props.tableLayout?.cellBorder && "border-e",
         className
       )}
@@ -2149,11 +2149,11 @@ function DataGridTableBodyRow<TData extends object>({
           isRowPinned &&
           "bg-muted/30 hover:bg-muted/50",
         pinnedBoundary === "top" &&
-          "[&>td]:shadow-[0_2px_0_rgba(0,0,0,0.03)] dark:[&>td]:shadow-[0_2px_0_rgba(255,255,255,0.06)]",
+          "[&>td]:shadow-[0_2px_0_rgba(0,0,0,0.03)]",
         // A bottom-pinned row borders scrolled content along its TOP edge,
         // so its separator shadow casts upward.
         pinnedBoundary === "bottom" &&
-          "[&>td]:shadow-[0_-2px_0_rgba(0,0,0,0.03)] dark:[&>td]:shadow-[0_-2px_0_rgba(255,255,255,0.06)]",
+          "[&>td]:shadow-[0_-2px_0_rgba(0,0,0,0.03)]",
         props.tableLayout?.rowsPinnable &&
           isRowPinned &&
           props.tableClassNames?.rowPinned,

@@ -10,9 +10,9 @@ import { DateRangePicker } from "./DateRangePicker";
 export function RangeBar({ value, compare: withCompare = true }: { value: SharedRange; compare?: boolean }) {
   const { range, setRange, mode, setMode, custom, setCustom, compare } = value;
   return (
-    <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:justify-end md:gap-x-3 md:gap-y-1.5">
+    <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:justify-end md:gap-x-3 md:gap-y-1">
       <DateRangePicker value={range} onChange={setRange} />
-      {withCompare && <label className="flex items-center justify-between gap-2 text-xs text-muted md:justify-start md:gap-1.5">
+      {withCompare && <label className="flex items-center justify-between gap-2 text-xs text-muted md:justify-start md:gap-1">
         Compare
         <NativeSelect size="sm" value={mode} onChange={(e) => setMode(e.target.value as CompareMode)} aria-label="Compare to" className="flex-1 md:flex-none">
           <option value="prev">Previous period</option>

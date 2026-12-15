@@ -28,7 +28,7 @@ export type Column<T> = {
 const HIDE = { sm: "hidden sm:table-cell", md: "hidden md:table-cell", lg: "hidden lg:table-cell", xl: "hidden xl:table-cell" } as const;
 
 const cellCls = <T,>(c: Column<T>, compact?: boolean) =>
-  cn(compact ? "px-3 py-2.5" : "px-4 py-3", c.numeric && "tnum whitespace-nowrap text-right", c.hideBelow && HIDE[c.hideBelow], c.className);
+  cn(compact ? "px-3 py-1" : "px-3 py-2", c.numeric && "tnum whitespace-nowrap text-right", c.hideBelow && HIDE[c.hideBelow], c.className);
 
 /** One body row with the table's columns: DataTable draws its rows with it, and `subRows` uses it for child rows. */
 export function DataTableRow<T>({ columns, row, onClick, compact, className, style }: { columns: Column<T>[]; row: T; onClick?: () => void; compact?: boolean; className?: string; style?: CSSProperties }) {
@@ -69,7 +69,7 @@ export function DataTable<T>({ columns, rows, getKey, onRowClick, empty = "Nothi
                   key={c.key}
                   scope="col"
                   aria-sort={sortable ? (active ? (sort!.dir === 1 ? "ascending" : "descending") : "none") : undefined}
-                  className={cn(compact ? "px-3 py-2" : "px-4 py-2.5", "font-medium", c.numeric && "text-right", c.hideBelow && HIDE[c.hideBelow])}
+                  className={cn(compact ? "px-3 py-1" : "px-3 py-1", "font-medium", c.numeric && "text-right", c.hideBelow && HIDE[c.hideBelow])}
                 >
                   {sortable ? (
                     <Button variant="ghost" onClick={() => onSort(c.key)} className={cn("-mx-1 h-auto gap-1 px-1 py-0 text-xs font-medium hover:bg-transparent hover:text-ink2", active ? "text-ink2" : "text-muted")}>

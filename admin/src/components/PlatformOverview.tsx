@@ -114,7 +114,7 @@ export function PlatformOverview({ clientId, period, targetCpa, marginPct, reloa
 
       <Bento title="Spend and sales by platform" subtitle="In the chosen period">
         {data.ads.length || data.shop.length ? <SplitTable data={data} /> : <Empty title="No spend or sales in this period" />}
-        <div className="mt-3 space-y-1.5 text-xs text-muted">
+        <div className="mt-3 space-y-1 text-xs text-muted">
           <p>
             ROAS and CPA per platform use only what came from its ads: Shopee and TikTok report that themselves, Meta is the CS sheet (a minimum).
             Platforms can claim the same sale, so those are never added up. The total row uses every recorded sale.

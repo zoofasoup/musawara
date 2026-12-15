@@ -35,7 +35,7 @@ function Day({ ymd, inMonth, today, children }: { ymd: string; inMonth: boolean;
   const { setNodeRef, isOver } = useDroppable({ id: ymd });
   return (
     <div ref={setNodeRef} className={`min-h-20 min-w-0 rounded-xl p-1 ${inMonth ? "bg-surface2/70" : "bg-surface2/30"} ${isOver ? "ring-2 ring-[var(--accent)]/40" : ""}`}>
-      <span className={`tnum mb-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] ${today ? "bg-[var(--accent)] font-semibold text-white" : inMonth ? "text-ink2" : "text-muted"}`}>{Number(ymd.slice(8))}</span>
+      <span className={`tnum mb-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs ${today ? "bg-[var(--accent)] font-semibold text-on-accent" : inMonth ? "text-ink2" : "text-muted"}`}>{Number(ymd.slice(8))}</span>
       <div className="space-y-1">{children}</div>
     </div>
   );
@@ -70,7 +70,7 @@ export function MonthCalendar<T>({ items, getId, getDate, renderChip, onMove, st
         <Btn size="sm" tone="ghost" onClick={() => setYm(today.slice(0, 7))}>{t("Today")}</Btn>
       </div>
       <DndContext sensors={sensors} onDragEnd={end}>
-        <div className="grid grid-cols-7 gap-1 px-1 text-left text-[11px] text-muted" aria-hidden="true">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <span key={d}>{t(d)}</span>)}</div>
+        <div className="grid grid-cols-7 gap-1 px-1 text-left text-xs text-muted" aria-hidden="true">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <span key={d}>{t(d)}</span>)}</div>
         <div className="grid grid-cols-7 gap-1">
           {days.map((d) => (
             <Day key={d} ymd={d} inMonth={d.slice(0, 7) === ym} today={d === today}>

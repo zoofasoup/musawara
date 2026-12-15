@@ -37,7 +37,7 @@ export function BarList({ rows, money }: { rows: Array<{ label: string; count: n
   return (
     <Card className="divide-y divide-border">
       {rows.map((r) => (
-        <div key={r.label} className="px-3.5 py-2.5">
+        <div key={r.label} className="px-3 py-2">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3">
             <span className="min-w-0 text-sm text-ink">{r.label}</span>
             <span className="tnum text-xs text-ink2">
@@ -45,7 +45,7 @@ export function BarList({ rows, money }: { rows: Array<{ label: string; count: n
               {r.revenue != null && <> · {money(r.revenue)}</>}
             </span>
           </div>
-          <div className="mt-1.5 h-1.5 rounded-full bg-surface3" aria-hidden>
+          <div className="mt-1 h-1.5 rounded-full bg-surface3" aria-hidden>
             <div className="h-full rounded-full" style={{ width: `${(r.count / max) * 100}%`, background: "var(--accent)" }} />
           </div>
         </div>

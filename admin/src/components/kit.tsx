@@ -7,6 +7,7 @@ import { Icon, type IconName } from "./icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet as UiSheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { glassThickCls } from "../lib/glass";
@@ -48,8 +49,8 @@ export function Pill({
     <Badge
       variant="secondary"
       className={cn(
-        "gap-1.5 border-0 font-semibold shadow-none transition-colors",
-        size === "sm" ? "h-auto rounded-lg px-2.5 py-0.5 text-[11px]" : size === "lg" ? "h-auto min-h-9 rounded-2xl px-3.5 py-1 text-sm" : "h-auto min-h-7 rounded-xl px-3 py-1 text-xs",
+        "gap-1 border-0 font-semibold shadow-none transition-colors",
+        size === "sm" ? "h-auto rounded-lg px-2 py-0.5 text-xs" : size === "lg" ? "h-auto min-h-9 rounded-2xl px-3 py-1 text-sm" : "h-auto min-h-7 rounded-xl px-3 py-1 text-xs",
         TONE[tone].soft
       )}
     >
@@ -72,9 +73,9 @@ const BTN_VARIANT = { primary: "default", secondary: "outline", ghost: "ghost", 
 export type BtnSize = "default" | "sm" | "lg" | "icon";
 
 const BTN_SIZE_CLASSES: Record<BtnSize, string> = {
-  default: "h-auto min-h-11 md:min-h-10 px-4 text-sm rounded-2xl",
-  sm: "h-auto min-h-8 px-3 py-1 text-xs rounded-xl",
-  lg: "h-auto min-h-12 px-5 text-base rounded-2xl",
+  default: "h-auto min-h-11 md:min-h-8 px-3 text-sm rounded-xl",
+  sm: "h-auto min-h-8 md:min-h-7 px-2 py-0.5 text-xs rounded-lg",
+  lg: "h-auto min-h-12 md:min-h-9 px-4 text-sm rounded-xl",
   icon: "h-auto min-h-11 min-w-11 p-0 rounded-xl md:min-h-8 md:min-w-8",
 };
 
@@ -91,7 +92,7 @@ const flatPrimaryStyle = {
 
 const TONE_CLASSES = {
   // border-0 bg-clip-border to prevent the base <Button> from inserting a gap before boxShadow rings
-  primary: "border-0 bg-clip-border font-semibold text-white",
+  primary: "border-0 bg-clip-border font-semibold text-on-accent",
   secondary: "border-0 bg-surface text-ink2 shadow-[var(--shadow-soft)] hover:text-ink hover:shadow-[var(--shadow-panel)]",
   ghost: "border-0 bg-transparent text-ink2 hover:bg-surface3 hover:text-ink shadow-none",
   danger: "border-0 bg-surface text-crit shadow-[var(--shadow-soft)] hover:bg-crit/10 hover:shadow-[var(--shadow-panel)]",
@@ -230,13 +231,26 @@ function useSheetDrag(onDismiss: () => void) {
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const phone = useIsPhone();
   const { ref, handlers } = useSheetDrag(onClose);
+  // On a desktop screen it is a centred dialog over a light dim (the same look as the card peek), not a panel that slides in from
+  // the side: phones keep the bottom sheet you can drag down.
+  if (!phone) {
+    return (
+      <Dialog open onOpenChange={(open) => !open && onClose()}>
+        <DialogContent className="block max-h-[85dvh] overflow-y-auto sm:max-w-xl">
+          <DialogTitle className="sr-only">{title}</DialogTitle>
+          <DialogDescription className="sr-only">{title}</DialogDescription>
+          {children}
+        </DialogContent>
+      </Dialog>
+    );
+  }
   return (
     <UiSheet open onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         ref={ref}
         side={phone ? "bottom" : "right"}
         data-glass={phone ? "" : undefined}
-        className={cn("overflow-y-auto bg-background p-4", phone ? `max-h-[90dvh] rounded-t-[28px] pb-[max(1rem,env(safe-area-inset-bottom))] pt-6 ${glassThickCls}` : "sm:max-w-md")}
+        className={cn("overflow-y-auto bg-background p-4", phone ? `max-h-[90dvh] rounded-t-[18px] pb-[max(1rem,env(safe-area-inset-bottom))] pt-6 ${glassThickCls}` : "sm:max-w-md")}
       >
         {phone && (
           <div {...handlers} aria-hidden className="absolute inset-x-0 top-0 z-10 flex h-8 cursor-grab touch-none items-start justify-center pt-2 active:cursor-grabbing">
@@ -271,7 +285,7 @@ export function ConfirmBtn({ label, confirmLabel = "Tap again to confirm", icon 
     );
   }
   return (
-    <span className="inline-flex min-h-11 md:min-h-10 items-center gap-1.5 rounded-2xl bg-surface p-1 shadow-[var(--shadow-soft)]">
+    <span className="inline-flex min-h-11 md:min-h-8 items-center gap-1 rounded-2xl bg-surface p-1 shadow-[var(--shadow-soft)]">
       <Btn tone="danger" size="sm" className="rounded-xl" onClick={onConfirm}>
         {confirmLabel}
       </Btn>
@@ -299,7 +313,7 @@ export function CopyBtn({ text, label }: { text: string; label?: string }) {
         }
       }}
       className={cn(
-        "press inline-flex min-h-11 md:min-h-10 select-none items-center justify-center gap-2 rounded-2xl px-4 text-sm font-medium transition-[box-shadow,background-color,color] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40",
+        "press inline-flex min-h-11 md:min-h-8 select-none items-center justify-center gap-2 rounded-2xl px-4 text-sm font-medium transition-[box-shadow,background-color,color] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40",
         done
           ? `${TONE.good.soft} shadow-[var(--shadow-soft)]`
           : "bg-surface text-ink2 shadow-[var(--shadow-soft)] hover:text-ink hover:shadow-[var(--shadow-panel)]"
@@ -337,14 +351,14 @@ export function Section({
         <div className="flex min-w-0 items-center gap-3">
           <span
             className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-              done ? "bg-good/12 text-good" : "bg-[color-mix(in_srgb,var(--accent)_12%,white)] text-musawara-ink"
+              done ? "bg-good/12 text-good" : "bg-[color-mix(in_srgb,var(--accent)_12%,var(--color-surface))] text-musawara-ink"
             }`}
           >
             <Icon name={done ? "check" : icon} className="h-[18px] w-[18px]" />
           </span>
           <div className="min-w-0">
             <h2 className="text-base font-bold leading-tight text-ink">
-              <span className="mr-1.5 text-muted">{step}.</span>
+              <span className="mr-1 text-muted">{step}.</span>
               {t(title)}
             </h2>
             <p className="text-xs text-muted">{t(hint)}</p>
@@ -386,7 +400,7 @@ export function Bento({ title, subtitle, right, children, className = "" }: { ti
   const t = useT();
   const tr = (x: ReactNode) => (typeof x === "string" ? t(x) : x);
   return (
-    <section className={cn("min-w-0 rounded-3xl bg-surface p-5 shadow-[var(--shadow-soft)]", className)}>
+    <section className={cn("min-w-0 rounded-3xl bg-surface p-4 shadow-[var(--shadow-soft)]", className)}>
       {(title || right) && (
         <header className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0">

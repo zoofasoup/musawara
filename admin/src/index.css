@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 /* Login is a quiet, readable surface over the Musawara sky. */
-.login-sky { min-height: 100svh; background-color: #e7e1f8; background-size: cover; background-position: center; display: flex; flex-direction: column; }
+.login-sky { min-height: 100svh; background-color: #e5e5e5; background-size: cover; background-position: center; display: flex; flex-direction: column; }
 .login-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.5rem clamp(1.25rem, 4vw, 3rem); }
 .login-content { flex: 1; width: min(100% - 2rem, 25rem); margin: auto; display: flex; flex-direction: column; justify-content: center; padding: 2rem 0 6rem; }
-.login-card { background: rgba(255,255,255,.94); border: 1px solid rgba(255,255,255,.85); border-radius: 1.5rem; padding: clamp(1.5rem, 4vw, 2rem); box-shadow: 0 12px 40px -18px rgba(53,36,96,.28), 0 2px 8px rgba(53,36,96,.08); }
+.login-card { background: color-mix(in srgb, var(--color-popover) 94%, transparent); border: 1px solid color-mix(in srgb, var(--color-rim) 85%, transparent); border-radius: 1rem; padding: clamp(1.5rem, 4vw, 2rem); box-shadow: 0 12px 40px -18px rgba(24,24,24,.28), 0 2px 8px rgba(24,24,24,.08); }
 .login-intro { text-align: center; padding-bottom: .5rem; }
 .login-intro h1 { margin-top: 1.2rem; }
 .login-intro p { margin: .4rem auto 0; color: var(--color-muted); font-size: .875rem; }
-.login-mark { display: inline-flex; justify-content: center; align-items: center; width: 3rem; height: 3rem; background: var(--color-surface2); border-radius: 1rem; }
+.login-mark { display: inline-flex; justify-content: center; align-items: center; width: 3rem; height: 3rem; background: var(--color-surface2); border-radius: 0.75rem; }
 .login-mark img { width: 1.25rem; height: auto; }
 .login-caption { margin-top: 1rem; text-align: center; color: var(--color-ink2); font-size: .75rem; }
 
@@ -34,8 +34,9 @@
   src:local("TASA Explorer ExtraBold"),local("TASAExplorer-ExtraBold"),
       url("https://cdn.jsdelivr.net/fontsource/fonts/tasa-explorer@latest/latin-800-normal.woff2") format("woff2")}
 
-/* The app is light-only: make shadcn's dark: variants class-based so a dark OS theme never triggers them. */
-@custom-variant dark (&:is(.dark *));
+/* Dark mode is a class on <html> (lib/theme.ts, set before first paint by index.html), never the OS query directly:
+   "System" in Profile → Appearance follows the OS by toggling the same class. `dark:` matches html.dark itself too. */
+@custom-variant dark (&:is(.dark, .dark *));
 
 @theme {
   --font-sans: "TASA Orbiter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -44,17 +45,26 @@
   --font-weight-semibold: 500;
   --font-weight-bold: 700;
 
-  --color-bg: #eceef5;
+  /* Type scale: five sizes, nothing else. Hierarchy comes from weight and colour (ink, ink2, muted) before size. */
+  --text-xs: 0.6875rem;  --text-xs--line-height: 1rem;      /* 11  caption, meta */
+  --text-sm: 0.8125rem;  --text-sm--line-height: 1.25rem;   /* 13  body, tables, buttons */
+  --text-base: 0.875rem; --text-base--line-height: 1.25rem; /* 14  emphasis, card titles */
+  --text-lg: 1rem;       --text-lg--line-height: 1.5rem;    /* 16  panel titles */
+  --text-xl: 1.375rem;   --text-xl--line-height: 1.75rem;   /* 22  page titles */
+  --text-2xl: 1.375rem;  --text-2xl--line-height: 1.75rem;
+  --text-3xl: 1.75rem;   --text-3xl--line-height: 2rem;     /* 28  big numbers only */
+
+  --color-bg: #eeeeee;
   --color-surface: #ffffff;   /* input and content panels */
-  --color-surface2: #f5f6fa;  /* quiet fills, hover */
-  --color-surface3: #e9ecf4;  /* active segment, skeleton */
-  --color-out: #fbf8ff;       /* result panels, tinted purple */
-  --color-border: #e0e3ec;
-  --color-border2: #c8cddc;   /* inputs: firm edge = typeable */
-  --color-hair: rgba(15, 18, 28, 0.06);
-  --color-ink: #141824;
-  --color-ink2: #4b5263;
-  --color-muted: #5c6474;
+  --color-surface2: #f6f6f6;  /* quiet fills, hover */
+  --color-surface3: #ececec;  /* active segment, skeleton */
+  --color-out: #f9f9f9;       /* result panels */
+  --color-border: #e3e3e3;
+  --color-border2: #cdcdcd;   /* inputs: firm edge = typeable */
+  --color-hair: rgba(17, 17, 17, 0.06);
+  --color-ink: #181818;
+  --color-ink2: #525252;
+  --color-muted: #646464;
   --color-musawara: #7a2de3;
   --color-musawara-ink: #6a20cf;
   --color-good: #0f7a4d;
@@ -66,6 +76,17 @@
   --color-chart-3: #0f7a4d;
   --color-chart-4: #2563a8;
   --color-role-rose: #be185d; /* Approver: the one role colour that is not a chart colour */
+  /* Layers that used to be written as white or black in components. Light values are exactly what was there before. */
+  --color-pane: #ffffff;      /* the floating frame: translucent sidebar, content card, top bar (used with /45, /60) */
+  --color-glass: #ffffff;     /* liquid glass and popups (used with /55, /78, /80, /90) */
+  --color-rim: #ffffff;       /* the light edge of the frame and of glass (used with /70, /80) */
+  --color-raised: #ffffff;    /* the tile that glides in Segmented / PillNav, the active tab, the phone tab pill */
+  --color-tip: #181818;       /* tooltips and chart tooltips */
+  --color-on-tip: #ffffff;
+  --color-on-ink: #ffffff;    /* text on an ink fill */
+  --color-on-tone: #ffffff;   /* text on a solid good / warn / crit fill (count badges, verdict tags) */
+  --color-on-accent: #ffffff; /* text on the accent fill (primary button, today dot) */
+  --color-scrim: #181818;     /* behind sheets, dialogs and the search box */
   /* Pastel per content type (Planning): fill and a slightly stronger edge. Text on them stays ink. */
   --color-kind-feed: oklch(0.95 0.05 85);
   --color-kind-feed-edge: oklch(0.86 0.08 85);
@@ -101,22 +122,106 @@
   --color-invert-foreground: #ffffff;
   --color-input: var(--color-border2);
   --color-ring: var(--accent);
-  --radius: 0.75rem;
-  --shadow-soft: 0 1px 2px rgba(30, 20, 60, 0.04), 0 6px 20px -8px rgba(30, 20, 60, 0.10);
-  --shadow-panel: 0 12px 28px -14px rgba(30, 20, 60, 0.28), 0 2px 5px -2px rgba(30, 20, 60, 0.12);
+  --radius: 0.5rem;
+  /* Radii, owner 2026-12-14 "less round": about two thirds of Tailwind's defaults. rounded-full (pills, dots, avatars) is unchanged. */
+  --radius-lg: 0.375rem;  /* small controls, chips */
+  --radius-xl: 0.5rem;    /* inputs, buttons, tiles */
+  --radius-2xl: 0.75rem;  /* panels */
+  --radius-3xl: 1rem;     /* shell cards, dialogs */
+  --radius-4xl: 1.25rem;
+  --shadow-soft: 0 1px 2px rgba(24, 24, 24, 0.04), 0 6px 20px -8px rgba(24, 24, 24, 0.10);
+  --shadow-panel: 0 12px 28px -14px rgba(24, 24, 24, 0.28), 0 2px 5px -2px rgba(24, 24, 24, 0.12);
 }
 
 :root {
   --accent: #7a2de3; /* Musawara purple; overridden per client via brand_color */
   --on-accent: #ffffff;
+  /* Glass highlights: the bright rim of light on the top edge (inset shadows in lib/glass.ts and the popups). */
+  --glass-hi: rgba(255, 255, 255, 0.95);
+  --glass-lo: rgba(255, 255, 255, 0.3);
+  --glass-solid: #ffffff; /* glass made solid for reduced transparency / more contrast */
 }
 
+/*
+ * Dark theme (html.dark). Designed, not inverted: the same floating frame on a deep graphite wash. Neutrals are pure
+ * grays in both themes (owner 2026-12-14: no tint; the purple is for the primary action and focus), and elevation goes
+ * UP in lightness:
+ *   wash (bg) 0.18  <  frame (pane at 45%) ~0.205  <  panels (surface) 0.245  <  fills/hover (surface2) 0.275
+ *   <  popovers and glass 0.285  <  tracks (surface3) 0.31  <  raised tile 0.375      (OKLCH lightness)
+ * Text is AA on every layer up to surface3 (ink 12:1, ink2 8:1, muted 5:1). Status colours, chart series and the
+ * accent ink are lifted so they keep >= 4.5:1 (text) / 3:1 (marks) on the panels; solid status fills take dark text.
+ * Shadows lose their spread (they vanish on dark) and gain a 1px top highlight instead, like light on an edge.
+ */
+.dark {
+  color-scheme: dark;
+  --accent: oklch(0.58 0.215 296);          /* #8a52e8: white text 4.7:1, a touch lighter than #7a2de3 so it does not sink into the dark */
+  --on-accent: #ffffff;
+  --glass-hi: rgba(255, 255, 255, 0.09);
+  --glass-lo: rgba(255, 255, 255, 0.02);
+  --glass-solid: oklch(0.33 0 0);
+
+  --color-bg: oklch(0.255 0 0);
+  --color-pane: oklch(0.285 0 0);
+  --color-surface: oklch(0.305 0 0);
+  --color-surface2: oklch(0.335 0 0);
+  --color-surface3: oklch(0.365 0 0);
+  --color-raised: oklch(0.44 0 0);
+  --color-glass: oklch(0.34 0 0);
+  --color-rim: oklch(0.43 0 0);
+  --color-out: oklch(0.32 0 0);
+  --color-border: oklch(0.88 0 0 / 0.11);
+  --color-border2: oklch(0.88 0 0 / 0.22);
+  --color-hair: rgba(255, 255, 255, 0.07);
+  --color-ink: oklch(0.96 0 0);
+  --color-ink2: oklch(0.86 0 0);
+  --color-muted: oklch(0.77 0 0);
+  --color-musawara: oklch(0.58 0.215 296);
+  --color-musawara-ink: oklch(0.8 0.115 300);
+  --color-good: oklch(0.77 0.14 160);
+  --color-warn: oklch(0.81 0.13 80);
+  --color-crit: oklch(0.72 0.17 22);
+  --color-chart-1: oklch(0.69 0.18 298);
+  --color-chart-2: oklch(0.78 0.13 75);
+  --color-chart-3: oklch(0.74 0.13 160);
+  --color-chart-4: oklch(0.72 0.12 250);
+  --color-role-rose: oklch(0.74 0.15 355);
+  --color-kind-feed: oklch(0.42 0.06 85);
+  --color-kind-feed-edge: oklch(0.56 0.09 85);
+  --color-kind-carousel: oklch(0.42 0.065 285);
+  --color-kind-carousel-edge: oklch(0.56 0.1 285);
+  --color-kind-reel: oklch(0.42 0.065 15);
+  --color-kind-reel-edge: oklch(0.56 0.1 15);
+  --color-kind-story: oklch(0.42 0.06 165);
+  --color-kind-story-edge: oklch(0.56 0.09 165);
+  --color-tip: oklch(0.42 0 0);
+  --color-on-tip: oklch(0.97 0 0);
+  --color-on-ink: oklch(0.2 0 0);
+  --color-on-tone: oklch(0.19 0 0);
+  --color-scrim: #000000;
+  --color-popover: oklch(0.34 0 0);
+  --color-destructive-foreground: var(--color-on-tone);
+  --color-success-foreground: var(--color-on-tone);
+  --color-warning-foreground: var(--color-on-tone);
+  --color-info-foreground: var(--color-on-tone);
+  --color-invert-foreground: var(--color-on-ink);
+  --shadow-soft: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 2px rgba(0, 0, 0, 0.28), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
+  --shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 14px 32px -14px rgba(0, 0, 0, 0.7), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+}
+
+html.is-dragging, html.is-dragging * { cursor: grabbing !important; }
 html {
   /* A soft lavender wash behind the floating app frame; the flat colour is the fallback. */
-  background: var(--color-bg) linear-gradient(145deg in oklch, oklch(0.93 0.025 295), oklch(0.925 0.018 255)) fixed;
+  background: var(--color-bg) linear-gradient(145deg in oklch, oklch(0.94 0 0), oklch(0.925 0 0)) fixed;
   color-scheme: light;
   font-synthesis: none;
 }
+html.dark {
+  /* The same wash at night: a faint purple glow top-left fading to blue-slate, never flat black. */
+  background: var(--color-bg) linear-gradient(145deg in oklch, oklch(0.275 0 0), oklch(0.245 0 0)) fixed;
+  color-scheme: dark;
+}
+/* The login sky photo is a bright daytime sky: at night it is dimmed and tinted purple, the card floats above it. */
+.dark .login-sky { background-color: oklch(0.4 0 0); background-blend-mode: multiply; }
 
 body {
   @apply bg-bg text-ink antialiased;
@@ -131,8 +236,8 @@ h1 { letter-spacing: -0.02em; }
 h2 { letter-spacing: -0.012em; }
 h3 { letter-spacing: -0.006em; }
 
-/* Touch targets: 44px on phones and tablets (inline text links excluded). */
-@media (max-width: 1023px) {
+/* Touch targets: 44px on phones and on touch screens of any width; a mouse gets the compact sizes (inline text links excluded). */
+@media (max-width: 639px), (pointer: coarse) {
   button,
   select,
   input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]) {
@@ -180,7 +285,7 @@ h3 { letter-spacing: -0.006em; }
 /* Motion. Punchy springs for things that appear or are pressed, a short blur for anything that changes, so change is felt. */
 :root {
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1); /* owner 2026-12-14: no overshoot anywhere; the name stays so every user keeps working */
 }
 @keyframes pop-in { from { opacity: 0; transform: scale(0.9) translateY(8px); filter: blur(10px); } to { opacity: 1; transform: none; filter: blur(0); } }
 @keyframes pop-out { from { opacity: 1; filter: blur(0); } to { opacity: 0; transform: scale(0.96); filter: blur(6px); } }
@@ -188,20 +293,23 @@ h3 { letter-spacing: -0.006em; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
 .pop-in { animation: pop-in 260ms var(--ease-spring) both; }
-.swap-in { animation: swap-in 280ms var(--ease-out) both; }
+/* "backwards", not "both": a finished filter (even blur(0)) would turn this block into the containing block of every fixed child (sheets, date pickers, backdrops), pinning them to the page instead of the screen. */
+.swap-in { animation: swap-in 280ms var(--ease-out) backwards; }
 
 /* Press feedback: respond on touch-down, spring back on release. Listing the properties here keeps colour and shadow changes
    animating too, wherever a component sets its own transition. */
 button:not(:disabled), [role="tab"], [role="radio"], a.press, .press {
   transition-property: transform, background-color, color, border-color, box-shadow, opacity, filter;
-  transition-duration: 280ms;
-  transition-timing-function: var(--ease-spring);
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
 }
 button:not(:disabled):active, [role="tab"]:active, [role="radio"]:active, a.press:active, .press:active {
-  transform: scale(0.94);
-  transition-duration: 60ms;
+  transform: scale(0.97);
+  transition-duration: 80ms;
   transition-timing-function: ease-out;
 }
+/* Big things (a whole row or card used as a button) barely move: a 3% shrink of a wide surface is already many pixels. */
+article button:not(:disabled):active, [role="row"] button:not(:disabled):active, .press-soft:active { transform: scale(0.99); }
 
 /* Pointer cursor on every interactive element that isn't disabled or plain text. */
 :where(
@@ -232,14 +340,14 @@ button:not(:disabled):active, [role="tab"]:active, [role="radio"]:active, a.pres
 /* Glass chrome (see lib/glass.ts): solid when the user asks for less transparency or more contrast. */
 @media (prefers-reduced-transparency: reduce) {
   [data-glass] {
-    background: #fff !important;
+    background: var(--glass-solid) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
 }
 @media (prefers-contrast: more) {
   [data-glass] {
-    background: #fff !important;
+    background: var(--glass-solid) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     border-color: var(--color-border2) !important;

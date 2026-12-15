@@ -78,16 +78,7 @@ export function MoneyStory({
 
   return (
     <div className="grid gap-3">
-      {t && !loading && (
-        <p className="text-sm text-ink2" aria-live="polite">
-          <span className="tnum font-semibold text-ink">{fmtRp(t.spend)}</span> on ads
-          {t.leads != null && <> → <span className="tnum font-semibold text-ink">{fmtNum(t.leads)}</span> {t.leads === 1 ? "lead" : "leads"}</>}
-          {" → "}<span className="tnum font-semibold text-ink">{fmtNum(t.purchases)}</span> {t.purchases === 1 ? "sale" : "sales"} worth{" "}
-          <span className="tnum font-semibold text-ink">{fmtRp(t.value)}</span>
-          {profit != null && <>, <span className={`tnum font-semibold ${profit < 0 ? "text-crit" : "text-good"}`}>{profit < 0 ? `${fmtRp(-profit)} loss` : `${fmtRp(profit)} profit`}</span> after ads</>}.
-        </p>
-      )}
-      <div className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${cards.length > 4 ? "xl:grid-cols-3" : "xl:grid-cols-4"}`}>
+      <div className={`grid grid-cols-1 content-start gap-3 sm:grid-cols-2 ${cards.length > 4 ? "xl:grid-cols-5" : "xl:grid-cols-4"}`}>
         {cards.map((c) => (
           <KpiCard key={c.label} label={c.label} value={c.value} current={c.cur} previous={c.prev} previousText={c.prevText} direction={c.dir} note={c.note} compare={compare} dense={dense} loading={loading} />
         ))}

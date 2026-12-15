@@ -6,7 +6,7 @@ import { SlidingTrack } from "./SlidingTrack";
 
 /** Class for one tab. The gliding tile draws the chosen background, so a tab only changes its text. */
 export const pillTabCls = (on: boolean) =>
-  `press relative z-10 inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-xs font-medium md:min-h-9 ${on ? "text-ink" : "text-ink2 hover:text-ink"}`;
+  `press relative z-10 inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-xl px-3 text-xs font-medium md:min-h-9 ${on ? "text-ink" : "text-ink2 hover:text-ink"}`;
 
 /** Scrolls sideways when the tabs are wider than the screen; sticks under the phone top bar while the page scrolls.
  *  pinned={false}: the page already freezes the row it sits in, so the track is plain (no glass, nothing to clip). */

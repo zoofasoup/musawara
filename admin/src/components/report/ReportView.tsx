@@ -95,8 +95,8 @@ function AdsBlock({ doc }: { doc: ReportDoc }) {
             {doc.creatives.items.map((r) => (
               <Card key={r.entity_id} className="overflow-hidden">
                 <div className="aspect-square bg-surface2"><Thumb src={r.thumbnail_url} fallback="No preview" /></div>
-                <div className="p-2.5">
-                  <p className="mb-1.5 break-words text-xs font-medium text-ink">{r.name ?? r.entity_id}</p>
+                <div className="p-2">
+                  <p className="mb-1 break-words text-xs font-medium text-ink">{r.name ?? r.entity_id}</p>
                   <dl className="tnum grid grid-cols-2 gap-x-2 gap-y-1 text-xs">
                     <Stat label={doc.resultLabel} value={fmtNum(r.results)} />
                     <Stat label="Cost per result" value={fmtRp(r.cpr)} />
@@ -123,7 +123,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 function RankedRow({ rank, r }: { rank: number; r: Ranked }) {
   return (
-    <div className="grid grid-cols-[1.5rem_1fr] gap-x-2 px-3.5 py-2.5 sm:grid-cols-[1.5rem_1fr_auto]">
+    <div className="grid grid-cols-[1.5rem_1fr] gap-x-2 px-3 py-2 sm:grid-cols-[1.5rem_1fr_auto]">
       <span className="tnum text-xs text-muted">{rank}</span>
       <p className="min-w-0 break-words text-sm text-ink">{r.name ?? r.entity_id}</p>
       <dl className="tnum col-start-2 mt-1 grid grid-cols-3 gap-x-4 text-xs sm:col-start-3 sm:mt-0 sm:min-w-[22rem]">
@@ -162,15 +162,15 @@ function OrganicBlock({ doc }: { doc: ReportDoc }) {
             {o.top_posts.map((post) => (
               <Card key={post.media_id} className="overflow-hidden">
                 <div className="aspect-square bg-surface2"><Thumb src={post.thumbnail_url} fallback={FORMAT_NAME[post.format] ?? post.format} /></div>
-                <div className="p-2.5">
+                <div className="p-2">
                   <p className="mb-1 text-xs text-muted">{FORMAT_NAME[post.format] ?? post.format} · {fmtDay(post.day)}</p>
-                  {post.caption && <p className="mb-1.5 line-clamp-2 break-words text-xs text-ink2">{post.caption}</p>}
+                  {post.caption && <p className="mb-1 line-clamp-2 break-words text-xs text-ink2">{post.caption}</p>}
                   <dl className="tnum grid grid-cols-2 gap-x-2 gap-y-1 text-xs">
                     <Stat label="Reach" value={fmtCompact(post.reach)} />
                     <Stat label="Interactions" value={fmtCompact(post.interactions)} />
                   </dl>
                   {post.permalink && (
-                    <a href={post.permalink} target="_blank" rel="noreferrer" className="mt-1.5 inline-block text-xs font-medium text-musawara-ink hover:underline print:hidden">
+                    <a href={post.permalink} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs font-medium text-musawara-ink hover:underline print:hidden">
                       View on Instagram
                     </a>
                   )}
@@ -268,7 +268,7 @@ export function ReportView({ clientId }: { clientId: number; share?: boolean }) 
       ) : (
         <>
           {left.length > 0 && (
-            <p className="report-card mb-6 rounded-2xl border border-border bg-surface shadow-[var(--shadow-soft)]2 px-3.5 py-2.5 text-xs text-ink2">
+            <p className="report-card mb-6 rounded-2xl border border-border bg-surface shadow-[var(--shadow-soft)]2 px-3 py-2 text-xs text-ink2">
               Left out because there is no data for this period: {left.join(", ")}.
             </p>
           )}

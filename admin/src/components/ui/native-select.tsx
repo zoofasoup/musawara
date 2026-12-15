@@ -69,7 +69,7 @@ function NativeSelect({ className, size = "default", children, value, defaultVal
           aria-labelledby={aria["aria-labelledby"]}
           aria-invalid={aria["aria-invalid"] as any}
           data-slot="native-select"
-          className={cn(controlCls, "h-auto w-full justify-between gap-2 py-1 pr-2.5 text-left", size === "sm" && "min-h-9 text-xs md:min-h-9")}
+          className={cn(controlCls, "h-auto w-full justify-between gap-2 py-1 pr-2 text-left", size === "sm" && "min-h-9 text-xs md:min-h-9")}
         >
           <SelectValue className="min-w-0 flex-1 truncate">{shown ? shown.label : ""}</SelectValue>
         </SelectTrigger>

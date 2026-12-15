@@ -40,7 +40,7 @@ export function SlidingTrack({ children, className, style, role, ...aria }: { ch
     <div ref={root} role={role} {...aria} className={cn("relative", className)} style={style}>
       <span
         aria-hidden
-        className={cn("pointer-events-none absolute left-0 top-0 rounded-xl bg-surface shadow-[var(--shadow-soft)]", placed && "transition-[transform,width,height,opacity] duration-[420ms] ease-[var(--ease-spring)]")}
+        className={cn("pointer-events-none absolute left-0 top-0 rounded-xl bg-raised shadow-[var(--shadow-soft)]", placed && "transition-[transform,width,height,opacity] duration-[420ms] ease-[var(--ease-spring)]")}
         style={box ? { transform: `translate(${box.x}px, ${box.y}px)`, width: box.w, height: box.h, opacity: 1 } : { opacity: 0, width: 0, height: 0 }}
       />
       {children}

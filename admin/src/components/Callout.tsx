@@ -20,13 +20,13 @@ export function Callout({ tone = "info", title, children, to, action, compact, c
       <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
       <div className="min-w-0 flex-1">
         {title && <p className="text-sm font-semibold leading-snug">{typeof title === "string" ? t(title) : title}</p>}
-        {children && <div className={cn("text-xs leading-relaxed", title ? "mt-0.5 text-ink2" : "text-[13px] text-inherit")}>{children}</div>}
+        {children && <div className={cn("text-xs leading-relaxed", title ? "mt-0.5 text-ink2" : "text-sm text-inherit")}>{children}</div>}
       </div>
       {to && <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 opacity-70" aria-hidden />}
       {action && <div className="shrink-0 self-center">{action}</div>}
     </>
   );
-  const cls = cn("flex items-start gap-3 rounded-2xl", compact ? "px-3 py-2.5" : "px-4 py-3", box, to && "press min-h-11 hover:brightness-[0.98]", className);
+  const cls = cn("flex items-start gap-3 rounded-2xl", compact ? "px-3 py-2" : "px-4 py-3", box, to && "press min-h-11 md:min-h-8 hover:brightness-[0.98]", className);
   if (to) return <Link to={to} className={cls}>{body}</Link>;
   return <div role={tone === "crit" || tone === "warn" ? "alert" : "status"} className={cls}>{body}</div>;
 }

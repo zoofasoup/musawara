@@ -1,7 +1,7 @@
 // The shared kanban board: columns of cards you can drag between columns (mouse, touch, or keyboard).
 // It owns only dragging, the optimistic move and the column layout; what a card looks like and what a move
 // does come from the screen. Build every board from this, never with raw HTML5 drag events.
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, useEffect } from "react";
 import { Icon } from "./icons";
 import { cn } from "@/lib/utils";
 import { DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, pointerWithin, rectIntersection, useDraggable, useDroppable, useSensor, useSensors, type CollisionDetection, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
@@ -52,21 +52,21 @@ function Column({ col, count, children }: { col: KanbanColumn; count: number; ch
     <section
       ref={setNodeRef}
       aria-label={col.label}
-      className={`min-w-0 rounded-2xl p-2 transition-colors ${isOver ? "bg-[var(--accent)]/10 ring-2 ring-[var(--accent)]/30" : "bg-surface2/80"}`}
+      className={`min-h-48 min-w-0 rounded-2xl border p-2 transition-colors ${isOver ? "border-transparent bg-[var(--accent)]/10 ring-2 ring-[var(--accent)]/30" : "border-ink/[0.06] bg-ink/[0.04]"}`}
     >
-      <h3 className="flex items-center gap-2 px-1 py-1.5 text-sm font-medium text-ink">
+      <h3 className="flex items-center gap-2 px-1 py-1 text-sm font-medium text-ink">
         <span aria-hidden="true" className={`h-4 w-1 rounded-full ${col.color ?? "bg-muted"}`} />
         <span className="min-w-0 truncate">{col.label}</span>
-        <span className="rounded-full bg-white px-1.5 text-xs font-normal text-ink2">{count}</span>
+        <span className="rounded-full bg-surface px-1 text-xs font-normal text-ink2">{count}</span>
         {col.onAdd && (
-          <button type="button" onClick={col.onAdd} aria-label={`Add to ${col.label}`} className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded-full text-ink2 hover:bg-white hover:text-ink">
+          <button type="button" onClick={col.onAdd} aria-label={`Add to ${col.label}`} className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded-full text-ink2 hover:bg-surface hover:text-ink">
             <Icon name="plus" className="h-4 w-4" />
           </button>
         )}
       </h3>
       <div className="space-y-2">{children}</div>
       {col.onAdd && (
-        <button type="button" onClick={col.onAdd} className="mt-2 flex min-h-9 w-full items-center gap-1.5 rounded-xl px-2 text-sm text-ink2 hover:bg-white/70 hover:text-ink">
+        <button type="button" onClick={col.onAdd} className="mt-2 flex min-h-9 w-full items-center gap-1 rounded-xl px-2 text-sm text-ink2 hover:bg-surface/70 hover:text-ink">
           <Icon name="plus" className="h-4 w-4" />Add new
         </button>
       )}
@@ -93,6 +93,11 @@ export function Kanban<T>({ columns, items, getId, getColumn, canDrag = () => tr
   const key = (i: T) => String(getId(i));
   const colOf = (i: T) => pending[key(i)] ?? getColumn(i);
 
+  // While a card is held the cursor is the closed hand over the whole page, not only over the card.
+  useEffect(() => {
+    document.documentElement.classList.toggle("is-dragging", !!active);
+    return () => document.documentElement.classList.remove("is-dragging");
+  }, [active]);
   const onDragStart = (e: DragStartEvent) => setActive(items.find((i) => key(i) === e.active.id) ?? null);
   const onDragEnd = async (e: DragEndEvent) => {
     setActive(null);
@@ -125,12 +130,12 @@ export function Kanban<T>({ columns, items, getId, getColumn, canDrag = () => tr
                   {renderCard(i)}
                 </Card>
               ))}
-              {!here.length && <p className="px-1 py-3 text-center text-xs text-muted">{col.empty ?? "Empty"}</p>}
+              {!here.length && <p className="rounded-xl border border-dashed border-ink/15 px-1 py-6 text-center text-xs text-muted">{col.empty ?? "Empty"}</p>}
             </Column>
           );
         })}
       </div>
-      <DragOverlay dropAnimation={{ duration: 200, easing: "cubic-bezier(0.18,0.67,0.6,1.22)" }}>
+      <DragOverlay dropAnimation={{ duration: 200, easing: "cubic-bezier(0.22,1,0.36,1)" }}>
         {active ? <div className="rotate-1 cursor-grabbing shadow-lg">{renderCard(active)}</div> : null}
       </DragOverlay>
     </DndContext>

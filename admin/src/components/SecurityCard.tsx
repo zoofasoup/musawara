@@ -86,7 +86,7 @@ export function SecurityCard({ required = false }: { required?: boolean }) {
       {codes ? (
         <div className="space-y-2">
           <Callout tone="good" title="Two-factor is on. Save these backup codes now.">Each works once, if you lose your phone. They are not shown again.</Callout>
-          <ul className="grid grid-cols-2 gap-1.5 font-mono text-xs text-ink">{codes.map((c) => <li key={c} className="rounded-lg bg-surface2 px-2 py-1.5">{c}</li>)}</ul>
+          <ul className="grid grid-cols-2 gap-1 font-mono text-xs text-ink">{codes.map((c) => <li key={c} className="rounded-lg bg-surface2 px-2 py-1">{c}</li>)}</ul>
           <div className="flex gap-2"><CopyBtn text={codes.join("\n")} label="Copy codes" /><Btn tone="primary" onClick={() => setCodes(null)}>I saved them</Btn></div>
         </div>
       ) : setup ? (

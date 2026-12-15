@@ -2,7 +2,7 @@
 // the left and a range calendar on the right. Picking a preset or two days
 // only changes the draft; "Update" applies it. Bottom sheet on phones.
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useT } from "../context/LangContext";
 import { presets, todayJakarta, type DateRange } from "../lib/dates";
 import { fmtDay, fmtDayFull } from "../lib/format";
@@ -67,7 +67,7 @@ function Month({
   const end = to ?? (from && hover && hover >= from ? hover : null);
   return (
     <div className="min-w-0 flex-1">
-      <p className="mb-1 text-center text-[13px] font-medium capitalize text-ink">
+      <p className="mb-1 text-center text-sm font-medium capitalize text-ink">
         {monthTitle.format(new Date(`${ym}-01T00:00:00Z`))}
       </p>
       <div className="grid grid-cols-7">
@@ -84,7 +84,7 @@ function Month({
           const inRange = from != null && end != null && d > from && d < end;
           const band =
             inRange || (isStart && end && end !== from) || (isEnd && from && end !== from)
-              ? `bg-[color-mix(in_srgb,var(--accent)_14%,white)] ${isStart ? "rounded-l-full" : ""} ${isEnd ? "rounded-r-full" : ""}`
+              ? `bg-[color-mix(in_srgb,var(--accent)_14%,var(--color-surface))] ${isStart ? "rounded-l-full" : ""} ${isEnd ? "rounded-r-full" : ""}`
               : "";
           return (
             <div key={d} className={band}>
@@ -127,6 +127,17 @@ export function DateRangePicker({
   const [hover, setHover] = useState<string | null>(null);
   const [view, setView] = useState(monthOf(value.to));
   const root = useRef<HTMLDivElement>(null);
+  // The popover hangs from the button's right edge; when the button sits at the left of a narrow page that would push it off
+  // screen, so it measures once after opening and hangs from the left edge instead.
+  const panel = useRef<HTMLDivElement>(null);
+  const [fromLeft, setFromLeft] = useState(false);
+  useLayoutEffect(() => {
+    // On phones the panel is a fixed bottom sheet that spans the screen: measuring it would flip this back and forth forever.
+    if (!open || !panel.current || getComputedStyle(panel.current).position === "fixed") return;
+    const r = panel.current.getBoundingClientRect();
+    if (!fromLeft && r.left < 8) setFromLeft(true);
+    else if (fromLeft && r.right > window.innerWidth - 8) setFromLeft(false);
+  }, [open, fromLeft]);
   const today = todayJakarta();
   const twoMonths = useWide("(min-width: 1024px)");
   const count = twoMonths ? 2 : 1;
@@ -178,7 +189,7 @@ export function DateRangePicker({
         onClick={toggle}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="inline-flex min-h-11 w-full items-center gap-2 rounded-xl border border-border2 bg-surface px-3 text-left text-xs text-ink hover:bg-surface2 sm:w-auto"
+        className="inline-flex min-h-11 md:min-h-8 w-full items-center gap-2 rounded-xl border border-border2 bg-surface px-3 text-left text-xs text-ink hover:bg-surface2 sm:w-auto"
       >
         <span aria-hidden className="text-muted">▦</span>
         <span className="font-medium">{t(value.key === "custom" ? "Custom" : value.label)}</span>
@@ -188,12 +199,13 @@ export function DateRangePicker({
 
       {open && (
         <>
-          <div className="fixed inset-0 z-30 bg-ink/20 backdrop-blur-[2px] sm:hidden" aria-hidden />
+          <div className="fixed inset-0 z-30 bg-scrim/20 backdrop-blur-[2px] sm:hidden" aria-hidden />
           <div
+            ref={panel}
             role="dialog"
             aria-label="Date range"
             data-glass=""
-            className="fixed inset-x-0 bottom-0 z-40 max-h-[90dvh] overflow-y-auto rounded-t-[28px] border border-white/80 bg-white/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-3xl backdrop-saturate-[1.8] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_-12px_40px_rgba(20,24,36,0.16)] sm:absolute sm:bg-surface sm:backdrop-blur-none sm:shadow-[var(--shadow-panel)] sm:border-border sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-1.5 sm:w-[31rem] sm:rounded-xl lg:w-[46rem]"
+            className={`fixed inset-x-0 bottom-0 z-40 max-h-[90dvh] overflow-y-auto rounded-t-[18px] border border-rim/80 bg-glass/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-3xl backdrop-saturate-[1.8] shadow-[inset_0_1px_0_var(--glass-hi),0_-12px_40px_rgba(24,24,24,0.16)] sm:absolute sm:bg-surface sm:backdrop-blur-none sm:shadow-[var(--shadow-panel)] sm:border-border sm:inset-x-auto sm:bottom-auto ${fromLeft ? "sm:left-0" : "sm:right-0"} sm:top-full sm:mt-1 sm:w-[31rem] sm:rounded-xl lg:w-[46rem]`}
           >
             <div className="flex flex-col sm:flex-row">
               {/* presets */}
@@ -206,7 +218,7 @@ export function DateRangePicker({
                         setTo(p.to);
                         setView(addMonths(monthOf(p.to), -(count - 1)));
                       }}
-                      className={`flex h-11 w-full items-center rounded-md px-2.5 text-left text-[13px] sm:h-8 ${
+                      className={`flex h-11 w-full items-center rounded-md px-2 text-left text-sm sm:h-8 ${
                         activePreset?.key === p.key
                           ? "bg-surface3 font-medium text-ink"
                           : "text-ink2 hover:bg-surface2 hover:text-ink"
@@ -260,7 +272,7 @@ export function DateRangePicker({
               <div className="flex gap-2">
                 <button
                   onClick={() => setOpen(false)}
-                  className="inline-flex min-h-11 items-center rounded-lg border border-border2 bg-surface px-4 text-xs font-medium text-ink2 hover:bg-surface2"
+                  className="inline-flex min-h-11 md:min-h-8 items-center rounded-lg border border-border2 bg-surface px-4 text-xs font-medium text-ink2 hover:bg-surface2"
                 >
                   {t("Cancel")}
                 </button>
@@ -271,7 +283,7 @@ export function DateRangePicker({
                     onChange(activePreset ?? { key: "custom", label: "Custom", from, to });
                     setOpen(false);
                   }}
-                  className="inline-flex min-h-11 items-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--on-accent)] disabled:opacity-40"
+                  className="inline-flex min-h-11 md:min-h-8 items-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--on-accent)] disabled:opacity-40"
                 >
                   {t("Update")}
                 </button>

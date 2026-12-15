@@ -33,10 +33,10 @@ export type Creative = {
 };
 
 const VERDICT: Record<Creative["verdict"], { text: string; cls: string } | null> = {
-  winner: { text: "Winner", cls: "bg-good text-white" },
-  fatigued: { text: "Fatigued", cls: "bg-crit text-white" },
-  weak: { text: "Weak", cls: "bg-warn text-white" },
-  low_data: { text: "Low data", cls: "bg-ink/70 text-white" },
+  winner: { text: "Winner", cls: "bg-good text-on-tone" },
+  fatigued: { text: "Fatigued", cls: "bg-crit text-on-tone" },
+  weak: { text: "Weak", cls: "bg-warn text-on-tone" },
+  low_data: { text: "Low data", cls: "bg-ink/70 text-on-ink" },
   ok: null,
   unrated: null,
 };
@@ -68,14 +68,14 @@ export function CreativeCard({ ad }: { ad: Creative }) {
         ) : (
           <div className="flex h-full items-center justify-center text-xs text-muted">No preview</div>
         )}
-        {v && <span className={`absolute left-2 top-2 rounded-md px-1.5 py-0.5 text-xs font-semibold ${v.cls}`}>{v.text}</span>}
+        {v && <span className={`absolute left-2 top-2 rounded-md px-1 py-0.5 text-xs font-semibold ${v.cls}`}>{v.text}</span>}
       </div>
-      <div className="p-2.5">
-        <div className="mb-2 flex items-start justify-between gap-1.5">
+      <div className="p-2">
+        <div className="mb-2 flex items-start justify-between gap-1">
           <p className="truncate text-xs font-medium text-ink" title={ad.name ?? ad.entity_id}>{ad.name ?? ad.entity_id}</p>
           <StatusBadge status={ad.effective_status ?? ad.status} />
         </div>
-        <dl className="tnum grid grid-cols-2 gap-x-2 gap-y-1.5 text-xs">
+        <dl className="tnum grid grid-cols-2 gap-x-2 gap-y-1 text-xs">
           {ad.goal && ad.goal !== "lead" ? <Stat label={GOAL_LABEL[ad.goal]} value={fmtRp(ad.cost ?? null)} /> : <Stat label="CPL" value={fmtRp(ad.cpl)} />}
           <Stat label="Spend" value={fmtRp(ad.spend)} />
           <Stat label="Leads" value={fmtNum(ad.leads)} />

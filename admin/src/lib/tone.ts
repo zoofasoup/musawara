@@ -5,7 +5,7 @@ export const TONE = {
   warn: { soft: "bg-warn/12 text-warn", dot: "bg-warn" },
   crit: { soft: "bg-crit/10 text-crit", dot: "bg-crit" },
   info: { soft: "bg-chart-4/10 text-chart-4", dot: "bg-chart-4" },
-  accent: { soft: "bg-[color-mix(in_srgb,var(--accent)_12%,white)] text-musawara-ink", dot: "bg-[var(--accent)]" },
+  accent: { soft: "bg-[color-mix(in_srgb,var(--accent)_12%,var(--color-surface))] text-musawara-ink", dot: "bg-[var(--accent)]" },
 } as const;
 export type Tone = keyof typeof TONE;
 

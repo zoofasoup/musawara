@@ -10,7 +10,7 @@ export function FormField({ label, hint, error, optional, children, className }:
   const tr = (x: ReactNode) => (typeof x === "string" ? t(x) : x);
   return (
     <label className={cn("block", className)}>
-      <span className="mb-1.5 flex items-baseline gap-1.5 text-xs font-medium text-ink2">
+      <span className="mb-1 flex items-baseline gap-1 text-xs font-medium text-ink2">
         {tr(label)}
         {optional && <span className="font-normal text-muted">{t("optional")}</span>}
       </span>

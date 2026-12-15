@@ -1,7 +1,9 @@
 // The team's app frame: a grouped sidebar on desktop, a short tab bar with a "More" sheet on phones, and the
 // client switcher that scopes every page. Clients get a different, simpler frame (see Layout).
 import { CommandMenu } from "./CommandMenu";
-import { useMemo, useState, type ReactNode } from "react";
+import { TopBar, type Crumb } from "./TopBar";
+import { createPortal } from "react-dom";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useApi } from "../lib/api";
@@ -13,19 +15,37 @@ import { glassCls } from "../lib/glass";
 import { useT } from "../context/LangContext";
 import { LangSwitch } from "./LangSwitch";
 import { featureForPath, type StaffRole } from "../../shared/permissions";
-import { userCan } from "../lib/can";
+import { userCan, useCan } from "../lib/can";
+import { useClientScope } from "../context/ClientScope";
+import { SETTINGS_PARTS } from "../lib/settingsParts";
 import { CRM_ONLY, PRODUCT_NAME } from "../lib/product";
+import { useTaskSummary } from "../pages/crm/pipeline/api";
 
 type Item = { to: string; label: string; icon: IconName; end?: boolean; also?: string[] };
 /** The menu (audit 2026-12-12, 3a): eight places in four groups of at most three. Labels are English keys; lib/i18n.ts gives the Indonesian. */
 const HOME: Item = { to: "/", label: "Home", icon: "home", end: true };
 const TASKS: Item = { to: "/today", label: "My tasks", icon: "check", also: ["/board"] };
-const CLIENTS: Item = { to: "/clients", label: "Clients", icon: "building", also: ["/c"] };
+const CLIENTS: Item = { to: "/clients", label: "Client", icon: "building", also: ["/c"] };
 const CONTENT: Item = { to: "/planning", label: "Content", icon: "clock" };
 const APPROVALS: Item = { to: "/approvals", label: "Approvals", icon: "checkCircle" };
 const PROJECTS: Item = { to: "/projects", label: "Projects", icon: "chart" };
 const CRM: Item = { to: "/crm", label: "CRM", icon: "users" };
 const INPUT: Item = { to: "/input", label: "Data input", icon: "spend" };
+/** An item with parts is a dropdown, not a link of its own: opening it lists its parts under a thin line, and only the parts are pages. Closed sidebar: the icon opens the first part. */
+type Part = { to: string; label: string; ownerOnly?: boolean; badge?: "due"; end?: boolean };
+const PARTS: Record<string, Part[]> = {
+  "/crm": [
+    { to: "/crm/inbox", label: "Inbox" },
+    { to: "/crm/pipeline", label: "Pipeline" },
+    { to: "/crm/tasks", label: "Follow-ups", badge: "due" },
+    { to: "/crm/contacts", label: "Contacts" },
+    { to: "/crm/broadcasts", label: "Broadcasts" },
+    { to: "/crm/templates", label: "Templates" },
+    { to: "/crm/connection", label: "Numbers", ownerOnly: true },
+  ],
+  ...(CRM_ONLY ? {} : { "/settings": SETTINGS_PARTS.map((p) => ({ to: `/settings/${p.key}`, label: p.label })) }),
+};
+
 const GROUPS: { label: string; items: Item[] }[] = [
   { label: "Work", items: [HOME, TASKS, CLIENTS] },
   { label: "Production", items: [CONTENT, APPROVALS, PROJECTS] },
@@ -61,9 +81,18 @@ function useNav() {
 }
 
 const linkCls = (active: boolean) =>
-  `flex min-h-11 items-center gap-2.5 rounded-full px-3 text-[13px] font-medium md:min-h-9 ${
-    active ? "bg-white text-ink shadow-[var(--shadow-soft)]" : "text-ink2 hover:bg-white/60 hover:text-ink"
+  `flex min-h-11 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm transition-colors md:min-h-8 ${
+    active ? "bg-ink/[0.07] font-medium text-ink" : "text-ink2 hover:bg-ink/[0.04] hover:text-ink"
   }`;
+
+/** Collapsed sidebar: each item is a 32px square (icon in the same place as when open); open: the full-width row. Width, margin and padding ease together. */
+const squareCls = (collapsed: boolean) =>
+  `md:transition-[background-color,color,max-width,margin,padding] md:duration-300 md:ease-[var(--ease-out)] ${collapsed ? "md:ml-1 md:max-w-8 md:px-2" : "md:max-w-[13rem]"}`;
+
+/** Labels stay mounted and fade (with a touch of blur) instead of popping in and out: out first and quickly, in a beat after the width
+ *  has started to open, so text never gets squeezed by a moving edge. Transitions retarget from the live value, so a second click mid-way is fine. */
+const fade = (hide: boolean) =>
+  `transition-[opacity,filter] ease-[var(--ease-out)] ${hide ? "pointer-events-none opacity-0 blur-[4px] duration-100" : "opacity-100 blur-0 delay-100 duration-200"}`;
 
 /** Name of the current area, for the slim phone top bar. */
 const PAGE_TITLE = (pathname: string) => {
@@ -71,21 +100,131 @@ const PAGE_TITLE = (pathname: string) => {
   return hit?.label ?? (pathname.startsWith("/settings") ? "Settings" : pathname.startsWith("/profile") ? "Profile" : "");
 };
 
-function NavGroups({ onNavigate, collapsed = false }: { onNavigate?: () => void; collapsed?: boolean }) {
+/** What the menu says when the pointer or focus rests on an item of the narrow sidebar: just its name, beside it, nothing moves. */
+type Tip = { show: (label: string, el: HTMLElement) => void; hide: () => void };
+const tipProps = (tip: Tip | undefined, label: string) =>
+  tip ? { onMouseEnter: (e: React.SyntheticEvent<HTMLElement>) => tip.show(label, e.currentTarget), onFocus: (e: React.SyntheticEvent<HTMLElement>) => tip.show(label, e.currentTarget), onMouseLeave: tip.hide, onBlur: tip.hide } : {};
+
+/** One row above every group, the same height open and collapsed: the group's name when open, a short line when collapsed,
+ *  so no item ever changes place and the name and the line are never both there. */
+function GroupRow({ label, collapsed }: { label: string; collapsed: boolean }) {
+  const t = useT();
+  return (
+    <div className="flex h-7 items-center px-3">
+      <span className="relative flex h-full w-full items-center">
+        <p aria-hidden={collapsed} className={`whitespace-nowrap text-xs text-muted ${fade(collapsed)}`}>{t(label)}</p>
+        <span aria-hidden="true" className={`absolute left-1/2 top-1/2 h-px w-5 -translate-x-1/2 bg-ink/15 transition-opacity ease-[var(--ease-out)] ${collapsed ? "opacity-100 delay-100 duration-200" : "opacity-0 duration-100"}`} />
+      </span>
+    </div>
+  );
+}
+
+/** Follow-ups that are late or due today, shown next to the part. */
+function DueBadge() {
+  const due = useTaskSummary();
+  const n = (due.data?.overdue ?? 0) + (due.data?.due_today ?? 0);
+  return n > 0 ? <span className="ml-auto rounded-full bg-crit px-1 text-xs font-semibold text-on-tone">{n}</span> : null;
+}
+
+function GroupItem({ item, parts, collapsed, tip, onNavigate }: { item: Item; parts: Part[]; collapsed: boolean; tip?: Tip; onNavigate?: () => void }) {
+  const t = useT();
+  const { pathname } = useLocation();
+  const { user } = useAuth();
+  const owner = userCan(user, "settings");
+  const shown = parts.filter((p) => !p.ownerOnly || owner);
+  const active = onItem(item, pathname);
+  const [open, setOpen] = useState(active);
+  useEffect(() => { if (active) setOpen(true); }, [active]);
+  const [fly, setFly] = useState<{ top: number; left: number } | null>(null);
+  const closing = useRef<number>(0);
+  const keepOpen = () => window.clearTimeout(closing.current);
+  const leave = () => { keepOpen(); closing.current = window.setTimeout(() => setFly(null), 160); };
+  useEffect(() => () => window.clearTimeout(closing.current), []);
+  if (collapsed) {
+    // Closed sidebar: resting on the icon lists its parts in a small card beside it, so one can pick a part without opening the sidebar.
+    // The icon itself still goes to the first part. The card closes shortly after the pointer leaves both.
+    const show = (el: HTMLElement) => { keepOpen(); tip?.hide(); const r = el.getBoundingClientRect(); setFly({ top: Math.max(8, Math.min(r.top, window.innerHeight - (shown.length * 32 + 48))), left: r.right + 8 }); };
+    return (
+      <>
+        <NavLink to={shown[0].to} onClick={() => { setFly(null); tip?.hide(); onNavigate?.(); }} aria-label={t(item.label)} aria-haspopup="menu" aria-expanded={!!fly}
+          onMouseEnter={(e) => show(e.currentTarget)} onMouseLeave={leave} onFocus={(e) => show(e.currentTarget)} onBlur={leave}
+          className={`${linkCls(active)} ${squareCls(true)}`}>
+          <Icon name={item.icon} className="h-4 w-4 shrink-0" />
+          <span aria-hidden className={fade(true)}>{t(item.label)}</span>
+        </NavLink>
+        {fly && createPortal(
+          <div role="menu" aria-label={t(item.label)} onMouseEnter={keepOpen} onMouseLeave={leave}
+            style={{ top: fly.top, left: fly.left }} className="pop-in fixed z-50 w-48 origin-top-left rounded-2xl border border-border bg-popover p-1 shadow-[var(--shadow-panel)]">
+            <p className="px-3 py-1 text-xs font-medium text-muted">{t(item.label)}</p>
+            {shown.map((p) => (
+              <NavLink key={p.to} to={p.to} end={p.end} role="menuitem" onClick={() => { setFly(null); onNavigate?.(); }}
+                className={({ isActive }) => `flex min-h-8 items-center gap-2 rounded-xl px-3 text-sm transition-colors ${isActive ? "bg-ink/[0.07] font-medium text-ink" : "text-ink2 hover:bg-ink/[0.04] hover:text-ink"}`}>
+                {t(p.label)}
+                {p.badge === "due" && <DueBadge />}
+              </NavLink>
+            ))}
+          </div>, document.body)}
+      </>
+    );
+  }
+  return (
+    <div>
+      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={`${linkCls(false)} w-full ${squareCls(false)} ${active ? "font-medium text-ink" : ""}`}>
+        <Icon name={item.icon} className="h-4 w-4 shrink-0" />
+        <span className="flex-1 text-left">{t(item.label)}</span>
+        <Icon name="chevronDown" className={`h-4 w-4 shrink-0 text-muted transition-transform duration-200 ${open ? "" : "-rotate-90"}`} />
+      </button>
+      <div className={`grid transition-[grid-template-rows] duration-200 ease-[var(--ease-out)] ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+        <div className="overflow-hidden" inert={!open}>
+          <div className="my-0.5 ml-5 space-y-0.5 border-l border-ink/10 pl-2">
+            {shown.map((p) => (
+              <NavLink key={p.to} to={p.to} end={p.end} onClick={onNavigate} className={({ isActive }) => `flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm transition-colors md:min-h-8 ${isActive ? "bg-ink/[0.07] font-medium text-ink" : "text-ink2 hover:bg-ink/[0.04] hover:text-ink"}`}>
+                {t(p.label)}
+                {p.badge === "due" && <DueBadge />}
+              </NavLink>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Client's parts: the chosen client's own pages (the old client tabs). The picker in the top bar chooses which client; with "all clients" it is the first one, like every page that works on a single client. */
+function useClientParts(): Part[] | null {
+  const { pathname } = useLocation();
+  const can = useCan();
+  const { singleId: scoped } = useClientScope();
+  const id = Number(/^\/c\/(\d+)(\/|$)/.exec(pathname)?.[1]) || scoped;
+  if (!id) return null;
+  const base = `/c/${id}`;
+  return [
+    ...(can("ads") ? [{ to: base, label: "Overview", end: true }, { to: `${base}/creatives`, label: "Ads" }] : []),
+    ...(can("sales") ? [{ to: `${base}/sales`, label: "Sales" }] : []),
+    ...(can("content") ? [{ to: `${base}/organic`, label: "Content" }] : []),
+    ...(can("approvals") ? [{ to: `${base}/approvals`, label: "Approvals" }] : []),
+    { to: `${base}/brand`, label: "Brand" },
+    ...(can("ads") ? [{ to: `${base}/report`, label: "Report" }] : []),
+    ...(can("settings") ? [{ to: `${base}/setup`, label: "Setup" }] : []),
+  ];
+}
+
+function NavGroups({ onNavigate, collapsed = false, tip }: { onNavigate?: () => void; collapsed?: boolean; tip?: Tip }) {
   const t = useT();
   const { pathname } = useLocation();
   const { groups } = useNav();
+  const clientParts = useClientParts();
+  const partsOf = (to: string) => (to === "/clients" ? clientParts : PARTS[to]);
   return (
     <>
       {groups.map((g) => (
         <div key={g.label}>
-          {/* the same row height open and collapsed, so every item stays exactly where the pointer was */}
-          {collapsed ? <div className="flex h-5 items-center px-2"><div className="w-full border-t border-border" /></div> : <p className="flex h-5 items-center px-3 text-xs font-medium text-muted">{t(g.label)}</p>}
+          <GroupRow label={g.label} collapsed={collapsed} />
           <div className="space-y-0.5">
-            {g.items.map((i) => (
-              <NavLink key={i.to} to={i.to} end={i.end} onClick={onNavigate} title={collapsed ? t(i.label) : undefined} aria-label={collapsed ? t(i.label) : undefined} className={() => `${linkCls(onItem(i, pathname))} ${collapsed ? "justify-center px-0" : ""}`}>
+            {g.items.map((i) => partsOf(i.to) ? <GroupItem key={i.to} item={i} parts={partsOf(i.to)!} collapsed={collapsed} tip={tip} onNavigate={onNavigate} /> : (
+              <NavLink key={i.to} to={i.to} end={i.end} onClick={() => { tip?.hide(); onNavigate?.(); }} aria-label={collapsed ? t(i.label) : undefined} {...tipProps(collapsed ? tip : undefined, t(i.label))} className={() => `${linkCls(onItem(i, pathname))} ${squareCls(collapsed)}`}>
                 <Icon name={i.icon} className="h-4 w-4 shrink-0" />
-                {!collapsed && t(i.label)}
+                <span aria-hidden={collapsed} className={fade(collapsed)}>{t(i.label)}</span>
               </NavLink>
             ))}
           </div>
@@ -95,24 +234,22 @@ function NavGroups({ onNavigate, collapsed = false }: { onNavigate?: () => void;
   );
 }
 
-/** "Work › Planning": where you are, in a pill above the page (tablet and up). */
-function Crumb({ pathname }: { pathname: string }) {
-  const t = useT();
-  const hit = GROUPS.flatMap((g) => g.items.map((i) => ({ group: g.label, item: i }))).find(({ item }) => onItem(item, pathname));
-  const crumbs = hit ? [hit.group, hit.item.label] : pathname.startsWith("/settings") ? ["Settings"] : pathname.startsWith("/profile") ? ["Account", "Profile"] : [];
-  if (!crumbs.length) return null;
-  return (
-    <nav aria-label="Breadcrumb" className="hidden px-6 pt-4 md:block">
-      <ol className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/70 px-4 py-1.5 text-xs text-muted shadow-[var(--shadow-soft)]">
-        {crumbs.map((c, i) => (
-          <li key={c} className="flex items-center gap-1.5">
-            {i > 0 && <span aria-hidden="true">›</span>}
-            <span className={i === crumbs.length - 1 ? "font-medium text-ink" : ""}>{t(c)}</span>
-          </li>
-        ))}
-      </ol>
-    </nav>
-  );
+/** "Work › Planning": where you are, the left of the top bar. Inside a client it ends with the client's name. */
+function useCrumbs(pathname: string, clientName?: string): Crumb[] {
+  const { groups } = useNav();
+  const hit = groups.flatMap((g) => g.items.map((i) => ({ group: g, item: i }))).find(({ item }) => onItem(item, pathname));
+  // every step back is a link: the group goes to its first page, the area to its own page, the client is where you are
+  let crumbs: Crumb[] = [];
+  if (hit) {
+    const part = PARTS[hit.item.to]?.find((p) => pathname === p.to || pathname.startsWith(p.to + "/"));
+    crumbs = [{ label: hit.group.label, to: hit.group.items[0].to }, { label: hit.item.label, to: part ? undefined : hit.item.to }];
+    if (part) crumbs = [crumbs[0], { label: hit.item.label, to: PARTS[hit.item.to][0].to }, { label: part.label }];
+  } else if (pathname.startsWith("/settings")) {
+    const part = PARTS["/settings"]?.find((p) => pathname === p.to || pathname.startsWith(p.to + "/"));
+    crumbs = part ? [{ label: "Settings", to: PARTS["/settings"][0].to }, { label: part.label }] : [{ label: "Settings" }];
+  } else if (pathname.startsWith("/profile")) crumbs = [{ label: "Account" }, { label: "Profile" }];
+  if (clientName && crumbs.length) { const last = crumbs[crumbs.length - 1]; crumbs = [...crumbs.slice(0, -1), { ...last, to: last.to ?? hit?.item.to }, { label: clientName }]; }
+  return crumbs;
 }
 
 export function AdminShell({ children }: { children: ReactNode }) {
@@ -127,7 +264,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const clientRoute = /^\/c\/(\d+)(\/|$)/.exec(pathname);
   const clientMeta = useApi<{ client: { name: string } }>(clientRoute ? `/clients/${clientRoute[1]}/meta` : null);
   const title = clientRoute ? clientMeta.data?.client.name ?? "Client" : PAGE_TITLE(pathname);
-  const [hover, setHover] = useState(false);
+  const crumbs = useCrumbs(pathname, clientRoute ? clientMeta.data?.client.name : undefined);
+  const [tip, setTip] = useState<{ label: string; top: number; height: number; left: number } | null>(null);
+  const tipApi: Tip = {
+    show: (label, el) => { const r = el.getBoundingClientRect(); setTip({ label, top: r.top, height: r.height, left: r.right + 8 }); },
+    hide: () => setTip(null),
+  };
   const [collapsed, setCollapsed] = useState(() => {
     try { return localStorage.getItem("ma_sidebar") === "1"; } catch { return false; }
   });
@@ -136,10 +278,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
       try { localStorage.setItem("ma_sidebar", c ? "0" : "1"); } catch { /* storage unavailable: the choice just won't persist */ }
       return !c;
     });
-
-  // Collapsed sidebars open while the pointer (or keyboard focus) is on them, over the page, without moving it.
-  const narrow = collapsed && !hover;
-  const peek = collapsed && hover;
+  // The narrow sidebar never opens by itself: pointing at an item only shows its name. Open it with the button and the page moves over.
+  const narrow = collapsed;
+  // Each new page starts at its top (the scroller outlives the route change).
+  const scroller = useRef<HTMLDivElement>(null);
+  useEffect(() => { scroller.current?.scrollTo({ top: 0 }); }, [pathname]);
   const signOut = async () => {
     await logout();
     navigate("/login");
@@ -148,72 +291,94 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const activeIdx = PHONE_TABS.findIndex((tab) => onItem(tab, pathname)); // -1 (a place that is not one of this role's tabs, Settings...) hides the pill; those live in the menu at the top right
 
   return (
-    <div className={`${crm ? "flex h-dvh flex-col overflow-hidden" : "min-h-screen"} transition-[padding] duration-200 md:py-3 md:pr-3 ${collapsed ? "md:pl-[5.5rem]" : "md:pl-[16.5rem]"}`}>
+    <div className={`${crm ? "flex h-dvh flex-col overflow-hidden" : "min-h-screen md:flex md:h-dvh md:flex-col md:overflow-hidden"} transition-[padding] duration-300 ease-[var(--ease-out)] md:py-3 md:pr-3 ${collapsed ? "md:pl-[4.5rem]" : "md:pl-[14rem]"}`}>
       <CommandMenu />
       {/* Desktop and tablet: sidebar */}
-      <aside aria-label="Main" className={`fixed inset-y-3 left-3 z-20 hidden flex-col gap-4 overflow-y-auto overflow-x-hidden rounded-3xl border border-white/70 py-4 shadow-[var(--shadow-soft)] backdrop-blur-xl transition-[width,background-color] ${peek ? "bg-white/95" : "bg-white/55"} duration-200 md:flex ${narrow ? "w-16 px-2" : "w-60 px-3"} ${peek ? "shadow-[0_12px_40px_rgba(20,24,36,0.18)]" : ""}`}
-        onMouseEnter={() => setHover(true)}
-        onMouseLeave={() => setHover(false)}
-        onFocus={() => setHover(true)}
-        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHover(false); }}
-      >
-        <div className={`flex h-11 items-center ${narrow ? "justify-center" : "justify-between"}`}>
-          {!narrow && <NavLink to="/" className="inline-flex min-h-11 items-center px-1.5"><Wordmark /></NavLink>}
+      {/* No card of its own: it sits on the page background. Icons stay in the same column open and collapsed (centre 28px from the sidebar's left edge). */}
+      <aside aria-label="Main" className={`fixed inset-y-3 left-2 z-20 hidden flex-col gap-1 overflow-hidden px-2 py-1 transition-[width] duration-300 ease-[var(--ease-out)] md:flex ${narrow ? "w-14" : "w-52"}`}>
+        <div className="flex h-10 shrink-0 items-center gap-1">
           <button
             type="button"
-            onClick={toggle}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            onClick={() => { setTip(null); toggle(); }}
+            aria-label={t(collapsed ? "Expand sidebar" : "Collapse sidebar")}
             aria-expanded={!collapsed}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink2 hover:bg-surface2 hover:text-ink"
+            onMouseEnter={(e) => tipApi.show(t(collapsed ? "Expand sidebar" : "Collapse sidebar"), e.currentTarget)}
+            onMouseLeave={tipApi.hide}
+            onFocus={(e) => tipApi.show(t(collapsed ? "Expand sidebar" : "Collapse sidebar"), e.currentTarget)}
+            onBlur={tipApi.hide}
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-ink2 hover:bg-pane/60 hover:text-ink"
           >
             <Icon name="menu" className="h-4 w-4" />
           </button>
+          <NavLink to="/" tabIndex={narrow ? -1 : 0} aria-hidden={narrow} className={`inline-flex min-h-10 items-center px-1 ${fade(narrow)}`}><Wordmark /></NavLink>
         </div>
-        <nav className="flex flex-1 flex-col gap-4">
-          <NavGroups collapsed={narrow} />
+        <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
+          <NavGroups collapsed={narrow} tip={tipApi} />
+          <div>
+            <GroupRow label="Account" collapsed={narrow} />
+            <div className="space-y-0.5">
+              {canSettings && (PARTS[SETTINGS.to]
+                ? <GroupItem item={SETTINGS} parts={PARTS[SETTINGS.to]} collapsed={narrow} tip={tipApi} />
+                : <NavLink to={SETTINGS.to} onClick={tipApi.hide} aria-label={narrow ? t(SETTINGS.label) : undefined} {...tipProps(narrow ? tipApi : undefined, t(SETTINGS.label))} className={({ isActive }) => `${linkCls(isActive)} ${squareCls(narrow)}`}>
+                  <Icon name={SETTINGS.icon} className="h-4 w-4 shrink-0" />
+                  <span aria-hidden={narrow} className={fade(narrow)}>{t(SETTINGS.label)}</span>
+                </NavLink>)}
+            </div>
+          </div>
         </nav>
-        <div className="space-y-0.5 border-t border-border pt-3">
-          <div className={narrow ? "flex justify-center pb-1" : "px-1 pb-1"}><LangSwitch compact={narrow} className={narrow ? "w-11" : "w-full"} /></div>
-          {canSettings && <NavLink to={SETTINGS.to} title={narrow ? t(SETTINGS.label) : undefined} aria-label={narrow ? t(SETTINGS.label) : undefined} className={({ isActive }) => `${linkCls(isActive)} ${narrow ? "justify-center px-0" : ""}`}>
-            <Icon name={SETTINGS.icon} className="h-4 w-4 shrink-0" />
-            {!narrow && t(SETTINGS.label)}
-          </NavLink>}
-          <NavLink
-            to="/profile"
-            title={narrow ? "Profile" : undefined}
-            aria-label={narrow ? "Profile" : undefined}
-            className={({ isActive }) => `${linkCls(isActive)} ${narrow ? "justify-center px-0" : ""}`}
-          >
-            <Avatar name={user?.name ?? ""} size={22} />
-            {!narrow && <span className="min-w-0 truncate">{user?.name}</span>}
-          </NavLink>
-        </div>
+        {/* the person, as a card at the foot of the sidebar: opens Profile */}
+        <NavLink
+          to="/profile"
+          onClick={tipApi.hide}
+          aria-label={narrow ? t("Profile") : undefined}
+          {...tipProps(narrow ? tipApi : undefined, t("Profile"))}
+          className={({ isActive }) => `shrink-0 flex min-h-11 md:min-h-8 items-center gap-2 rounded-2xl border transition-colors py-1 pl-[5px] pr-3 ${narrow ? "border-transparent" : ""} ${isActive ? "border-transparent bg-ink/[0.07]" : narrow ? "hover:bg-ink/[0.04]" : "border-ink/[0.06] hover:bg-ink/[0.04]"}`}
+        >
+          <span className="shrink-0"><Avatar name={user?.name ?? ""} size={28} /></span>
+          <span aria-hidden={narrow} className={`flex min-w-0 flex-1 items-center gap-2 ${fade(narrow)}`}>
+            <>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium text-ink">{user?.name}</span>
+                <span className="block truncate text-xs text-muted">{user?.email}</span>
+              </span>
+              <Icon name="chevronDown" className="h-4 w-4 shrink-0 -rotate-90 text-muted" />
+            </>
+          </span>
+        </NavLink>
       </aside>
+      {/* The name of the item the pointer or focus is on, only while the sidebar is narrow (or on its own button). Fixed, so the sidebar's scroll never clips it. */}
+      {tip && (
+        <div role="tooltip" className="pointer-events-none fixed z-40 hidden items-center md:flex" style={{ top: tip.top, height: tip.height, left: tip.left }}>
+          <span className="whitespace-nowrap rounded-lg bg-tip px-2 py-1 text-xs font-medium text-on-tip shadow-[0_6px_20px_rgba(24,24,24,0.25)]">{tip.label}</span>
+        </div>
+      )}
 
       {/* Phone: slim top bar with the page name */}
-      <header data-glass className={`${crm ? "relative shrink-0" : "sticky"} top-2 z-20 mx-3 mt-2 flex items-center gap-2 rounded-full py-1 pl-3 pr-1.5 md:hidden ${glassCls}`}>
-        <NavLink to="/" aria-label={CRM_ONLY ? PRODUCT_NAME : t("Home")} className="inline-flex min-h-11 min-w-11 shrink-0 items-center"><Wordmark compact /></NavLink>
+      <header data-glass className={`${crm ? "relative shrink-0" : "sticky"} top-2 z-20 mx-3 mt-2 flex items-center gap-2 rounded-full py-1 pl-3 pr-1 md:hidden ${glassCls}`}>
+        <NavLink to="/" aria-label={CRM_ONLY ? PRODUCT_NAME : t("Home")} className="inline-flex min-h-11 md:min-h-8 min-w-11 shrink-0 items-center"><Wordmark compact /></NavLink>
         <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{t(title)}</span>
-        <LangSwitch compact className="min-h-11 w-11 shrink-0 !rounded-full px-0" />
+        <LangSwitch compact className="min-h-11 md:min-h-8 w-11 shrink-0 !rounded-full px-0" />
         <button
           type="button"
           onClick={() => setMore(true)}
           aria-haspopup="dialog"
           aria-label={t("Menu")}
-          className="press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-white/70"
+          className="press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-pane/70"
         >
           <Icon name="menu" className="h-5 w-5" />
         </button>
       </header>
 
       {/* The CRM is an app of its own: it fills the window, nothing around it scrolls, and each pane scrolls inside itself. */}
-      <div className={crm ? "flex min-h-0 flex-1 flex-col overflow-hidden md:rounded-3xl md:border md:border-white/70 md:bg-white/45 md:shadow-[var(--shadow-soft)]" : "md:min-h-[calc(100dvh-1.5rem)] md:rounded-3xl md:border md:border-white/70 md:bg-white/45 md:shadow-[var(--shadow-soft)]"}>
-        {!crm && !clientRoute && <Crumb pathname={pathname} />}{/* the CRM and client pages start with their own bar */}
+      <div className={crm ? "flex min-h-0 flex-1 flex-col overflow-hidden md:rounded-3xl md:border md:border-rim/70 md:bg-pane/45 md:shadow-[var(--shadow-soft)]"         : "md:flex md:min-h-0 md:flex-1 md:flex-col md:overflow-hidden md:rounded-3xl md:border md:border-rim/70 md:bg-pane/45 md:shadow-[var(--shadow-soft)]"}>
+        <TopBar crumbs={crumbs} clientId={clientRoute ? Number(clientRoute[1]) : null} sticky={false} />
         {crm ? (
           <main className="min-h-0 flex-1 overflow-hidden px-3 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-3 md:px-4 md:pb-4"><div key={sectionKey} className="swap-in h-full">{children}</div></main>
         ) : (
-          <main className="mx-auto max-w-7xl px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-5 md:px-6 md:pb-8 md:pt-4"><div key={sectionKey} className="swap-in">{children}</div></main>
+          // The frame (rounded card, top bar) stays put on a desktop screen and only the page scrolls inside it, cut off by its corners.
+          <div ref={scroller} className="md:min-h-0 md:flex-1 md:overflow-y-auto">
+            <main className="mx-auto max-w-7xl px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-5 md:px-6 md:pb-8 md:pt-4"><div key={sectionKey} className="swap-in">{children}</div></main>
+          </div>
         )}
       </div>
 
@@ -223,7 +388,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           {/* one glass pill that glides to the active tab instead of each tab lighting up on its own */}
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-white/90 shadow-[0_2px_10px_rgba(20,24,36,0.12)] transition-[transform,opacity] duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)]"
+            className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-raised/90 shadow-[0_2px_10px_rgba(24,24,24,0.12)] transition-[transform,opacity] duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)]"
             style={{ width: `${100 / PHONE_TABS.length}%`, transform: `translateX(${activeIdx * 100}%)`, opacity: activeIdx < 0 ? 0 : 1 }}
           />
           {PHONE_TABS.map((tab, i) => (
@@ -231,7 +396,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               key={tab.to}
               to={tab.to}
               end={tab.end}
-              className={`press relative flex min-h-[3.25rem] flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium transition-colors ${activeIdx === i ? "text-musawara-ink" : "text-ink2"}`}
+              className={`press relative flex min-h-[3.25rem] flex-col items-center justify-center gap-0.5 rounded-full text-xs font-medium transition-colors ${activeIdx === i ? "text-musawara-ink" : "text-ink2"}`}
             >
               <Icon name={tab.icon} className="h-5 w-5" />
               <span className="leading-none">{t(tab.label)}</span>

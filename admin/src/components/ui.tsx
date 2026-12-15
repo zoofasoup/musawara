@@ -5,7 +5,7 @@ import { useT } from "../context/LangContext";
 import { fmtNum } from "../lib/format";
 import { statusTone } from "../lib/tone";
 import { Pill } from "./kit";
-import { Icon } from "./icons";
+import { Icon, type IconName } from "./icons";
 
 import { Skeleton } from "@/components/ui/skeleton";
 export { Skeleton };
@@ -22,17 +22,19 @@ export function CardSkeleton({ lines = 3 }: { lines?: number }) {
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   const t = useT();
+  // A refused request is not a fault: say so, and do not offer a retry that cannot help.
+  const denied = /forbidden|do not have access/i.test(message);
   return (
     <div className="flex flex-col items-center justify-center rounded-2xl bg-surface px-6 py-8 text-center shadow-[var(--shadow-soft)]">
-      <div className="mb-2 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-crit/8 text-crit">
-        <Icon name="alert" className="h-5 w-5" />
+      <div className={`mb-2 inline-flex h-10 w-10 items-center justify-center rounded-xl ${denied ? "bg-surface2 text-muted" : "bg-crit/8 text-crit"}`}>
+        <Icon name={denied ? "key" : "alert"} className="h-5 w-5" />
       </div>
-      <p className="text-sm font-semibold text-crit">{t("Something went wrong")}</p>
-      <p className="mt-1 text-xs text-ink2">{message}</p>
-      {onRetry && (
+      <p className={`text-sm font-semibold ${denied ? "text-ink" : "text-crit"}`}>{t(denied ? "No access" : "Something went wrong")}</p>
+      <p className="mt-1 text-xs text-ink2">{denied ? t("You do not have access to this. Ask an Owner if you need it.") : message}</p>
+      {onRetry && !denied && (
         <button
           onClick={onRetry}
-          className="mt-4 inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-surface3 px-4 text-xs font-medium text-ink transition-colors hover:bg-surface3/70"
+          className="mt-4 inline-flex min-h-9 items-center gap-1 rounded-xl bg-surface3 px-4 text-xs font-medium text-ink transition-colors hover:bg-surface3/70"
         >
           {t("Try again")}
         </button>
@@ -111,11 +113,15 @@ export function Sparkline({ points, color = "var(--accent)" }: { points: number[
   );
 }
 
-export function SectionTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {
+/** `icon` is for sections that mean something at a glance (waiting, late, today); plain sections stay text only. */
+export function SectionTitle({ children, right, icon, tone }: { children: ReactNode; right?: ReactNode; icon?: IconName; tone?: "crit" | "warn" | "good" }) {
   const t = useT();
   return (
     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-      <h2 className="whitespace-nowrap text-sm font-semibold text-ink">{typeof children === "string" ? t(children) : children}</h2>
+      <h2 className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-ink">
+        {icon && <Icon name={icon} className={`h-4 w-4 shrink-0 ${tone === "crit" ? "text-crit" : tone === "warn" ? "text-warn" : tone === "good" ? "text-good" : "text-muted"}`} />}
+        {typeof children === "string" ? t(children) : children}
+      </h2>
       {right}
     </div>
   );

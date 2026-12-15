@@ -89,12 +89,12 @@ export function NeedsAction({ clientId, ads, canAck }: { clientId: number; ads: 
       ) : (
         <ul className="divide-y divide-border/70">
           {shown.map((r) => (
-            <li key={r.key} className="flex flex-wrap items-start gap-2.5 py-3 sm:flex-nowrap">
+            <li key={r.key} className="flex flex-wrap items-start gap-2 py-3 sm:flex-nowrap">
               <SeverityDot severity={r.dot} />
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1">
                   {r.pill && <Pill tone={r.pill.tone} size="sm">{r.pill.text}</Pill>}
-                  <p className="min-w-0 text-[13px] leading-snug text-ink">{r.title}</p>
+                  <p className="min-w-0 text-sm leading-snug text-ink">{r.title}</p>
                 </div>
                 <p className="mt-0.5 text-xs text-muted">{r.detail}</p>
               </div>
@@ -115,10 +115,10 @@ export function NeedsAction({ clientId, ads, canAck }: { clientId: number; ads: 
           {showDone && (
             <ul className="divide-y divide-border/70 opacity-60">
               {done.map((a) => (
-                <li key={a.id} className="flex items-start gap-2.5 py-2.5">
+                <li key={a.id} className="flex items-start gap-2 py-2">
                   <SeverityDot severity={a.severity} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13px] leading-snug text-ink">{a.message}</p>
+                    <p className="text-sm leading-snug text-ink">{a.message}</p>
                     <p className="mt-0.5 text-xs text-muted">{t(TYPE_LABELS[a.type] ?? a.type)} · {fmtDateTime(a.created_at)}</p>
                   </div>
                 </li>

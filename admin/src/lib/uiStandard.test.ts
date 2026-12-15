@@ -141,3 +141,29 @@ test("no raw <h1> in pages: titles go through PageHeader (sr-only h1 is fine)", 
   const hits = offenders(/<h1\b[^>]*>?/g, (tag) => /sr-only/.test(tag)).filter((h) => h.startsWith("pages/") && !(h.split(":")[0] in allowed));
   assert.deepEqual(hits, []);
 });
+
+// Type and spacing scale (admin/CLAUDE.md "Type and spacing"): one scale for the whole app, so nothing looks accidental.
+test("font sizes come from the five-step scale (text-xs, sm, base, lg, xl), never an arbitrary size", () => {
+  const bad = offenders(/\btext-\[\d*\.?\d+(px|rem)\]/g);
+  assert.deepEqual(bad, [], `use text-xs / text-sm / text-base / text-lg / text-xl:\n${bad.join("\n")}`);
+});
+
+test("spacing stays on the 4px grid: no half steps (1.5, 2.5, 3.5) in padding, margin, gap or space", () => {
+  const bad = offenders(/(?<=[\s"'`:])-?(?:p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap|gap-x|gap-y|space-x|space-y)-(?:1\.5|2\.5|3\.5)(?![\w.])/g);
+  assert.deepEqual(bad, [], `use the next step down (1, 2, 3):\n${bad.join("\n")}`);
+});
+
+// Dark mode (admin/CLAUDE.md "Dark mode"): white and black written into a screen stay white and black at night.
+// Use the layer tokens instead (surface, pane, glass, rim, raised, tip/on-tip, on-ink, on-tone, on-accent, scrim).
+test("no hardcoded white or black backgrounds, text or borders (use the theme tokens so dark mode works)", () => {
+  const allowed: Record<string, string> = {
+    "components/SecurityCard.tsx": "QR code: scanners need dark modules on white in both themes",
+    "pages/crm/CrmConnection.tsx": "WhatsApp QR code: same reason",
+    "pages/crm/inbox/MediaBlock.tsx": "photo lightbox: always black with white links, like every photo viewer",
+    "pages/Organic.tsx": "format tag laid over a post's photo",
+    "pages/BrandKnowledge.tsx": "label on the client's own colour swatch, picked by its lightness",
+    "pages/settings/ClientsSection.tsx": "label over a logo photo, on the scrim",
+  };
+  const hits = offenders(/(?<![\w-])(?:bg|text|border)-(?:white|black)\b/g).filter((h) => !(h.split(":")[0] in allowed));
+  assert.deepEqual(hits, [], `use a token (bg-surface, bg-pane/60, text-on-tone ...), see admin/CLAUDE.md "Dark mode":\n${hits.join("\n")}`);
+});

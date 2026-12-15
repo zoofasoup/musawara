@@ -139,7 +139,7 @@ export function MetaSections({ clientId, period, share = false, full = share, ch
         <Bento title={full ? "Key numbers" : "Meta ads"} className="xl:col-span-12">
           <div className={`grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border/70 bg-border/70 ${longNumbers ? "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" : full ? "sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6" : "sm:grid-cols-4"}`}>
             {kpis.map((k) => (
-              <div key={k.label} className="min-w-0 bg-surface px-4 py-3.5">
+              <div key={k.label} className="min-w-0 bg-surface px-4 py-3">
                 <KpiCard
                   bare
                   dense={longNumbers}
@@ -173,7 +173,7 @@ export function MetaSections({ clientId, period, share = false, full = share, ch
           <Bento
             title="Top creatives by spend"
             className="xl:col-span-12"
-            right={!share && <Link to={`/c/${clientId}/creatives`} className="inline-flex min-h-11 items-center text-xs font-medium text-musawara-ink hover:underline">All creatives</Link>}
+            right={!share && <Link to={`/c/${clientId}/creatives`} className="inline-flex min-h-11 md:min-h-8 items-center text-xs font-medium text-musawara-ink hover:underline">All creatives</Link>}
           >
             {creatives.loading ? (
               <CardSkeleton lines={4} />
