@@ -71,6 +71,8 @@ Data produksi yang pernah diisi: 28 template di nomor Musafar (per 25 Nov).
 
 ## Terbuka
 **Rilis 15 Des 2026** (Worker `44baba3d`, commit `513bf92`): mode gelap (Light/Dark/System), sudut lebih tipis, menu Client (dropdown, satu kata) menggantikan halaman kartu klien (daftar klien dan Add client ada di Home), flyout sidebar saat dilipat, bel notifikasi satu (iklan + konten), sparkline di Home, perbaikan bel untuk peran Ads (guard `/alerts/:id/*` menelan `/alerts/open`), peringatan iklan keluar dari My tasks. Tidak ada migrasi baru. Backup D1 sebelum deploy: `~/musawara-backups/musawara-ads-20261215-1012.sql`.
+
+**Rilis 15 Des 2026, sore** (Worker `135d9689`, commit `e3c8d05`): gambar latar per mode (3 terang, 3 gelap) dan blur latar (Off/Soft/Medium/Deep, Even/Gradual) di Profile → Appearance; login kartu kaca dengan logo putih saat gelap dan tombol terang/gelap; top bar phone polos dengan blur progresif, tab bar di atas blur progresif, menu phone dari kanan; blur overlay menurut kedalaman. Tidak ada migrasi baru. Backup D1: `~/musawara-backups/musawara-ads-20261215-1216.sql`.
 **Produk**
 - Sinkron lead ke sistem Musafar (Halo AI): belum dirancang final; token diisi pemilik.
 - Salam dan balasan di luar jam, batas kirim ke nomor baru, ekspor data (kontak, chat, pipeline), teks risiko blokir: **dibuat 6 Des 2026**, sudah di-commit (platform `5b61204`, gateway `dd4128b`), **live sejak 14 Des**: platform (Worker `25e6adcc`) dan gateway `dd4128b` (di-deploy 14 Des 18:25 WIB; backup kode + snapshot DB di `/root/wa-gateway-backup-20261214/`). Saat deploy, kedua nomor (NurAlive id 1, Musafar Tour id 5) sudah di status `qr` sejak sebelum restart (Musafar sejak 11 Des 11:32): perlu scan QR ulang.
