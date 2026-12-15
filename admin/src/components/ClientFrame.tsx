@@ -1,12 +1,12 @@
 // Frame around every page of one client: one frozen bar with the client's menu at the left and the client (with its last
 // sync) at the right, like the CRM. It stays on screen while the page scrolls.
-// The bar has six fixed tabs (Overview, Ads, Sales, Content, Approvals, Brand) and "More" for the report and setup.
+// The bar has six fixed tabs (Overview, Ads, Sales, Organic, Client approvals, Brand). The report is a button on Overview and Ads; Setup is a button on each client in Configuration → Clients.
 // Brand holds the guide and the files. Sales holds every source (CS sheet, Jubelio, Shopee) behind one switch.
 // Pages inside it render underneath and keep their own content only.
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { TONE } from "../lib/tone";
-import { NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useParams } from "react-router-dom";
 import { useApi } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import { ClientScopeOverride } from "../context/ClientScope";
@@ -16,7 +16,6 @@ import { Icon, type IconName } from "./icons";
 import { useT } from "../context/LangContext";
 import { useCan } from "../lib/can";
 import { PillNav, pillTabCls } from "./PillNav";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 type Meta = {
   client: { id: number; name: string; logo_url: string | null; brand_color: string };
@@ -34,7 +33,6 @@ export function ClientFrame() {
   const clientId = Number(useParams().id);
   const { user } = useAuth();
   const { pathname } = useLocation();
-  const navigate = useNavigate();
   const admin = user?.role === "admin";
   const can = useCan();
   // Each call is made only when this role may use it; the Worker would refuse it otherwise.
@@ -43,24 +41,16 @@ export function ClientFrame() {
   const pending = useApi<{ requests: unknown[] }>(user?.role === "client" ? `/approvals/${clientId}/requests?status=pending` : null);
   const open = alerts.data?.alerts.filter((a) => !a.acknowledged).length ?? 0;
   const base = `/c/${clientId}`;
-  const approvals: Tab = { to: `${base}/approvals`, label: "Approvals", icon: "checkCircle", badge: pending.data?.requests.length, tone: "accent" };
+  const approvals: Tab = { to: `${base}/approvals`, label: "Client approvals", icon: "checkCircle", badge: pending.data?.requests.length, tone: "accent" };
   // Six fixed tabs (audit 2026-12-12, 3a), the same for every client, so a tab never moves: Overview, Ads, Sales, Content,
   // Approvals, Brand. A role sees the ones it can open. Content opens the Instagram connect step until an account is tracked.
   const tabs: Tab[] = [
     ...(can("ads") ? [{ to: base, label: "Overview", icon: "chart" as const, end: true }, { to: `${base}/creatives`, label: "Ads", icon: "image" as const, badge: open, tone: "crit" as const }] : []),
     ...(can("sales") ? [{ to: `${base}/sales`, label: "Sales", icon: "spend" as const }] : []),
-    ...(can("content") ? [{ to: `${base}/organic`, label: "Content", icon: "camera" as const }] : []),
+    ...(can("content") ? [{ to: `${base}/organic`, label: "Organic", icon: "camera" as const }] : []),
     ...(can("approvals") ? [approvals] : []),
     { to: `${base}/brand`, label: "Brand", icon: "building" },
   ];
-  // Everything else under "More": the report and Setup (connections + onboarding). Brand files are the Files tab of
-  // Brand (audit PR 12); Jubelio and Shopee orders are views of the Sales tab (audit PR 8).
-  const more: Tab[] = [
-    ...(can("ads") ? [{ to: `${base}/report`, label: "Report" }] : []),
-    ...(can("settings") ? [{ to: `${base}/setup`, label: "Setup" }] : []),
-  ];
-  const moreOn = more.find((t) => pathname === t.to || pathname.startsWith(t.to + "/"));
-
   // Client logins already have their own top menu (Layout), so for them this frame is only the scope.
   const accent = meta.data?.client.brand_color ?? "var(--accent)";
 
@@ -100,22 +90,6 @@ export function ClientFrame() {
                 <Badge tab={t} />
               </NavLink>
             ))}
-            {more.length > 0 && (
-              <DropdownMenu>
-                <DropdownMenuTrigger className={pillTabCls(!!moreOn)} data-active={!!moreOn} aria-label={tr(moreOn ? moreOn.label : "More")}>
-                  {tr(moreOn ? moreOn.label : "More")}
-                  <Icon name="chevronDown" className="h-3.5 w-3.5" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {more.map((t) => (
-                    <DropdownMenuItem key={t.to} onClick={() => navigate(t.to)} className={pathname === t.to ? "font-medium" : ""}>
-                      {tr(t.label)}
-                      <span className="ml-auto"><Badge tab={t} /></span>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
           </PillNav>
         </div>
 

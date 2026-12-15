@@ -1,10 +1,9 @@
-// The Ads page: everything for a media buying decision in one period. "Needs action" first (open alerts, weak running ads), then
-// Meta numbers, trend and campaigns (MetaSections), then every
+// The Ads page: everything for a media buying decision in one period: Meta numbers, trend and campaigns (MetaSections), then every
 // ad with delivery and a verdict against the client's own ads, then the Shopee and TikTok totals (their reports have no campaigns).
 
 import { NativeSelect } from "@/components/ui/native-select";
 import { useEffect, useMemo, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useApi } from "../lib/api";
 import { fmtNum, fmtRp } from "../lib/format";
 import { useSharedRange } from "../lib/range";
@@ -17,7 +16,10 @@ import { CreativeGrid, type Creative } from "../components/CreativeCards";
 import { CardSkeleton, ErrorState, SectionTitle } from "../components/ui";
 import { Bento, Empty } from "../components/kit";
 import { CreativeQuadrant } from "../components/CreativeQuadrant";
-import { jumpToAd, NeedsAction, NEEDS_ACTION_ID } from "../components/NeedsAction";
+import { jumpToAd } from "../components/NeedsAction";
+import { Segmented } from "../components/Segmented";
+import { Btn } from "../components/kit";
+import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const SORTS: Record<string, [string, (a: Creative, b: Creative) => number]> = {
@@ -34,21 +36,27 @@ export function CreativeView({ clientId }: { clientId: number }) {
   const period = useSharedRange();
   const { range } = period;
   const [sort, setSort] = useState("cpl");
+  const [params, setParams] = useSearchParams();
+  const only = params.get("filter") === "weak" ? "weak" : "all";
   const { user } = useAuth();
   const { data, error, loading, reload } = useApi<{ ads: Creative[] }>(`/clients/${clientId}/creatives?from=${range.from}&to=${range.to}`);
   const meta = useApi<Meta>(`/clients/${clientId}/meta`);
   const platforms = useApi<Platforms>(meta.data?.marketplace ? `/clients/${clientId}/platforms?from=${range.from}&to=${range.to}` : null);
-  const ads = useMemo(() => [...(data?.ads ?? [])].sort(SORTS[sort][1]), [data, sort]);
-  // the old Alerts address and the Overview callout land on #needs-action
-  const { hash } = useLocation();
+  const ads = useMemo(
+    () => [...(data?.ads ?? [])].filter((a) => only === "all" || (a.verdict === "weak" || a.verdict === "fatigued")).sort(SORTS[sort][1]),
+    [data, sort, only],
+  );
+  // "Go to ad" on the Overview arrives as ?ad=<id>: scroll to that card once the ads are on the page
+  const target = params.get("ad");
   useEffect(() => {
-    if (hash === `#${NEEDS_ACTION_ID}`) document.getElementById(NEEDS_ACTION_ID)?.scrollIntoView({ block: "start" });
-  }, [hash]);
+    if (!target || loading || !data) return;
+    const id = window.setTimeout(() => jumpToAd(target), 150);
+    return () => window.clearTimeout(id);
+  }, [target, loading, data]);
 
   return (
     <div>
-      <PageHeader title="Ads" actions={<RangeBar value={period} />} />
-      <NeedsAction clientId={clientId} ads={loading || error ? (error ? [] : undefined) : data?.ads ?? []} canAck={user?.role === "admin"} />
+      <PageHeader title="Ads" actions={<><RangeBar value={period} />{user?.role === "admin" && <Btn icon="chart" render={<Link to={`/c/${clientId}/report`} />} nativeButton={false} className="max-md:hidden">Report</Btn>}</>} />
       <MetaSections clientId={clientId} period={period}>
       {user?.role === "admin" && !loading && !error && (data?.ads.length ?? 0) >= 3 && (
         <Bento title="Winners & Losers" subtitle="Spend across, cost per lead up. Tap a dot to jump to its card." className="mb-6">
@@ -57,9 +65,12 @@ export function CreativeView({ clientId }: { clientId: number }) {
       )}
       <SectionTitle
         right={
+          <div className="flex items-center gap-2">
+          <Segmented value={only} onChange={(v) => setParams((p) => { const n = new URLSearchParams(p); v === "weak" ? n.set("filter", "weak") : n.delete("filter"); n.delete("ad"); return n; }, { replace: true })} label="Show" options={[{ value: "all", label: "All" }, { value: "weak", label: "Weak or fatigued" }]} />
           <NativeSelect size="sm" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort by">
             {Object.entries(SORTS).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}
           </NativeSelect>
+          </div>
         }
       >
         Ads ({ads.length})

@@ -70,7 +70,7 @@ export const ID: Record<string, string> = {
   "Nothing sent to Meta yet": "Belum ada yang dikirim ke Meta", "Every send appears here with what was sent, skipped and failed.": "Setiap pengiriman muncul di sini, dengan yang terkirim, dilewati dan gagal.",
   "Clients that need attention: how each one's ads are doing in the chosen period.": "Klien yang butuh perhatian: hasil iklan masing-masing pada periode yang dipilih.",
   "Enter ad spend and marketplace costs for the chosen client.": "Masukkan biaya iklan dan biaya marketplace untuk klien yang dipilih.",
-  Work: "Kerja", Tools: "Alat", Overview: "Ringkasan", Clients: "Klien", Client: "Klien", Approvals: "Persetujuan", "Content Plan": "Rencana Konten", Tasks: "Tugas", Board: "Papan", Planning: "Perencanaan",
+  Work: "Kerja", Tools: "Alat", Overview: "Ringkasan", Clients: "Klien", Client: "Klien", Approvals: "Persetujuan", "Client approvals": "Persetujuan klien", "Weak or fatigued": "Lemah atau jenuh", Show: "Tampilkan", "Content Plan": "Rencana Konten", Tasks: "Tugas", Board: "Papan", Planning: "Perencanaan",
   Spend: "Biaya iklan", Settings: "Pengaturan", Profile: "Profil", Configuration: "Konfigurasi", "My account": "Akun saya", "Sign out": "Keluar", Menu: "Menu", Account: "Akun", More: "Lainnya", Ads: "Iklan", Sales: "Penjualan",
   Alerts: "Peringatan", Assets: "Aset", "Brand knowledge": "Pengetahuan merek", Organic: "Organik", Report: "Laporan", Creatives: "Kreatif",
   "Connect Instagram": "Hubungkan Instagram", "Connect Shopee": "Hubungkan Shopee", "Not synced yet": "Belum disinkron", Updated: "Diperbarui", account: "akun", accounts: "akun",

@@ -20,7 +20,9 @@ import type { SharedRange } from "../lib/range";
 import { PlatformOverview } from "../components/PlatformOverview";
 import { RangeBar } from "../components/RangeBar";
 import { CardSkeleton, ErrorState } from "../components/ui";
+import type { Creative } from "../components/CreativeCards";
 import { Btn, useNotify } from "../components/kit";
+import { NeedsAction } from "../components/NeedsAction";
 
 function StaleBanner({ accounts }: { accounts: Meta["accounts"] }) {
   const stale = accounts.filter((a) => {
@@ -85,6 +87,7 @@ export function ClientDashboard({ clientId, share = false }: { clientId: number;
   const period = useSharedRange();
   const meta = useApi<Meta>(`/clients/${clientId}/meta`);
   const alerts = useApi<{ alerts: Alert[] }>(`/clients/${clientId}/alerts`);
+  const ads = useApi<{ ads: Creative[] }>(!share && user?.role === "admin" ? `/clients/${clientId}/creatives?from=${period.range.from}&to=${period.range.to}` : null);
   // client users see how many approvals are waiting for them (the API refuses everyone else)
   const pendingApprovals = useApi<{ requests: unknown[] }>(!share && user?.role === "client" ? `/approvals/${clientId}/requests?status=pending` : null);
 
@@ -166,11 +169,7 @@ export function ClientDashboard({ clientId, share = false }: { clientId: number;
 
       {meta.data && <StaleBanner accounts={meta.data.accounts} />}
 
-      {!share && (alerts.data?.alerts.filter((a) => !a.acknowledged).length ?? 0) > 0 && (
-        <Callout tone="crit" to={`/c/${clientId}/creatives#needs-action`} className="mb-4">
-          {(() => { const n = alerts.data!.alerts.filter((a) => !a.acknowledged).length; return n === 1 ? "1 open alert, review it" : `${n} open alerts, review them`; })()}
-        </Callout>
-      )}
+      {!share && user?.role === "admin" && <NeedsAction compact limit={3} clientId={clientId} ads={ads.loading || ads.error ? (ads.error ? [] : undefined) : ads.data?.ads ?? []} canAck />}
 
       {(pendingApprovals.data?.requests.length ?? 0) > 0 && (
         <Callout tone="accent" to={`/c/${clientId}/approvals`} className="mb-4">

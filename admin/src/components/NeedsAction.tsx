@@ -2,6 +2,7 @@
 // running ads judged Weak or Fatigued in the chosen period, biggest spend first. Each row jumps to the ad's card when it is on the page.
 // It replaced the separate Alerts tab: /c/:id/alerts now lands here (#needs-action).
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useT } from "../context/LangContext";
 import { api, useApi } from "../lib/api";
 import { fmtDateTime, fmtRp } from "../lib/format";
@@ -32,7 +33,9 @@ export function jumpToAd(id: string) {
 
 const running = (a: Creative) => (a.effective_status ?? a.status ?? "").toUpperCase() === "ACTIVE";
 
-export function NeedsAction({ clientId, ads, canAck }: { clientId: number; ads: Creative[] | undefined; canAck: boolean }) {
+/** `limit` caps the rows shown before "Show all"; `compact` shows nothing at all while there is nothing to act on (the Overview). */
+export function NeedsAction({ clientId, ads, canAck, limit = SHOWN, compact }: { clientId: number; ads: Creative[] | undefined; canAck: boolean; limit?: number; compact?: boolean }) {
+  const navigate = useNavigate();
   const alerts = useApi<{ alerts: (Alert & { entity_id?: string | null })[] }>(`/clients/${clientId}/alerts`);
   const [all, setAll] = useState(false);
   const [showDone, setShowDone] = useState(false);
@@ -64,13 +67,14 @@ export function NeedsAction({ clientId, ads, canAck }: { clientId: number; ads: 
       ad: a.entity_id,
     })),
   ];
-  const shown = all ? rows : rows.slice(0, SHOWN);
+  const shown = all ? rows : rows.slice(0, limit);
 
   async function ack(id: number) {
     await api(`/admin/alerts/${id}/ack`, { method: "POST", body: {} });
     alerts.reload();
   }
 
+  if (compact && (alerts.loading || ads === undefined || (rows.length === 0 && done.length === 0))) return null;
   return (
     <>
     {/* the anchor sits above the card, so a jump here shows the title below the sticky client bar */}
@@ -99,14 +103,14 @@ export function NeedsAction({ clientId, ads, canAck }: { clientId: number; ads: 
                 <p className="mt-0.5 text-xs text-muted">{r.detail}</p>
               </div>
               <div className="flex shrink-0 gap-2">
-                {r.ad && <Btn size="sm" tone="ghost" onClick={() => jumpToAd(r.ad!)}>Go to ad</Btn>}
+                {r.ad && <Btn size="sm" onClick={() => navigate(`/c/${clientId}/creatives?ad=${encodeURIComponent(r.ad!)}`)}>Go to ad</Btn>}
                 {canAck && r.ack != null && <Btn size="sm" onClick={() => ack(r.ack!)}>Acknowledge</Btn>}
               </div>
             </li>
           ))}
         </ul>
       )}
-      {rows.length > SHOWN && (
+      {rows.length > limit && (
         <Btn size="sm" tone="ghost" className="mt-1" onClick={() => setAll(!all)}>{all ? "Show fewer" : `${t("Show all")} ${rows.length}`}</Btn>
       )}
       {done.length > 0 && (

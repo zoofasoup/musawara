@@ -95,9 +95,9 @@ function ClientRoute({ page: Page }: { page: React.ComponentType<{ clientId: num
   return <Page clientId={clientId} />;
 }
 
-/** Old address of the Alerts tab: alerts now sit in "Needs action" at the top of the Ads tab. */
+/** Old address of the Alerts tab: alerts now sit in "Needs action" on the client Overview. */
 function AlertsMoved() {
-  return <Navigate to={`/c/${Number(useParams().id)}/creatives#needs-action`} replace />;
+  return <Navigate to={`/c/${Number(useParams().id)}`} replace />;
 }
 
 /** A client's front page: the dashboard for logins and roles with ads data; other team roles land on the first tab they have. */

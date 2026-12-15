@@ -1,6 +1,7 @@
 import { Input } from "@/components/ui/input";
 import { useT, T } from "../../context/LangContext";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { api, type useApi } from "../../lib/api";
 import { ClientAvatar } from "../../components/Layout";
 import { fmtDigits } from "../../lib/format";
@@ -128,7 +129,8 @@ function ClientCard({ c, reload, notify }: { c: any; reload: () => void; notify:
           <Pill icon="users">{c.user_count} user{c.user_count === 1 ? "" : "s"}</Pill>
         </div>
       </div>
-      <div className="ml-auto flex shrink-0 items-center gap-0.5">
+      <div className="ml-auto flex shrink-0 items-center gap-2">
+        <Btn icon="sliders" render={<Link to={`/c/${c.id}/setup`} />} nativeButton={false}>Setup</Btn>
         {c.logo_url && (
           <Btn
             tone="ghost"
