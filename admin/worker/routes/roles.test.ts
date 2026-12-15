@@ -39,6 +39,7 @@ async function setup() {
 /** [method, path, roles that may enter]. "Enter" = not refused with 401/403; the handler may still answer 400/404/503. */
 const MATRIX: Array<[string, string, Who[]]> = [
   ["GET", "/api/admin/overview", ["owner", "ads"]],
+  ["GET", "/api/admin/alerts/open", ["owner", "ads"]],
   ["GET", "/api/admin/clients", ["owner", "ads", "content", "crm"]],
   ["GET", "/api/admin/my-work", ["owner", "ads", "content", "crm"]],
   ["POST", "/api/admin/my-work/mentions/seen", ["owner", "ads", "content", "crm"]],
@@ -164,6 +165,14 @@ test("a changed role applies on the next request, with the same cookie", async (
   assert.equal((await call(IDS.ads, "GET", "/api/admin/overview")).status, 403);
   await DB.prepare("UPDATE users SET staff_role=NULL WHERE id=2").run();
   assert.equal((await call(IDS.ads, "GET", "/api/admin/clients")).status, 403, "no role, no access");
+});
+
+test("the bell answers 200 for the Ads role (an id guard once swallowed /alerts/open as an alert id and gave non-owners 404)", async () => {
+  const { call } = await setup();
+  const res = await call(IDS.ads, "GET", "/api/admin/alerts/open");
+  assert.equal(res.status, 200);
+  const body = (await res.json()) as { count: number };
+  assert.equal(typeof body.count, "number");
 });
 
 test("client viewers read approvals but only approvers decide", async () => {

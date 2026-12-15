@@ -48,8 +48,7 @@ async function setup() {
 test("each role gets only its own parts", async () => {
   const { get } = await setup();
   const ads = await get(2);
-  assert.deepEqual(Object.keys(ads).sort(), ["alerts", "today"]);
-  assert.deepEqual(ads.alerts, [{ client_id: 1, client_name: "A", open: 1 }], "open, shown types, own clients only");
+  assert.deepEqual(Object.keys(ads).sort(), ["today"], "ad alerts live in the bell and on Home, not in My tasks");
 
   const content = await get(3);
   assert.deepEqual(Object.keys(content).sort(), ["mentions", "revisions", "today"]);
@@ -66,7 +65,6 @@ test("an owner sees every part, mine by default and everyone's with ?all=1", asy
   const mine = await get(1);
   assert.deepEqual(mine.revisions.map((r: any) => r.id), [2]);
   assert.deepEqual(mine.followups.map((f: any) => [f.id, f.overdue]), [[1, true], [2, false]], "late and this week, open, mine");
-  assert.equal(mine.alerts.length, 2);
 
   const all = await get(1, "?all=1");
   assert.deepEqual(all.revisions.map((r: any) => r.id).sort(), [1, 2, 3]);

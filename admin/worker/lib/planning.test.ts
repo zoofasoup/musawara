@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkMove, stageFromPost, syncStage, jakartaDay, jakartaDayStartUtc, bucketByDay, monthGrid, weekStart, PROGRESS, PROGRESS_GROUPS, progressGroup, groupStartStep } from "./planning.ts";
+import { checkMove, stageFromPost, syncStage, jakartaDay, jakartaDayStartUtc, bucketByDay, monthGrid, weekStart, PROGRESS, PROGRESS_GROUPS, progressGroup, groupStartStep, WORKFLOW_ACTIONS, actionsFor } from "./planning.ts";
 
 test("manual moves work between Idea, Drafting and In review in any direction", () => {
   for (const a of ["idea", "drafting", "in_review"] as const)
@@ -77,4 +77,13 @@ test("the 5 board columns hold every Notion step exactly once, in order", () => 
   assert.equal(progressGroup("Something new"), "idea");
   assert.equal(groupStartStep("production"), "Production");
   assert.equal(groupStartStep("posted"), "Posted");
+});
+
+test("every workflow action leads to a real step, and each step before Posted has a way forward", () => {
+  for (const step of PROGRESS) {
+    for (const a of WORKFLOW_ACTIONS[step]) assert.ok((PROGRESS as readonly string[]).includes(a.to), `${step} -> ${a.to}`);
+  }
+  for (const step of PROGRESS.filter((s) => s !== "Posted")) assert.ok(WORKFLOW_ACTIONS[step].length > 0, step);
+  assert.deepEqual(actionsFor("Review Copy").map((a) => a.to), ["Production", "Copy / Script"]);
+  assert.deepEqual(actionsFor("nonsense"), []);
 });

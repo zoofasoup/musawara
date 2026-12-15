@@ -3,7 +3,6 @@
 // role has the feature behind it, so a role never sees work it could not act on.
 //   revisions  approvals: requests the client sent back for changes (mine = I sent the request)
 //   followups  crm:       open CRM follow-ups assigned to me, late or due within a week
-//   alerts     ads:       open alerts per client
 // ?all=1 (Owners only) widens revisions and follow-ups to everyone's.
 
 import { Hono } from "hono";
@@ -18,7 +17,6 @@ const myWork = new Hono<{ Bindings: Env; Variables: Vars }>();
 export type Revision = { id: number; client_id: number; client_name: string; title: string; version: number; updated_at: string; created_by_name: string | null };
 export type FollowUp = { id: number; wa_account_id: number; phone: string; title: string; due_date: string; assignee_name: string | null; overdue: boolean };
 export type Mention = { id: number; title: string; client_name: string | null; by_name: string | null; created_at: string; project_id: number | null; task_id: number | null };
-export type AlertCount = { client_id: number; client_name: string; open: number };
 
 myWork.get("/", async (c) => {
   const user = c.get("user");
@@ -26,7 +24,7 @@ myWork.get("/", async (c) => {
   const all = c.req.query("all") === "1" && staffCan(role, "settings");
   const t = ymdInTz("Asia/Jakarta");
   const week = new Date(Date.parse(`${t}T00:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10);
-  const out: { today: string; revisions?: Revision[]; followups?: FollowUp[]; followups_error?: boolean; alerts?: AlertCount[]; mentions?: Mention[] } = { today: t };
+  const out: { today: string; revisions?: Revision[]; followups?: FollowUp[]; followups_error?: boolean; mentions?: Mention[] } = { today: t };
 
   if (staffCan(role, "content")) {
     const { results } = await c.env.DB.prepare(
@@ -68,16 +66,6 @@ myWork.get("/", async (c) => {
       }
     }
     out.followups = list.map((x) => ({ ...x, overdue: x.due_date < t }));
-  }
-
-  if (staffCan(role, "ads")) {
-    const { results } = await c.env.DB.prepare(
-      `SELECT a.client_id, cl.name AS client_name, COUNT(*) AS open
-       FROM alerts al JOIN ad_accounts a ON a.id=al.ad_account_id JOIN clients cl ON cl.id=a.client_id
-       WHERE al.acknowledged=0 AND al.type NOT IN ('zero_results','cpr_spike')${scopeSql(user, "a.client_id")}
-       GROUP BY a.client_id ORDER BY open DESC, cl.name LIMIT 100`
-    ).all<AlertCount>();
-    out.alerts = results;
   }
 
   return c.json(out);

@@ -78,6 +78,31 @@ export function progressGroup(progress: string | null | undefined): ProgressGrou
 /** The step a card gets when dropped on a column: the column's first step. */
 export const groupStartStep = (id: ProgressGroup): (typeof PROGRESS)[number] => PROGRESS_GROUPS.find((g) => g.id === id)!.steps[0];
 
+export type Step = (typeof PROGRESS)[number];
+export type WorkflowAction = { label: string; to: Step; back?: boolean };
+/**
+ * The named actions a card offers from each step, worded like the team's Notion buttons (Copy Ready, Approve Copy, Revisi COPY,
+ * Visual Ready, Revisi VISUAL, ...) so people press the name of what they did instead of stepping a status. The first one is the
+ * way forward; `back` ones send it back for changes. Scheduled and Posted normally follow the Publish post by themselves.
+ * The step each Notion button sets is inferred from its name: check with the team before relying on the exact targets.
+ */
+export const WORKFLOW_ACTIONS: Record<Step, readonly WorkflowAction[]> = {
+  "Ideation": [{ label: "Start copy", to: "Copy / Script" }],
+  "Copy / Script": [{ label: "Copy Ready ☑️", to: "Review Copy" }],
+  "Review Copy": [{ label: "Approve Copy ✅", to: "Production" }, { label: "Revisi COPY ☎️", to: "Copy / Script", back: true }],
+  "Production": [{ label: "Ready to edit", to: "Ready to Edit" }],
+  "Ready to Edit": [{ label: "Start editing", to: "Design / Editing" }],
+  "Design / Editing": [{ label: "Visual Ready ☑️", to: "Review Visual" }],
+  "Review Visual": [{ label: "Ready to Post ✅", to: "Ready to Post" }, { label: "Revisi VISUAL ☎️", to: "Design / Editing", back: true }],
+  "Ready to Post": [{ label: "Schedule", to: "Scheduled" }],
+  "Scheduled": [{ label: "Mark posted", to: "Posted" }],
+  "Posted": [],
+  "Failed": [{ label: "Back to Ready to Post", to: "Ready to Post", back: true }],
+};
+
+/** The actions for a card's current step (none for an empty or unknown step). */
+export const actionsFor = (progress: string | null | undefined): readonly WorkflowAction[] => WORKFLOW_ACTIONS[progress as Step] ?? [];
+
 export const FORMATS =["Single Post", "Carousel", "Short-form video", "Long-form Video", "Story", "IG Story Quiz", "Prints"] as const;
 export const PILLARS = ["Educational", "Informational", "Authority", "Authenticity", "Dokumentasi", "Ads", "Projects"] as const;
 export const PLATFORMS = ["Instagram", "TikTok", "YouTube", "Threads", "Whatsapp", "Meta Ads", "CPAS", "Blog", "Email", "PPT"] as const;

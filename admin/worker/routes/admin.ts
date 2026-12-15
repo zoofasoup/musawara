@@ -49,8 +49,9 @@ admin.use("/clients/:id/*", reachClient("id"));
 admin.use("/accounts/:id", reachVia("id", "SELECT client_id FROM ad_accounts WHERE id=?"));
 admin.use("/accounts/:id/*", reachVia("id", "SELECT client_id FROM ad_accounts WHERE id=?"));
 admin.use("/tasks/:id", reachVia("id", "SELECT client_id FROM tasks WHERE id=?"));
+// Only the routes that really take an alert id: "/alerts/:id/*" also matched "/alerts/open" (id = "open"), which answered 404 to every non-Owner.
 admin.use(
-  "/alerts/:id/*",
+  "/alerts/:id/ack",
   reachVia("id", "SELECT a.client_id FROM alerts al JOIN ad_accounts a ON a.id=al.ad_account_id WHERE al.id=?")
 );
 admin.route("/spend", spend);
@@ -662,6 +663,24 @@ admin.post("/accounts/:id/recompute-alerts", async (c) => {
 });
 
 // ---------------------------------------------------------------- alerts
+/** The top-bar bell: how many alerts nobody has acknowledged yet (same rule as the Home overview) and the latest few. */
+admin.get("/alerts/open", async (c) => {
+  const user = c.get("user");
+  const rule = `al.acknowledged=0 AND al.type NOT IN ('zero_results','cpr_spike')${scopeSql(user, "a.client_id")}`;
+  const count = await c.env.DB.prepare(
+    `SELECT COUNT(*) n FROM alerts al JOIN ad_accounts a ON a.id=al.ad_account_id WHERE ${rule}`
+  ).first<{ n: number }>();
+  const alerts = await c.env.DB.prepare(
+    `SELECT al.id, al.type, al.severity, al.message, al.created_at, a.client_id, cl.name client_name,
+            COALESCE(e.name, al.entity_id) entity_name, al.entity_id
+     FROM alerts al
+     JOIN ad_accounts a ON a.id=al.ad_account_id
+     JOIN clients cl ON cl.id=a.client_id
+     LEFT JOIN entities e ON e.ad_account_id=al.ad_account_id AND e.entity_id=al.entity_id
+     WHERE ${rule} ORDER BY al.created_at DESC LIMIT 6`
+  ).all();
+  return c.json({ count: count?.n ?? 0, alerts: alerts.results });
+});
 admin.post("/alerts/:id/ack", async (c) => {
   await c.env.DB.prepare("UPDATE alerts SET acknowledged=1 WHERE id=?").bind(c.req.param("id")).run();
   return c.json({ ok: true });
