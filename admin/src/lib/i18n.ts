@@ -71,7 +71,7 @@ export const ID: Record<string, string> = {
   "Clients that need attention: how each one's ads are doing in the chosen period.": "Klien yang butuh perhatian: hasil iklan masing-masing pada periode yang dipilih.",
   "Enter ad spend and marketplace costs for the chosen client.": "Masukkan biaya iklan dan biaya marketplace untuk klien yang dipilih.",
   Work: "Kerja", Tools: "Alat", Overview: "Ringkasan", Clients: "Klien", Client: "Klien", Approvals: "Persetujuan", "Content Plan": "Rencana Konten", Tasks: "Tugas", Board: "Papan", Planning: "Perencanaan",
-  Spend: "Biaya iklan", Settings: "Pengaturan", Profile: "Profil", "Sign out": "Keluar", Menu: "Menu", Account: "Akun", More: "Lainnya", Ads: "Iklan", Sales: "Penjualan",
+  Spend: "Biaya iklan", Settings: "Pengaturan", Profile: "Profil", Configuration: "Konfigurasi", "My account": "Akun saya", "Sign out": "Keluar", Menu: "Menu", Account: "Akun", More: "Lainnya", Ads: "Iklan", Sales: "Penjualan",
   Alerts: "Peringatan", Assets: "Aset", "Brand knowledge": "Pengetahuan merek", Organic: "Organik", Report: "Laporan", Creatives: "Kreatif",
   "Connect Instagram": "Hubungkan Instagram", "Connect Shopee": "Hubungkan Shopee", "Not synced yet": "Belum disinkron", Updated: "Diperbarui", account: "akun", accounts: "akun",
   // common actions
@@ -103,7 +103,7 @@ export const ID: Record<string, string> = {
   "Creating…": "Membuat…", "Your name": "Namamu", "Access is by invitation from Musawara Creative.": "Akses hanya lewat undangan dari Musawara Creative.",
   "Password (8+ characters)": "Kata sandi (8+ karakter)",
   // CRM copy
-  "Your account.": "Akunmu.", "Invite your team.": "Undang timmu.", "Welcome back.": "Selamat datang kembali.", "Invite your teammates.": "Undang rekan timmu.",
+  "Your account.": "Akunmu.", "Only for you: your sign-in, security and how the app looks on your screen. Nobody else sees these.": "Hanya untukmu: cara masuk, keamanan, dan tampilan aplikasi di layarmu. Orang lain tidak melihatnya.", "For the whole team, Owners only. Set up in order: connect Meta, add clients, link their ad accounts, then invite people.": "Untuk seluruh tim, hanya Owner. Atur berurutan: hubungkan Meta, tambah klien, kaitkan akun iklannya, lalu undang orang.", "For the whole team. Invite your team.": "Untuk seluruh tim. Undang timmu.", "Invite your team.": "Undang timmu.", "Welcome back.": "Selamat datang kembali.", "Invite your teammates.": "Undang rekan timmu.",
   "No WhatsApp number is available to you yet. Please tell an Owner.": "Belum ada nomor WhatsApp yang bisa kamu pakai. Beri tahu Owner.",
   // approvals, assets, planning (frequent)
   "New request": "Permintaan baru", "No approval requests yet": "Belum ada permintaan persetujuan", Waiting: "Menunggu", "Changes requested": "Perubahan diminta", Approved: "Disetujui",

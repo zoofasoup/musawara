@@ -278,7 +278,7 @@ export function Approvals({ clientId }: { clientId: number }) {
         subtitle={team ? <Link to={`/c/${clientId}`} className="hover:text-ink hover:underline">{meta.data?.client.name ?? "Client"}</Link> : "Waiting for your approval"}
         actions={team && (
           <>
-            <Link to={`/c/${clientId}/brand?tab=files`} className="inline-flex min-h-11 md:min-h-8 items-center rounded-xl px-2 text-xs font-medium text-ink2 hover:bg-surface hover:text-ink">Asset library</Link>
+            <Link to={`/c/${clientId}/brand?tab=files`} className="inline-flex min-h-11 items-center rounded-xl border border-border2 bg-surface px-3 text-sm font-medium text-ink shadow-[var(--shadow-soft)] hover:bg-surface3 md:min-h-8">Asset library</Link>
             <Btn tone="primary" icon="plus" onClick={() => setCreating(true)}>New request</Btn>
           </>
         )}

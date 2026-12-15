@@ -10,7 +10,7 @@ export function CrmSettings() {
   const { notify, node } = useNotify();
   return (
     <div className="mx-auto max-w-4xl pb-24">
-      <PageHeader title="Settings" subtitle="Invite your team." />
+      <PageHeader title="Configuration" subtitle="For the whole team. Invite your team." />
       <TeamSection state={team} clients={clients.data?.clients ?? []} notify={notify} />
       {node}
     </div>

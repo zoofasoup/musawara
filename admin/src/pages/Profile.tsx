@@ -61,7 +61,7 @@ export function Profile() {
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       {node}
-      <PageHeader title="Profile" subtitle={CRM_ONLY ? "Your account." : "Your account on Musawara."} />
+      <PageHeader title="My account" subtitle="Only for you: your sign-in, security and how the app looks on your screen. Nobody else sees these." />
 
       <Panel className="flex items-center gap-4 p-5">
         <Avatar name={user.name} size={56} />

@@ -8,10 +8,8 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { TONE } from "../lib/tone";
 import { NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useApi } from "../lib/api";
-import { fmtDateTime } from "../lib/format";
 import { useAuth } from "../context/AuthContext";
 import { ClientScopeOverride } from "../context/ClientScope";
-import { ClientSwitcher } from "./ClientSwitcher";
 import type { Alert } from "./AlertFeed";
 import { CardSkeleton } from "./ui";
 import { Icon, type IconName } from "./icons";
@@ -64,7 +62,6 @@ export function ClientFrame() {
   const moreOn = more.find((t) => pathname === t.to || pathname.startsWith(t.to + "/"));
 
   // Client logins already have their own top menu (Layout), so for them this frame is only the scope.
-  const lastSync = meta.data?.accounts.map((a) => a.last_sync).filter(Boolean).sort().at(-1) ?? null;
   const accent = meta.data?.client.brand_color ?? "var(--accent)";
 
   // The bar gets a backing only once the page has scrolled under it, so at the top it looks like the CRM's.
@@ -120,19 +117,6 @@ export function ClientFrame() {
               </DropdownMenu>
             )}
           </PillNav>
-          {meta.data ? (
-            <>
-              {/* tablet and up: the client picker is in the top bar; on a phone the top bar is the slim header, so it stays here */}
-              <div className="md:hidden">
-                <ClientSwitcher
-                  current={{ ...meta.data.client, brand_color: accent }}
-                  subtitle={`${lastSync ? `${tr("Updated")} ${fmtDateTime(lastSync)}` : tr("Not synced yet")} · ${meta.data.accounts.length} ${tr(meta.data.accounts.length === 1 ? "account" : "accounts")}`}
-                />
-              </div>
-            </>
-          ) : (
-            <div className="h-11 w-14 shrink-0 rounded-2xl skeleton md:hidden" />
-          )}
         </div>
 
         {/* its own boundary: a page that is still loading must not take the header and menu bar down with it */}

@@ -142,8 +142,15 @@ export function ClientDashboard({ clientId, share = false }: { clientId: number;
       )}
 
       {/* toolbar: secondary pages on the left, date range on the right */}
-      <div className="mb-4 flex flex-col-reverse gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-2">
-        <div className="grid grid-cols-2 gap-2 md:flex [&>*]:w-full md:[&>*]:w-auto">
+      <div className="mb-4 flex flex-col gap-3 md:flex-row-reverse md:flex-wrap md:items-center md:justify-between md:gap-2">
+        <RangeBar
+          value={period}
+          actions={<>
+            {!share && user?.role === "admin" && <Btn icon="refresh" loading={syncing} onClick={syncNow} aria-label={syncing ? "Syncing…" : "Sync now"} title="Sync now" className="w-11 px-0" />}
+            {!share && <Btn icon="chart" render={<Link to={`/c/${clientId}/report`} />} nativeButton={false} aria-label="Report" title="Report" className="w-11 px-0" />}
+          </>}
+        />
+        <div className="hidden gap-2 md:flex">
           {!share && user?.role === "admin" && (
             <Btn icon="refresh" loading={syncing} onClick={syncNow}>
               {syncing ? "Syncing…" : "Sync now"}
@@ -155,7 +162,6 @@ export function ClientDashboard({ clientId, share = false }: { clientId: number;
             </Btn>
           )}
         </div>
-        <RangeBar value={period} />
       </div>
 
       {meta.data && <StaleBanner accounts={meta.data.accounts} />}

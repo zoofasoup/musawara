@@ -75,9 +75,8 @@ export function SegmentGauge({ value, label }: { value: number; label: string })
               key={i}
               d={`M${pt(r1, a0)} L${pt(r2, a0)} A${r2},${r2} 0 0 1 ${pt(r2, a1)} L${pt(r1, a1)} A${r1},${r1} 0 0 0 ${pt(r1, a0)} Z`}
               fill={on ? "var(--color-good)" : "var(--color-surface3)"}
-              fillOpacity={on ? fade : 1}
               stroke={on ? "var(--color-good)" : "var(--color-surface3)"}
-              strokeOpacity={on ? fade : 1}
+              opacity={on ? fade : 1}
               strokeWidth="5"
               strokeLinejoin="round"
             />

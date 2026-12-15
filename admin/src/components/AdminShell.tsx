@@ -15,6 +15,7 @@ import { glassCls } from "../lib/glass";
 import { useT } from "../context/LangContext";
 import { LangSwitch } from "./LangSwitch";
 import { ProgressiveBlur } from "./ProgressiveBlur";
+import { ClientSwitcher } from "./ClientSwitcher";
 import { featureForPath, type StaffRole } from "../../shared/permissions";
 import { userCan, useCan } from "../lib/can";
 import { useClientScope } from "../context/ClientScope";
@@ -53,7 +54,7 @@ const GROUPS: { label: string; items: Item[] }[] = [
   { label: "Selling", items: [CRM] },
   { label: "Data", items: [INPUT] },
 ];
-const SETTINGS: Item = { to: "/settings", label: "Settings", icon: "sliders" };
+const SETTINGS: Item = { to: "/settings", label: "Configuration", icon: "sliders" };
 /** Phone tabs per role: the four places that role uses all day, in order. Anything the role cannot open is skipped and
  *  the rest of the menu fills up to four; everything else is in the menu at the top right. */
 const PHONE_BY_ROLE: Record<StaffRole, Item[]> = {
@@ -98,7 +99,7 @@ const fade = (hide: boolean) =>
 /** Name of the current area, for the slim phone top bar. */
 const PAGE_TITLE = (pathname: string) => {
   const hit = GROUPS.flatMap((g) => g.items).find((i) => onItem(i, pathname));
-  return hit?.label ?? (pathname.startsWith("/settings") ? "Settings" : pathname.startsWith("/profile") ? "Profile" : "");
+  return hit?.label ?? (pathname.startsWith("/settings") ? "Configuration" : pathname.startsWith("/profile") ? "My account" : "");
 };
 
 /** What the menu says when the pointer or focus rests on an item of the narrow sidebar: just its name, beside it, nothing moves. */
@@ -247,8 +248,8 @@ function useCrumbs(pathname: string, clientName?: string): Crumb[] {
     if (part) crumbs = [crumbs[0], { label: hit.item.label, to: PARTS[hit.item.to][0].to }, { label: part.label }];
   } else if (pathname.startsWith("/settings")) {
     const part = PARTS["/settings"]?.find((p) => pathname === p.to || pathname.startsWith(p.to + "/"));
-    crumbs = part ? [{ label: "Settings", to: PARTS["/settings"][0].to }, { label: part.label }] : [{ label: "Settings" }];
-  } else if (pathname.startsWith("/profile")) crumbs = [{ label: "Account" }, { label: "Profile" }];
+    crumbs = part ? [{ label: "Configuration", to: PARTS["/settings"][0].to }, { label: part.label }] : [{ label: "Configuration" }];
+  } else if (pathname.startsWith("/profile")) crumbs = [{ label: "Account" }, { label: "My account" }];
   if (clientName && crumbs.length) { const last = crumbs[crumbs.length - 1]; crumbs = [...crumbs.slice(0, -1), { ...last, to: last.to ?? hit?.item.to }, { label: clientName }]; }
   return crumbs;
 }
@@ -263,7 +264,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const sectionKey = /^\/c\/\d+/.exec(pathname)?.[0] ?? pathname.split("/").slice(0, 2).join("/");
   const crm = pathname.startsWith("/crm");
   const clientRoute = /^\/c\/(\d+)(\/|$)/.exec(pathname);
-  const clientMeta = useApi<{ client: { name: string } }>(clientRoute ? `/clients/${clientRoute[1]}/meta` : null);
+  const clientMeta = useApi<{ client: { id: number; name: string; logo_url: string | null; brand_color: string } }>(clientRoute ? `/clients/${clientRoute[1]}/meta` : null);
   const title = clientRoute ? clientMeta.data?.client.name ?? "Client" : PAGE_TITLE(pathname);
   const crumbs = useCrumbs(pathname, clientRoute ? clientMeta.data?.client.name : undefined);
   const [tip, setTip] = useState<{ label: string; top: number; height: number; left: number } | null>(null);
@@ -331,8 +332,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <NavLink
           to="/profile"
           onClick={tipApi.hide}
-          aria-label={narrow ? t("Profile") : undefined}
-          {...tipProps(narrow ? tipApi : undefined, t("Profile"))}
+          aria-label={narrow ? t("My account") : undefined}
+          {...tipProps(narrow ? tipApi : undefined, t("My account"))}
           className={({ isActive }) => `shrink-0 flex min-h-11 md:min-h-8 items-center gap-2 rounded-2xl border transition-colors py-1 pl-[5px] pr-3 ${narrow ? "border-transparent" : ""} ${isActive ? "border-transparent bg-ink/[0.07]" : narrow ? "hover:bg-ink/[0.04]" : "border-ink/[0.06] hover:bg-ink/[0.04]"}`}
         >
           <span className="shrink-0"><Avatar name={user?.name ?? ""} size={28} /></span>
@@ -358,7 +359,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
       <header className={`${crm ? "relative shrink-0" : "sticky"} top-0 z-20 flex items-center gap-2 px-3 pb-1 pt-[max(0.5rem,env(safe-area-inset-top))] md:hidden`}>
         <ProgressiveBlur edge="top" className="absolute inset-x-0 top-0 -z-10 h-[calc(100%+1.5rem)]" />
         <NavLink to="/" aria-label={CRM_ONLY ? PRODUCT_NAME : t("Home")} className="inline-flex min-h-11 md:min-h-8 min-w-11 shrink-0 items-center"><Wordmark compact /></NavLink>
-        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{t(title)}</span>
+        {clientRoute && clientMeta.data ? (
+          // on a client page the bar names the client once, as the picker (logo, name, switch), so the tabs below keep the whole row
+          <div className="min-w-0 flex-1"><ClientSwitcher bar wide current={{ ...clientMeta.data.client, brand_color: clientMeta.data.client.brand_color ?? "" }} /></div>
+        ) : (
+          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{t(title)}</span>
+        )}
         <LangSwitch compact className="min-h-11 md:min-h-8 w-11 shrink-0" />
         <button
           type="button"
@@ -421,7 +427,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               )}
               <NavLink to="/profile" onClick={() => setMore(false)} className={({ isActive }) => linkCls(isActive)}>
                 <Avatar name={user?.name ?? ""} size={22} />
-                <span className="min-w-0 truncate">{t("Profile")} · {user?.name}</span>
+                <span className="min-w-0 truncate">{t("My account")} · {user?.name}</span>
               </NavLink>
               <div className="px-1 pb-1"><LangSwitch className="w-full" /></div>
               <button onClick={signOut} className={`${linkCls(false)} w-full`}>{t("Sign out")}</button>

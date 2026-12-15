@@ -1,5 +1,5 @@
 // Agency overview, laid out as a bento grid: key totals, spend per day, how many clients are on
-// their CPA target, a client table, spend share, then alerts and sync health.
+// their CPA target, a client table, spend share, and spend share.
 
 import { useMemo, useState } from "react";
 import { useT } from "../context/LangContext";
@@ -7,8 +7,8 @@ import { Segmented } from "../components/Segmented";
 import { Link, useNavigate } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
 import { api, useApi } from "../lib/api";
-import { fmtDateTime, fmtDay, fmtNum, fmtRp, hoursSince } from "../lib/format";
-import { AlertFeed, type Alert } from "../components/AlertFeed";
+import { fmtDay, fmtNum, fmtRp } from "../lib/format";
+import type { Alert } from "../components/AlertFeed";
 import { ClientAvatar } from "../components/Layout";
 import { KpiCard } from "../components/KpiCard";
 import { Input } from "@/components/ui/input";
@@ -157,21 +157,23 @@ export function AdminHome() {
 
           {/* client table */}
           <Bento className="xl:col-span-8">
-            <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-base font-semibold text-ink">Clients</h2>
-                <p className="mt-0.5 text-xs text-muted">{periodName}, tap a row to open the dashboard</p>
+            <header className="mb-4 space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="text-base font-semibold text-ink">Clients</h2>
+                  <p className="mt-0.5 text-xs text-muted">{periodName}, tap a row to open the dashboard</p>
+                </div>
+                {can("settings") && <Btn size="sm" icon="plus" className="shrink-0" render={<Link to="/settings/clients" />} nativeButton={false}>Add client</Btn>}
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={t("Search")}
                   aria-label="Search clients"
-                  className="w-36"
+                  className="w-full sm:w-56"
                 />
-                {can("settings") && <Btn size="sm" icon="plus" render={<Link to="/settings/clients" />} nativeButton={false}>Add client</Btn>}
-                <Segmented label="Client filter" value={only} onChange={setOnly} options={[{ value: "all", label: "All" }, { value: "attention", label: "Needs attention", badge: m.attention.length }]} />
+                <Segmented label="Client filter" fill value={only} onChange={setOnly} options={[{ value: "all", label: "All" }, { value: "attention", label: "Needs attention", badge: m.attention.length }]} />
               </div>
             </header>
             <DataTable
@@ -186,13 +188,16 @@ export function AdminHome() {
                   cell: (c) => (
                     <Link to={`/c/${c.id}`} onClick={(e) => e.stopPropagation()} className="flex min-h-11 md:min-h-8 min-w-0 items-center gap-2 font-medium text-ink">
                       <ClientAvatar name={c.name} logoUrl={c.logo_url} color={c.brand_color} />
-                      <span className="truncate">{c.name}</span>
+                      <span className="min-w-0">
+                        <span className="block truncate">{c.name}</span>
+                        <span className="tnum block text-xs font-normal text-muted md:hidden">{c.totals.spend ? fmtRp(c.totals.spend) : "–"}</span>
+                      </span>
                       {c.unacknowledged_alerts > 0 && <span className="shrink-0" title="Open alerts"><Pill tone="crit" size="sm" dot={false}>{c.unacknowledged_alerts}</Pill></span>}
                     </Link>
                   ),
                 },
                 { key: "trend", header: "Last 14 days", hideBelow: "md", cell: (c) => <Sparkline values={c.spark.map((d) => d.spend)} color={c.brand_color || undefined} label={`${c.name}: spend, last 14 days`} /> },
-                { key: "spend", header: "Spend", numeric: true, cell: (c) => (c.totals.spend ? fmtRp(c.totals.spend) : "–") },
+                { key: "spend", header: "Spend", numeric: true, hideBelow: "md", cell: (c) => (c.totals.spend ? fmtRp(c.totals.spend) : "–") },
                 { key: "leads", header: "Leads", numeric: true, hideBelow: "md", cell: (c) => (c.totals.leads ? fmtNum(c.totals.leads) : "–") },
                 { key: "purchases", header: "Purchases", numeric: true, hideBelow: "md", cell: (c) => (c.totals.purchases ? fmtNum(c.totals.purchases) : "–") },
                 { key: "cpa", header: "CPA", className: "whitespace-nowrap", cell: (c) => <CpaChip cpa={c.totals.cpa} target={c.target_cpa} /> },
@@ -232,42 +237,6 @@ export function AdminHome() {
                   </tbody>
                 </table>
               </>
-            )}
-          </Bento>
-
-          {/* alerts + sync health */}
-          <Bento title="Latest alerts" subtitle="All clients" className="xl:col-span-8">
-            <AlertFeed
-              alerts={d.alerts}
-              showClient
-              inCard
-              onAck={async (id) => {
-                await api(`/admin/alerts/${id}/ack`, { method: "POST", body: {} });
-                reload();
-              }}
-            />
-          </Bento>
-          <Bento title="Sync health" subtitle="Last successful sync per ad account" className="xl:col-span-4">
-            {d.syncHealth.length === 0 ? (
-              <p className="text-xs text-muted">No ad accounts connected yet.</p>
-            ) : (
-              <ul className="divide-y divide-border/70">
-                {d.syncHealth.map((s) => {
-                  const stale = (hoursSince(s.last_success) ?? 99) > 26;
-                  const failed = s.last_status === "failed";
-                  return (
-                    <li key={s.id} title={failed && s.last_error ? s.last_error : undefined} className="flex items-start gap-2 py-2 text-sm">
-                      <span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${failed ? "bg-crit" : stale ? "bg-warn" : "bg-good"}`} />
-                      <span className="min-w-0">
-                        <span className="block truncate text-ink">{s.client_name} · {s.account_name ?? "account"}</span>
-                        <span className={`block text-xs ${failed ? "text-crit" : stale ? "text-warn" : "text-muted"}`}>
-                          {s.last_success ? fmtDateTime(s.last_success) : "never synced"}{failed ? " · last sync failed" : ""}
-                        </span>
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
             )}
           </Bento>
         </div>

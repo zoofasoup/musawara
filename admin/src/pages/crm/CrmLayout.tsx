@@ -135,12 +135,12 @@ export function CrmLayout({ children }: { children: ReactNode }) {
           ))}
           <NavLink to={settingsTabs[0].to} className={() => pillTabCls(onSettings)}>
             <Settings2 className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
-            {tr("Settings")}
+            {tr("Configuration")}
           </NavLink>
         </PillNav>
         </div>
         {onSettings && settingsTabs.length > 1 && (
-          <PillNav label={tr("Settings")} pinned={false} className="shrink-0 self-start md:hidden">
+          <PillNav label={tr("Configuration")} pinned={false} className="shrink-0 self-start md:hidden">
             {settingsTabs.map((t) => (
               <NavLink key={t.to} to={t.to} className={({ isActive }) => pillTabCls(isActive)}>
                 <t.Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />

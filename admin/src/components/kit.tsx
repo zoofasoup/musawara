@@ -93,9 +93,9 @@ const flatPrimaryStyle = {
 const TONE_CLASSES = {
   // border-0 bg-clip-border to prevent the base <Button> from inserting a gap before boxShadow rings
   primary: "border-0 bg-clip-border font-semibold text-on-accent",
-  secondary: "border-0 bg-surface text-ink2 shadow-[var(--shadow-soft)] hover:text-ink hover:shadow-[var(--shadow-panel)]",
+  secondary: "border border-border2 bg-surface text-ink shadow-[var(--shadow-soft)] hover:bg-surface3 hover:shadow-[var(--shadow-panel)]",
   ghost: "border-0 bg-transparent text-ink2 hover:bg-surface3 hover:text-ink shadow-none",
-  danger: "border-0 bg-surface text-crit shadow-[var(--shadow-soft)] hover:bg-crit/10 hover:shadow-[var(--shadow-panel)]",
+  danger: "border border-crit/30 bg-surface text-crit shadow-[var(--shadow-soft)] hover:bg-crit/10 hover:shadow-[var(--shadow-panel)]",
 } as const;
 
 export function Btn({

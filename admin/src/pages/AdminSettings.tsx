@@ -33,8 +33,8 @@ export function AdminSettings() {
 
   return (
     <div className="mx-auto max-w-5xl pb-24">
-      <PageHeader title="Settings" subtitle="Set up in order: connect Meta, add clients, link their ad accounts, then invite people." />
-      <SideNav label="Settings" items={items}>
+      <PageHeader title="Configuration" subtitle="For the whole team, Owners only. Set up in order: connect Meta, add clients, link their ad accounts, then invite people." />
+      <SideNav label="Configuration" items={items}>
         {section === "meta" && <MetaSection state={token} notify={notify} />}
         {section === "clients" && <ClientsSection state={clients} notify={notify} />}
         {section === "accounts" && <AccountsSection accounts={accounts} clients={clientList} tokenOk={tokenOk} reloadClients={clients.reload} notify={notify} />}

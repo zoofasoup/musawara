@@ -89,7 +89,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 {user?.name}
                 {client ? ` · ${client.name}` : ""}
               </span>
-              <span className="sr-only">{t("Profile")}</span>
+              <span className="sr-only">{t("My account")}</span>
             </NavLink>
             <button
               onClick={async () => {

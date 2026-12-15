@@ -29,7 +29,7 @@ export function Setup({ clientId }: { clientId: number }) {
     {
       key: "meta", icon: "chart", label: "Meta ad accounts",
       ...(meta.error ? failed : !meta.data ? checking : ads ? { state: `${ads} linked`, tone: "good" } : { state: "Not linked", tone: "warn" }),
-      hint: "Spend, leads and results on Overview and Ads.", to: "/settings/accounts", action: "Settings",
+      hint: "Spend, leads and results on Overview and Ads.", to: "/settings/accounts", action: "Configuration",
     },
     {
       key: "ig", icon: "camera", label: "Instagram",

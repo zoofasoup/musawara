@@ -122,6 +122,19 @@ export function DateRangePicker({
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
+  // The panel stays mounted while it animates out, and starts from its closed pose so it can glide in (timers, not rAF, which stops in background tabs).
+  const [mounted, setMounted] = useState(false);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      const id = window.setTimeout(() => setShown(true), 20);
+      return () => window.clearTimeout(id);
+    }
+    setShown(false);
+    const id = window.setTimeout(() => setMounted(false), 300);
+    return () => window.clearTimeout(id);
+  }, [open]);
   const [from, setFrom] = useState<string | null>(value.from);
   const [to, setTo] = useState<string | null>(value.to);
   const [hover, setHover] = useState<string | null>(null);
@@ -133,11 +146,11 @@ export function DateRangePicker({
   const [fromLeft, setFromLeft] = useState(false);
   useLayoutEffect(() => {
     // On phones the panel is a fixed bottom sheet that spans the screen: measuring it would flip this back and forth forever.
-    if (!open || !panel.current || getComputedStyle(panel.current).position === "fixed") return;
+    if (!mounted || !panel.current || getComputedStyle(panel.current).position === "fixed") return;
     const r = panel.current.getBoundingClientRect();
     if (!fromLeft && r.left < 8) setFromLeft(true);
     else if (fromLeft && r.right > window.innerWidth - 8) setFromLeft(false);
-  }, [open, fromLeft]);
+  }, [mounted, fromLeft]);
   const today = todayJakarta();
   const twoMonths = useWide("(min-width: 1024px)");
   const count = twoMonths ? 2 : 1;
@@ -189,23 +202,23 @@ export function DateRangePicker({
         onClick={toggle}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="inline-flex min-h-11 md:min-h-8 w-full items-center gap-2 rounded-xl border border-border2 bg-surface px-3 text-left text-xs text-ink hover:bg-surface2 sm:w-auto"
+        className="inline-flex min-h-11 md:min-h-8 w-full items-center gap-2 whitespace-nowrap rounded-xl border border-border2 bg-surface px-3 text-left text-xs text-ink hover:bg-surface2 sm:w-auto"
       >
-        <span aria-hidden className="text-muted">▦</span>
+        <span aria-hidden className="hidden text-muted sm:inline">▦</span>
         <span className="font-medium">{t(value.key === "custom" ? "Custom" : value.label)}</span>
         <span className="tnum text-muted">{rangeText(value.from, value.to)}</span>
         <span aria-hidden className="ml-auto text-muted sm:ml-0">▾</span>
       </button>
 
-      {open && (
+      {mounted && (
         <>
-          <div className="fixed inset-0 z-30 bg-scrim/20 backdrop-blur-[8px] sm:hidden" aria-hidden />
+          <div onPointerDown={() => setOpen(false)} className={`fixed inset-0 z-30 bg-scrim/20 backdrop-blur-[8px] transition-opacity ease-out sm:hidden ${shown ? "opacity-100 duration-300" : "opacity-0 duration-200"}`} aria-hidden />
           <div
             ref={panel}
             role="dialog"
             aria-label="Date range"
             data-glass=""
-            className={`fixed inset-x-0 bottom-0 z-40 max-h-[90dvh] overflow-y-auto rounded-t-[18px] border border-rim/80 bg-glass/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-3xl backdrop-saturate-[1.8] shadow-[inset_0_1px_0_var(--glass-hi),0_-12px_40px_rgba(24,24,24,0.16)] sm:absolute sm:bg-surface sm:backdrop-blur-none sm:shadow-[var(--shadow-panel)] sm:border-border sm:inset-x-auto sm:bottom-auto ${fromLeft ? "sm:left-0" : "sm:right-0"} sm:top-full sm:mt-1 sm:w-[31rem] sm:rounded-xl lg:w-[46rem]`}
+            className={`${shown ? "duration-[420ms]" : "duration-[260ms] max-sm:translate-y-full sm:-translate-y-1 sm:scale-[0.97] sm:opacity-0"} transition-[translate,scale,opacity] ease-[cubic-bezier(0.32,0.72,0,1)] sm:duration-200 ${fromLeft ? "sm:origin-top-left" : "sm:origin-top-right"} fixed inset-x-0 bottom-0 z-40 max-h-[90dvh] overflow-y-auto rounded-t-[18px] border border-rim/80 bg-glass/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-3xl backdrop-saturate-[1.8] shadow-[inset_0_1px_0_var(--glass-hi),0_-12px_40px_rgba(24,24,24,0.16)] sm:absolute sm:bg-surface sm:backdrop-blur-none sm:shadow-[var(--shadow-panel)] sm:border-border sm:inset-x-auto sm:bottom-auto ${fromLeft ? "sm:left-0" : "sm:right-0"} sm:top-full sm:mt-1 sm:w-[31rem] sm:rounded-xl lg:w-[46rem]`}
           >
             <div className="flex flex-col sm:flex-row">
               {/* presets */}

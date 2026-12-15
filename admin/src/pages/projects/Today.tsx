@@ -50,7 +50,7 @@ export function Today() {
   const act = async (fn: () => Promise<unknown>, reload: () => void) => { try { await fn(); reload(); } catch (e: any) { notify(e.message, "err"); } };
 
   const itemAction = (i: TodayItem) => {
-    if (i.kind === "task") return <Btn size="sm" onClick={() => void act(() => api(`/admin/tasks/${i.id}`, { method: "PUT", body: { status: "done" } }), plan.reload)}>Done</Btn>;
+    if (i.kind === "task") return <Btn size="sm" icon="check" onClick={() => void act(() => api(`/admin/tasks/${i.id}`, { method: "PUT", body: { status: "done" } }), plan.reload)}>Done</Btn>;
     const at = STEPS.indexOf(i.progress ?? "");
     const next = at >= 0 ? STEPS[at + 1] : undefined;
     return next
@@ -62,7 +62,7 @@ export function Today() {
   const dated: Dated[] = [
     ...(plan.data?.items ?? []).map((i) => ({
       key: `${i.kind}-${i.id}`, date: i.date ?? "", overdue: !!i.overdue,
-      row: <ItemRow key={`${i.kind}-${i.id}`} item={i} action={itemAction(i)} extra={<><span>{i.client_name}</span><ProjectChip id={i.project_id} title={i.project_title} /></>} />,
+      row: <ItemRow key={`${i.kind}-${i.id}`} item={i} action={itemAction(i)} extra={<span>{i.client_name}</span>} footer={<ProjectChip id={i.project_id} title={i.project_title} />} />,
     })),
     ...(work.data?.followups ?? []).map((f) => ({
       key: `fu-${f.id}`, date: f.due_date, overdue: f.overdue,

@@ -315,7 +315,7 @@ h3 { letter-spacing: -0.006em; }
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1); /* owner 2026-12-14: no overshoot anywhere; the name stays so every user keeps working */
 }
-@keyframes pop-in { from { opacity: 0; transform: scale(0.9) translateY(8px); filter: blur(10px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.95) translateY(6px); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
 @keyframes pop-out { from { opacity: 1; filter: blur(0); } to { opacity: 0; transform: scale(0.96); filter: blur(6px); } }
 @keyframes swap-in { from { opacity: 0; transform: translateY(4px) scale(0.985); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }

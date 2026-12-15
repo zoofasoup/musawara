@@ -12,7 +12,7 @@ import { Icon } from "./icons";
 type Client = { id: number; name: string; logo_url: string | null; brand_color: string };
 
 /** `current` null = no client chosen yet (any page that is not inside /c/:id): the button reads "All clients" and a pick opens that client. */
-export function ClientSwitcher({ current: fixed, subtitle = "", bar = false, scoped = false }: { current: Client | null; subtitle?: string; bar?: boolean; scoped?: boolean }) {
+export function ClientSwitcher({ current: fixed, subtitle = "", bar = false, scoped = false, wide = false }: { current: Client | null; subtitle?: string; bar?: boolean; scoped?: boolean; wide?: boolean }) {
   const t = useT();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -27,7 +27,7 @@ export function ClientSwitcher({ current: fixed, subtitle = "", bar = false, sco
   return (
     <DropdownMenu>
       <DropdownMenuTrigger aria-label={current ? `${t("Change client")}: ${current.name}` : t("All clients")} className={bar
-        ? "press flex h-10 w-40 min-w-0 shrink-0 items-center gap-2 rounded-xl border border-border bg-card px-2 text-left hover:bg-surface2 lg:w-48"
+        ? `press flex h-10 min-w-0 items-center gap-2 rounded-xl border border-border bg-card px-2 text-left hover:bg-surface2 ${wide ? "w-full" : "w-40 shrink-0 lg:w-48"}`
         : "press flex min-h-11 md:min-h-8 shrink-0 items-center gap-2 rounded-2xl bg-surface px-1 py-1 text-left shadow-[var(--shadow-soft)] hover:bg-surface2 md:max-w-xs md:px-2"}>
         {current
           ? <ClientAvatar name={current.name} logoUrl={current.logo_url} color={current.brand_color} size={bar ? 6 : 8} />
