@@ -59,7 +59,7 @@ function SyncHistory({ id }: { id: number }) {
   );
 }
 
-function AccountCard({ a, notify, reload }: { a: any; notify: Notify; reload: () => void }) {
+function AccountCard({ a, notify, reload, tokens }: { a: any; notify: Notify; reload: () => void; tokens: TokenChoice[] }) {
   const health = accountHealth(a);
   const [open, setOpen] = useState(health.key === "failed");
   const [syncing, setSyncing] = useState(false);
@@ -146,6 +146,28 @@ function AccountCard({ a, notify, reload }: { a: any; notify: Notify; reload: ()
               <CopyBtn text={a.meta_account_id} label="" />
               <span>· {a.currency} · {a.timezone}</span>
             </p>
+            {tokens.length > 0 && (
+              <label className="mt-2 flex items-center gap-2 text-xs text-muted">
+                <span className="shrink-0">Meta token</span>
+                <NativeSelect
+                  size="sm"
+                  value={a.token_id ?? ""}
+                  aria-label="Meta token for this account"
+                  onChange={async (e) => {
+                    try {
+                      await api(`/admin/account-token/${a.id}`, { method: "PUT", body: { token_id: e.target.value ? Number(e.target.value) : null } });
+                      notify("Token changed. The next sync uses it.");
+                      reload();
+                    } catch (err: any) {
+                      notify(err.message, "err");
+                    }
+                  }}
+                >
+                  <option value="">Shared token</option>
+                  {tokens.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+                </NativeSelect>
+              </label>
+            )}
           </div>
           <div className="flex gap-2">
             <Btn icon="refresh" loading={syncing} onClick={sync}>
@@ -229,15 +251,19 @@ function AccountCard({ a, notify, reload }: { a: any; notify: Notify; reload: ()
   );
 }
 
+export type TokenChoice = { id: number; label: string };
+
 export function AccountsSection({
   accounts,
   clients,
+  tokens,
   tokenOk,
   reloadClients,
   notify,
 }: {
   accounts: ReturnType<typeof useApi<{ accounts: any[] }>>;
   clients: any[];
+  tokens: TokenChoice[];
   tokenOk: boolean;
   reloadClients: () => void;
   notify: Notify;
@@ -246,6 +272,7 @@ export function AccountsSection({
   const [adding, setAdding] = useState(false);
   const [clientId, setClientId] = useState("");
   const [metaId, setMetaId] = useState("");
+  const [tokenId, setTokenId] = useState("");
   const [saving, setSaving] = useState(false);
 
   const connect = async (e: React.FormEvent) => {
@@ -253,10 +280,11 @@ export function AccountsSection({
     if (!clientId || !metaId.trim()) return;
     setSaving(true);
     try {
-      await api("/admin/accounts", { method: "POST", body: { client_id: Number(clientId), meta_account_id: metaId.trim() } });
+      await api("/admin/accounts", { method: "POST", body: { client_id: Number(clientId), meta_account_id: metaId.trim(), token_id: tokenId ? Number(tokenId) : undefined } });
       notify("Account connected. Run Sync now to pull its data.");
       setClientId("");
       setMetaId("");
+      setTokenId("");
       setAdding(false);
       reload();
       reloadClients();
@@ -304,6 +332,12 @@ export function AccountsSection({
               Connect
             </Btn>
           </div>
+          {tokens.length > 0 && (
+            <NativeSelect className="w-full sm:w-64" value={tokenId} onChange={(e) => setTokenId(e.target.value)} aria-label="Meta token">
+              <option value="">Shared token</option>
+              {tokens.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+            </NativeSelect>
+          )}
           <p className="flex items-center gap-1 text-xs text-muted">
             <Icon name="info" className="h-3.5 w-3.5" /> Find the ID in Ads Manager, in the account dropdown at the top left. The system user must be assigned to that account.
           </p>
@@ -327,7 +361,7 @@ export function AccountsSection({
               </div>
               <div className="space-y-2">
                 {items.map((a) => (
-                  <AccountCard key={a.id} a={a} notify={notify} reload={() => { reload(); reloadClients(); }} />
+                  <AccountCard key={a.id} a={a} tokens={tokens} notify={notify} reload={() => { reload(); reloadClients(); }} />
                 ))}
               </div>
             </div>

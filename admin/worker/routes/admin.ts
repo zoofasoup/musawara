@@ -3,10 +3,11 @@ import type { AdAccountRow, Env, Vars } from "../types";
 import { reachClient, reachVia, requirePerm, requireStaff, canReachClient, scopeSql } from "../middleware";
 import { randomToken } from "../lib/auth";
 import { encryptString } from "../lib/secretbox";
-import { fetchAccountInfo, fetchInsights, getMetaToken, validateToken } from "../lib/meta";
+import { envForToken, fetchAccountInfo, fetchInsights, getMetaToken, validateToken } from "../lib/meta";
 import { pullInsights, rederiveResults, syncAccount, syncAccounts } from "../lib/sync";
 import { sheetTriggerReady, triggerSheetSync } from "../lib/sheetSync";
 import { jubelioCfg, syncJubelio } from "../lib/jubelio";
+import { shopeeCfg } from "../lib/shopee";
 import { halfMonthChunks, isCovered, MAX_HISTORY_DAYS, mergeRanges, REACH_WINDOW_DAYS } from "../lib/history";
 import { DEFAULT_ALERT_CONFIG, resolveAlertConfig, runAlertRules } from "../lib/alerts";
 import { clientSparkline, clientTotals } from "../lib/metrics";
@@ -39,7 +40,7 @@ gate("ads", "/overview", "/accounts", "/accounts/*", "/alerts/*", "/clients/:id/
 gate("spend", "/spend", "/spend/*");
 gate("sales", "/conversions", "/conversions/*");
 gate("content", "/organic", "/organic/*", "/publish", "/publish/*", "/plan", "/plan/*", "/pages", "/pages/*", "/time", "/time/*", "/templates", "/templates/*", "/tasks", "/tasks/*", "/clients/:id/brand/*", "/clients/:id/brand-links", "/clients/:id/brand-links/*");
-gate("settings", "/token", "/token/*", "/users", "/users/*", "/invites", "/invites/*", "/onboarding/*", "/clients/:id/onboarding", "/clients/:id/onboarding/*", "/clients/:id/share");
+gate("settings", "/token", "/token/*", "/connections", "/account-token/*", "/meta-tokens", "/meta-tokens/*", "/users", "/users/*", "/invites", "/invites/*", "/onboarding/*", "/clients/:id/onboarding", "/clients/:id/onboarding/*", "/clients/:id/share");
 admin.on(["POST"], "/pages/backfill", requirePerm("settings"));
 // Creating, renaming and deleting clients, and their share link, is Owner work.
 admin.on(["POST"], "/clients", requirePerm("settings"));
@@ -389,7 +390,8 @@ admin.get("/accounts", async (c) => {
             (SELECT MIN(date) FROM insights_daily i WHERE i.ad_account_id=a.id AND i.level='campaign') data_from,
             (SELECT MAX(date) FROM insights_daily i WHERE i.ad_account_id=a.id AND i.level='campaign') data_to,
             (SELECT COUNT(DISTINCT date) FROM insights_daily i WHERE i.ad_account_id=a.id AND i.level='campaign') data_days,
-            (SELECT COUNT(*) FROM entities e WHERE e.ad_account_id=a.id AND e.level='campaign') campaigns
+            (SELECT COUNT(*) FROM entities e WHERE e.ad_account_id=a.id AND e.level='campaign') campaigns,
+            a.token_id, (SELECT label FROM meta_tokens t WHERE t.id=a.token_id) token_label
      FROM ad_accounts a
      JOIN clients cl ON cl.id=a.client_id
      LEFT JOIN account_settings s ON s.ad_account_id=a.id
@@ -412,17 +414,21 @@ admin.get("/accounts/:id/sync-jobs", async (c) => {
 
 /** Connect an account: validate the ID against the Meta API when a token is configured. */
 admin.post("/accounts", async (c) => {
-  const { client_id, meta_account_id } = await c.req.json().catch(() => ({}));
+  const { client_id, meta_account_id, token_id: wantedToken } = await c.req.json().catch(() => ({}));
   if (!client_id || !meta_account_id) return c.json({ error: "client_id and meta_account_id are required" }, 400);
   if (!canReachClient(c.get("user"), Number(client_id))) return c.json({ error: "Forbidden" }, 403);
+  // Choosing another token than the shared one is Owner work (the tokens are managed under Configuration).
+  const tokenId = wantedToken && c.get("user").staff_role === "owner" ? Number(wantedToken) : null;
+  if (tokenId && !(await c.env.DB.prepare("SELECT 1 FROM meta_tokens WHERE id=?").bind(tokenId).first())) return c.json({ error: "Unknown Meta token" }, 400);
+  const env = await envForToken(c.env, tokenId);
 
   let name: string | null = null;
   let currency = "IDR";
   let timezone = "Asia/Jakarta";
   let validated = false;
-  if (await getMetaToken(c.env)) {
+  if (await getMetaToken(env)) {
     try {
-      const info = await fetchAccountInfo(c.env, String(meta_account_id));
+      const info = await fetchAccountInfo(env, String(meta_account_id));
       name = info.name ?? null;
       currency = info.currency ?? currency;
       timezone = info.timezone_name ?? timezone;
@@ -434,9 +440,9 @@ admin.post("/accounts", async (c) => {
 
   const normalized = String(meta_account_id).replace(/^act_/, "");
   const row = await c.env.DB.prepare(
-    "INSERT INTO ad_accounts (client_id, meta_account_id, account_name, currency, timezone) VALUES (?,?,?,?,?) RETURNING *"
+    "INSERT INTO ad_accounts (client_id, meta_account_id, account_name, currency, timezone, token_id) VALUES (?,?,?,?,?,?) RETURNING *"
   )
-    .bind(client_id, `act_${normalized}`, name, currency, timezone)
+    .bind(client_id, `act_${normalized}`, name, currency, timezone, tokenId)
     .first<any>();
   await c.env.DB.prepare("INSERT INTO account_settings (ad_account_id) VALUES (?)").bind(row.id).run();
   return c.json({ account: row, validated });
@@ -511,7 +517,7 @@ admin.get("/accounts/:id/action-types", async (c) => {
     const account = await c.env.DB.prepare("SELECT * FROM ad_accounts WHERE id=?").bind(id).first<AdAccountRow>();
     if (account) {
       const until = ymdInTz(account.timezone);
-      const sample = await fetchInsights(c.env, account.meta_account_id, "campaign", addDays(until, -27), until).catch(
+      const sample = await fetchInsights(await envForToken(c.env, account.token_id).catch(() => c.env), account.meta_account_id, "campaign", addDays(until, -27), until).catch(
         () => []
       );
       for (const r of sample) ingest(r.actions);
@@ -603,7 +609,7 @@ admin.get("/accounts/:id/history-plan", async (c) => {
     if (!(await getMetaToken(c.env))) return c.json({ error: "No Meta access token configured." }, 400);
     let created: string | null = null;
     try {
-      const info = await fetchAccountInfo(c.env, account.meta_account_id);
+      const info = await fetchAccountInfo(await envForToken(c.env, account.token_id), account.meta_account_id);
       created = typeof info?.created_time === "string" ? info.created_time.slice(0, 10) : null;
     } catch (e: any) {
       return c.json({ error: `Could not read the account's creation date: ${e.message}` }, 502);
@@ -848,6 +854,80 @@ admin.post("/token", async (c) => {
   const check = await validateToken(c.env);
   if (!check.ok) return c.json({ saved: true, ...check, warning: "Token saved but /me validation failed" });
   return c.json({ saved: true, ...check });
+});
+
+/** One look at every non-Meta connection: marketplace shops, Jubelio, which client each belongs to. */
+admin.get("/connections", async (c) => {
+  const shops = await c.env.DB.prepare(
+    "SELECT s.client_id, cl.name client_name, s.shop_id, s.synced_to, s.last_sync_at, s.last_error FROM shopee_shops s JOIN clients cl ON cl.id=s.client_id ORDER BY cl.name"
+  ).all();
+  const jub = jubelioCfg(c.env);
+  return c.json({
+    shopee: { configured: shopeeCfg(c.env) !== null, shops: shops.results },
+    jubelio: { configured: jub !== null, client_id: jub?.clientId ?? null },
+  });
+});
+
+// ---------------------------------------------------------------- More Meta tokens
+// The shared token above stays the default. Each extra token has a label (e.g. the client's Business Manager) and an ad account
+// can be set to use it. A token that accounts still use cannot be deleted.
+admin.get("/meta-tokens", async (c) => {
+  const rows = await c.env.DB.prepare(
+    "SELECT t.id, t.label, t.created_at, (SELECT COUNT(*) FROM ad_accounts a WHERE a.token_id=t.id) account_count FROM meta_tokens t ORDER BY t.id"
+  ).all<{ id: number; label: string; created_at: string; account_count: number }>();
+  // ?check=0 skips the call to Meta (a picker only needs the names)
+  if (c.req.query("check") === "0") return c.json({ tokens: rows.results });
+  const tokens = await Promise.all(
+    rows.results.map(async (t) => {
+      try {
+        const check = await validateToken(await envForToken(c.env, t.id));
+        return { ...t, ...check };
+      } catch (e: any) {
+        return { ...t, ok: false, error: e.message };
+      }
+    })
+  );
+  return c.json({ tokens });
+});
+
+admin.post("/meta-tokens", async (c) => {
+  const { label, token } = await c.req.json().catch(() => ({}));
+  if (!String(label ?? "").trim() || !String(token ?? "").trim()) return c.json({ error: "A label and a token are required" }, 400);
+  const row = await c.env.DB.prepare("INSERT INTO meta_tokens (label, token_enc) VALUES (?,?) RETURNING id")
+    .bind(String(label).trim(), await encryptString(c.env.JWT_SECRET, String(token).trim()))
+    .first<{ id: number }>();
+  const check = await validateToken(await envForToken(c.env, row!.id));
+  return c.json({ id: row!.id, saved: true, ...check });
+});
+
+admin.put("/meta-tokens/:id", async (c) => {
+  const id = Number(c.req.param("id"));
+  const { label, token } = await c.req.json().catch(() => ({}));
+  const exists = await c.env.DB.prepare("SELECT 1 FROM meta_tokens WHERE id=?").bind(id).first();
+  if (!exists) return c.json({ error: "Token not found" }, 404);
+  if (label !== undefined && String(label).trim()) await c.env.DB.prepare("UPDATE meta_tokens SET label=? WHERE id=?").bind(String(label).trim(), id).run();
+  if (token !== undefined && String(token).trim()) {
+    await c.env.DB.prepare("UPDATE meta_tokens SET token_enc=? WHERE id=?").bind(await encryptString(c.env.JWT_SECRET, String(token).trim()), id).run();
+  }
+  return c.json({ saved: true, ...(await validateToken(await envForToken(c.env, id))) });
+});
+
+admin.delete("/meta-tokens/:id", async (c) => {
+  const id = Number(c.req.param("id"));
+  const used = await c.env.DB.prepare("SELECT COUNT(*) n FROM ad_accounts WHERE token_id=?").bind(id).first<{ n: number }>();
+  if (used && used.n > 0) return c.json({ error: `${used.n} ad account${used.n === 1 ? " still uses" : "s still use"} this token. Move them to another token first.` }, 409);
+  await c.env.DB.prepare("DELETE FROM meta_tokens WHERE id=?").bind(id).run();
+  return c.json({ ok: true });
+});
+
+/** Point one ad account at a token (null = the shared default). Owner only. */
+admin.put("/account-token/:id", async (c) => {
+  const id = Number(c.req.param("id"));
+  const { token_id } = await c.req.json().catch(() => ({}));
+  const tokenId = token_id ? Number(token_id) : null;
+  if (tokenId && !(await c.env.DB.prepare("SELECT 1 FROM meta_tokens WHERE id=?").bind(tokenId).first())) return c.json({ error: "Unknown Meta token" }, 400);
+  await c.env.DB.prepare("UPDATE ad_accounts SET token_id=? WHERE id=?").bind(tokenId, id).run();
+  return c.json({ ok: true });
 });
 
 export default admin;

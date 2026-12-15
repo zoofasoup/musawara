@@ -336,7 +336,7 @@ export function Section({
   children,
 }: {
   id: string;
-  step: number;
+  step?: number;
   done?: boolean;
   icon: IconName;
   title: string;
@@ -347,7 +347,7 @@ export function Section({
   const t = useT();
   return (
     <section id={id} className="scroll-mt-20">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-3 flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <span
             className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
@@ -358,13 +358,13 @@ export function Section({
           </span>
           <div className="min-w-0">
             <h2 className="text-base font-bold leading-tight text-ink">
-              <span className="mr-1 text-muted">{step}.</span>
+              {step !== undefined && <span className="mr-1 text-muted">{step}.</span>}
               {t(title)}
             </h2>
             <p className="text-xs text-muted">{t(hint)}</p>
           </div>
         </div>
-        {action}
+        {action && <div className="shrink-0">{action}</div>}
       </div>
       {children}
     </section>

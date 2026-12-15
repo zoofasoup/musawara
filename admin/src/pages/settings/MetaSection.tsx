@@ -46,7 +46,7 @@ export function MetaSection({ state, notify }: { state: ReturnType<typeof useApi
   };
 
   return (
-    <Section id="meta" step={1} done={valid} icon="key" title="Meta connection" hint="One token for everything Meta: ad data, organic Instagram and Page content, and sending sales as offline conversions.">
+    <Section id="meta" done={valid} icon="key" title="Meta connection" hint="One token for everything Meta: ad data, organic Instagram and Page content, and sending sales as offline conversions.">
       {error && !data ? (
         <ErrorState message={error} onRetry={reload} />
       ) : (

@@ -79,6 +79,7 @@ export type AdAccountRow = {
   currency: string;
   timezone: string;
   status: string;
+  token_id?: number | null;
 };
 
 export type AccountSettingsRow = {

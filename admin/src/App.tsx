@@ -180,7 +180,7 @@ export function App() {
                 <Route path="/today" element={<Today />} />
               </Route>
               <Route element={<Needs feature="settings" />}>
-                <Route path="/settings" element={<Navigate to="/settings/meta" replace />} />
+                <Route path="/settings" element={<Navigate to="/settings/connections" replace />} />
                 <Route path="/settings/:section" element={<AdminSettings />} />
                 <Route path="/styleguide" element={<Styleguide />} />
               </Route>

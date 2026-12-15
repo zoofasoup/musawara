@@ -73,6 +73,15 @@ export async function getMetaToken(env: Env): Promise<string | null> {
   }
 }
 
+/** The environment to use for one ad account: its own token when it has one, otherwise the shared default
+ *  (getMetaToken prefers env.META_ACCESS_TOKEN, so swapping that one field is all a call needs). */
+export async function envForToken(env: Env, tokenId: number | null | undefined): Promise<Env> {
+  if (!tokenId) return env;
+  const row = await env.DB.prepare("SELECT token_enc FROM meta_tokens WHERE id=?").bind(tokenId).first<{ token_enc: string }>();
+  if (!row) throw new MetaApiError("This account's Meta token was removed", 0, false);
+  return { ...env, META_ACCESS_TOKEN: await decryptString(env.JWT_SECRET, row.token_enc) };
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // Rate-limit codes per Meta docs: 4 (app), 17 (user), 32, 613, 80000-80014 (BUC).

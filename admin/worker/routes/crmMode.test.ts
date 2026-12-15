@@ -29,7 +29,7 @@ async function setup(mode?: string) {
 }
 
 const CLOSED: Array<[string, string]> = [
-  ["GET", "/api/admin/overview"], ["GET", "/api/admin/accounts"], ["GET", "/api/admin/spend"], ["POST", "/api/admin/token"],
+  ["GET", "/api/admin/overview"], ["GET", "/api/admin/accounts"], ["GET", "/api/admin/spend"], ["POST", "/api/admin/token"], ["GET", "/api/admin/meta-tokens"],
   ["GET", "/api/admin/conversions/sales?client_id=1"], ["GET", "/api/admin/plan/board"], ["POST", "/api/admin/clients"],
   ["PUT", "/api/admin/clients/1"], ["POST", "/api/admin/clients/1/share"], ["GET", "/api/clients/1/summary"], ["GET", "/api/report/1"],
   ["GET", "/api/approvals"], ["GET", "/api/shopee/status?client_id=1"], ["GET", "/api/jubelio/status"], ["GET", "/api/notion/status"],

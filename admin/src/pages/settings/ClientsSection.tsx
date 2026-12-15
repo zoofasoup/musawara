@@ -2,12 +2,13 @@ import { Input } from "@/components/ui/input";
 import { useT, T } from "../../context/LangContext";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { api, type useApi } from "../../lib/api";
 import { ClientAvatar } from "../../components/Layout";
 import { fmtDigits } from "../../lib/format";
 import { Icon } from "../../components/icons";
 import { CardSkeleton, ErrorState } from "../../components/ui";
-import { Btn, ConfirmBtn, Empty, Panel, Pill, Section, type Notify } from "../../components/kit";
+import { Btn, Empty, Panel, Pill, Section, type Notify } from "../../components/kit";
 
 /** Center-crop to a 192px square JPEG data URL (white behind transparent PNGs). */
 async function photoToDataUrl(file: File): Promise<string> {
@@ -40,8 +41,8 @@ function TargetCpa({ c, reload, notify }: { c: any; reload: () => void; notify: 
     }
   };
   return (
-    <div className="mt-2 flex items-center gap-2">
-      <label className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted">
+    <div className="flex items-end gap-2">
+      <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-muted">
         <span className="shrink-0">Target CPA</span>
         <span className="relative min-w-0 flex-1">
           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted">Rp</span>
@@ -78,8 +79,8 @@ function Margin({ c, reload, notify }: { c: any; reload: () => void; notify: Not
     }
   };
   return (
-    <div className="mt-2 flex items-center gap-2">
-      <label className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted">
+    <div className="flex items-end gap-2">
+      <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-muted">
         <span className="shrink-0">Margin</span>
         <span className="relative min-w-0 flex-1">
           <Input
@@ -111,54 +112,73 @@ function ClientCard({ c, reload, notify }: { c: any; reload: () => void; notify:
     }
   };
 
+  const [confirming, setConfirming] = useState(false);
+  const remove = async () => {
+    try {
+      await api(`/admin/clients/${c.id}`, { method: "DELETE" });
+      reload();
+      notify(`${c.name} deleted.`);
+    } catch (err: any) {
+      notify(err.message, "err");
+    }
+  };
+
   return (
     <Panel className="p-3">
-      <div className="flex flex-wrap items-center gap-3">
-      {/* the avatar itself is the upload target */}
-      <label className="group relative inline-flex h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-xl" title="Change photo">
-        <ClientAvatar name={c.name} logoUrl={c.logo_url} color={c.brand_color} size={14} />
-        <span className="absolute inset-0 flex items-center justify-center bg-scrim/55 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-          <Icon name="camera" className="h-5 w-5" />
-        </span>
-        <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label={`${t("Change photo for")} ${c.name}`} onChange={(e) => { setPhoto(e.target.files?.[0]); e.target.value = ""; }} />
-      </label>
-      <div className="min-w-0 flex-1 basis-32">
-        <p className="truncate text-sm font-medium text-ink">{c.name}</p>
-        <div className="mt-1 flex flex-wrap gap-1">
-          <Pill icon="chart">{c.account_count} account{c.account_count === 1 ? "" : "s"}</Pill>
-          <Pill icon="users">{c.user_count} user{c.user_count === 1 ? "" : "s"}</Pill>
+      <div className="flex items-start gap-3">
+        {/* the avatar itself is the upload target; a small x on it removes the photo */}
+        <div className="relative h-14 w-14 shrink-0">
+          <label className="group relative inline-flex h-14 w-14 cursor-pointer overflow-hidden rounded-xl" title="Change photo">
+            <ClientAvatar name={c.name} logoUrl={c.logo_url} color={c.brand_color} size={14} />
+            <span className="absolute inset-0 flex items-center justify-center bg-scrim/55 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+              <Icon name="camera" className="h-5 w-5" />
+            </span>
+            <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label={`${t("Change photo for")} ${c.name}`} onChange={(e) => { setPhoto(e.target.files?.[0]); e.target.value = ""; }} />
+          </label>
+          {c.logo_url && (
+            <Btn
+              tone="secondary"
+              size="icon"
+              icon="x"
+              aria-label={`${t("Remove photo")}: ${c.name}`}
+              title={t("Remove photo")}
+              onClick={async () => { await api(`/admin/clients/${c.id}`, { method: "PUT", body: { logo_url: "" } }); reload(); }}
+              className="absolute -right-1 -top-1 !min-h-5 !min-w-5 h-5 w-5 rounded-full p-0 [&_svg]:h-3 [&_svg]:w-3"
+            />
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium text-ink">{c.name}</p>
+          <div className="mt-1 flex flex-wrap gap-1">
+            <Pill icon="chart">{c.account_count} account{c.account_count === 1 ? "" : "s"}</Pill>
+            <Pill icon="users">{c.user_count} user{c.user_count === 1 ? "" : "s"}</Pill>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          <Btn tone="ghost" size="icon" render={<Link to={`/c/${c.id}/setup`} />} nativeButton={false} aria-label={`${t("Setup")}: ${c.name}`} title={t("Setup")}>
+            <Icon name="pencil" />
+          </Btn>
+          <DropdownMenu>
+            <DropdownMenuTrigger aria-label={`${t("More actions")}: ${c.name}`} className="press inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-ink2 hover:bg-surface3 hover:text-ink md:min-h-8 md:min-w-8">
+              <Icon name="more" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => setConfirming(true)} className="text-crit"><Icon name="trash" /> {t("Delete client")}</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
-      <div className="ml-auto flex shrink-0 items-center gap-2">
-        <Btn icon="sliders" render={<Link to={`/c/${c.id}/setup`} />} nativeButton={false}>Setup</Btn>
-        {c.logo_url && (
-          <Btn
-            tone="ghost"
-            onClick={async () => {
-              await api(`/admin/clients/${c.id}`, { method: "PUT", body: { logo_url: "" } });
-              reload();
-            }}
-          >
-            Remove photo
-          </Btn>
-        )}
-        <ConfirmBtn
-          label="Delete"
-          confirmLabel={c.account_count ? `Delete + ${c.account_count} account${c.account_count === 1 ? "" : "s"}` : "Confirm delete"}
-          onConfirm={async () => {
-            try {
-              await api(`/admin/clients/${c.id}`, { method: "DELETE" });
-              reload();
-              notify(`${c.name} deleted.`);
-            } catch (err: any) {
-              notify(err.message, "err");
-            }
-          }}
-        />
+      {confirming && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-surface2 p-2">
+          <p className="min-w-0 flex-1 text-xs text-ink">{t("Delete")} {c.name}{c.account_count ? ` + ${c.account_count} ${t("ad accounts")}` : ""}? {t("This cannot be undone.")}</p>
+          <Btn tone="ghost" size="sm" onClick={() => setConfirming(false)}>Cancel</Btn>
+          <Btn tone="danger" size="sm" onClick={remove}>Delete</Btn>
+        </div>
+      )}
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <TargetCpa c={c} reload={reload} notify={notify} />
+        <Margin c={c} reload={reload} notify={notify} />
       </div>
-      </div>
-      <TargetCpa c={c} reload={reload} notify={notify} />
-      <Margin c={c} reload={reload} notify={notify} />
     </Panel>
   );
 }
@@ -196,9 +216,7 @@ export function ClientsSection({ state, notify }: { state: ClientsState; notify:
       title="Clients"
       hint="Each client gets its own dashboard, share link and logins."
       action={
-        <Btn tone={adding ? "ghost" : "secondary"} icon={adding ? undefined : "plus"} onClick={() => setAdding(!adding)}>
-          {adding ? "Cancel" : "Add client"}
-        </Btn>
+        <Btn tone="secondary" size="icon" icon={adding ? "x" : "plus"} onClick={() => setAdding(!adding)} aria-label={adding ? "Cancel" : "Add client"} title={adding ? "Cancel" : "Add client"} />
       }
     >
       {adding && (

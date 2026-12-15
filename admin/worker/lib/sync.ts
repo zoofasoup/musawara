@@ -3,7 +3,7 @@
 // the entity tree, logs to sync_jobs, then recomputes anomaly alerts.
 
 import type { AdAccountRow, AccountSettingsRow, Env } from "../types";
-import { fetchAdsById, fetchEntityTree, fetchInsights } from "./meta";
+import { envForToken, fetchAdsById, fetchEntityTree, fetchInsights } from "./meta";
 import { runAlertRules, checkSyncFailureAlert } from "./alerts";
 import { addDays, ymdInTz } from "./dates";
 import { buildExtras, deriveKpis } from "./history";
@@ -80,6 +80,7 @@ ON CONFLICT(ad_account_id, level, entity_id) DO UPDATE SET
  * longer lists. An ad Meta will not give is kept as "UNAVAILABLE" (and asked for again only after a week) so it is not retried every hour.
  */
 export async function backfillMissingAds(env: Env, account: AdAccountRow): Promise<number> {
+  env = await envForToken(env, account.token_id);
   const { results } = await env.DB.prepare(
     `SELECT DISTINCT i.entity_id, i.entity_name, i.parent_id FROM insights_daily i
        LEFT JOIN entities e ON e.ad_account_id=i.ad_account_id AND e.level='ad' AND e.entity_id=i.entity_id
@@ -130,6 +131,7 @@ export async function pullInsights(
   withReach = true,
   recordCoverage = true
 ): Promise<number> {
+  env = await envForToken(env, account.token_id);
   const cfg = await getResultConfig(env, account.id);
   let rows = 0;
   for (const level of ["campaign", "adset", "ad"] as const) {
@@ -207,6 +209,7 @@ export async function syncAccount(
   let rows = 0;
 
   try {
+    env = await envForToken(env, account.token_id);
     // 1. Entity tree (keep historical rows for deleted/archived entities; just update status)
     const tree = light ? { campaigns: [], adsets: [], ads: [] } : await fetchEntityTree(env, account.meta_account_id);
     const entityStmts: D1PreparedStatement[] = [];

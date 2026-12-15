@@ -27,6 +27,9 @@ import { RefreshIcon } from "./icons/refresh";
 import { ShieldIcon } from "./icons/shield";
 import { SlidersVerticalIcon } from "./icons/sliders-vertical";
 import { TagIcon } from "./icons/tag";
+import { PencilIcon } from "./icons/pencil";
+import { MoreIcon } from "./icons/more";
+import { XIcon } from "./icons/x";
 import { TrashIcon } from "./icons/trash";
 import { UserIcon } from "./icons/user";
 import { UsersIcon } from "./icons/users";
@@ -65,6 +68,9 @@ const ICONS = {
   image: ImageIcon,
   sliders: SlidersVerticalIcon,
   link: LinkIcon,
+  pencil: PencilIcon,
+  more: MoreIcon,
+  x: XIcon,
 } as const;
 
 export type IconName = keyof typeof ICONS;
