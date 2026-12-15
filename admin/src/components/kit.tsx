@@ -228,7 +228,7 @@ function useSheetDrag(onDismiss: () => void) {
  * Modal sheet: rises from the bottom on phones, slides in from the right on larger screens.
  * Escape, the scrim and the close button dismiss it; focus is trapped and restored (Base UI).
  */
-export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Sheet({ title, onClose, children, side = "bottom" }: { title: string; onClose: () => void; children: ReactNode; side?: "bottom" | "right" }) {
   const phone = useIsPhone();
   const { ref, handlers } = useSheetDrag(onClose);
   // On a desktop screen it is a centred dialog over a light dim (the same look as the card peek), not a panel that slides in from
@@ -248,11 +248,11 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     <UiSheet open onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         ref={ref}
-        side={phone ? "bottom" : "right"}
-        data-glass={phone ? "" : undefined}
-        className={cn("overflow-y-auto bg-background p-4", phone ? `max-h-[90dvh] rounded-t-[18px] pb-[max(1rem,env(safe-area-inset-bottom))] pt-6 ${glassThickCls}` : "sm:max-w-md")}
+        side={side}
+        data-glass=""
+        className={cn("overflow-y-auto bg-background p-4", side === "right" ? `w-[86%] max-w-sm rounded-l-[18px] pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] ${glassThickCls}` : `max-h-[90dvh] rounded-t-[18px] pb-[max(1rem,env(safe-area-inset-bottom))] pt-6 ${glassThickCls}`)}
       >
-        {phone && (
+        {side === "bottom" && (
           <div {...handlers} aria-hidden className="absolute inset-x-0 top-0 z-10 flex h-8 cursor-grab touch-none items-start justify-center pt-2 active:cursor-grabbing">
             <span className="h-1 w-9 rounded-full bg-ink/20" />
           </div>

@@ -14,6 +14,7 @@ import { Sheet } from "./kit";
 import { glassCls } from "../lib/glass";
 import { useT } from "../context/LangContext";
 import { LangSwitch } from "./LangSwitch";
+import { ProgressiveBlur } from "./ProgressiveBlur";
 import { featureForPath, type StaffRole } from "../../shared/permissions";
 import { userCan, useCan } from "../lib/can";
 import { useClientScope } from "../context/ClientScope";
@@ -353,17 +354,18 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      {/* Phone: slim top bar with the page name */}
-      <header data-glass className={`${crm ? "relative shrink-0" : "sticky"} top-2 z-20 mx-3 mt-2 flex items-center gap-2 rounded-full py-1 pl-3 pr-1 md:hidden ${glassCls}`}>
+      {/* Phone: flat top bar, no capsule. A progressive blur grows toward the top edge behind it, so the page melts under the bar as it scrolls. */}
+      <header className={`${crm ? "relative shrink-0" : "sticky"} top-0 z-20 flex items-center gap-2 px-3 pb-1 pt-[max(0.5rem,env(safe-area-inset-top))] md:hidden`}>
+        <ProgressiveBlur edge="top" className="absolute inset-x-0 top-0 -z-10 h-[calc(100%+1.5rem)]" />
         <NavLink to="/" aria-label={CRM_ONLY ? PRODUCT_NAME : t("Home")} className="inline-flex min-h-11 md:min-h-8 min-w-11 shrink-0 items-center"><Wordmark compact /></NavLink>
         <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{t(title)}</span>
-        <LangSwitch compact className="min-h-11 md:min-h-8 w-11 shrink-0 !rounded-full px-0" />
+        <LangSwitch compact className="min-h-11 md:min-h-8 w-11 shrink-0" />
         <button
           type="button"
           onClick={() => setMore(true)}
           aria-haspopup="dialog"
           aria-label={t("Menu")}
-          className="press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-pane/70"
+          className="press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface text-ink2 shadow-[var(--shadow-soft)] hover:text-ink"
         >
           <Icon name="menu" className="h-5 w-5" />
         </button>
@@ -382,7 +384,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
         )}
       </div>
 
-      {/* Phone: four daily tabs plus More */}
+      {/* Phone: four daily tabs plus More, over a progressive blur that grows toward the bottom edge */}
+      <ProgressiveBlur edge="bottom" className="fixed inset-x-0 bottom-0 z-20 h-[calc(6.5rem+env(safe-area-inset-bottom))] md:hidden" />
       <nav aria-label="Main" data-glass className={`fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-md rounded-full p-1 md:hidden ${glassCls}`}>
         <div className="relative grid" style={{ gridTemplateColumns: `repeat(${PHONE_TABS.length}, minmax(0, 1fr))` }}>
           {/* one glass pill that glides to the active tab instead of each tab lighting up on its own */}
@@ -406,7 +409,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </nav>
 
       {more && (
-        <Sheet title={t("Menu")} onClose={() => setMore(false)}>
+        <Sheet title={t("Menu")} side="right" onClose={() => setMore(false)}>
           <nav aria-label="All sections" className="flex flex-col gap-4 pt-2">
             <NavGroups onNavigate={() => setMore(false)} />
             <div className="space-y-0.5 border-t border-border pt-3">

@@ -199,7 +199,7 @@ export function DateRangePicker({
 
       {open && (
         <>
-          <div className="fixed inset-0 z-30 bg-scrim/20 backdrop-blur-[2px] sm:hidden" aria-hidden />
+          <div className="fixed inset-0 z-30 bg-scrim/20 backdrop-blur-[8px] sm:hidden" aria-hidden />
           <div
             ref={panel}
             role="dialog"

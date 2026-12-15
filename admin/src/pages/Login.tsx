@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { Wordmark } from "../components/Layout";
 import { LangSwitch } from "../components/LangSwitch";
+import { ThemeToggle } from "../components/ThemeToggle";
 import { ASSET_BASE } from "../lib/api";
 import { T } from "../context/LangContext";
 import { Icon } from "../components/icons";
@@ -50,11 +51,10 @@ export function Login() {
 
   return (
     <main className="login-sky" style={{ backgroundImage: `url('${ASSET_BASE}/login-sky.jpg')` }}>
-      <header className="login-header"><Wordmark /><LangSwitch compact /></header>
+      <header className="login-header"><Wordmark /><span className="inline-flex items-center gap-2"><ThemeToggle /><LangSwitch compact /></span></header>
       <div className="login-content">
         <form onSubmit={submit} className="login-card space-y-4">
           <div className="login-intro">
-            {!CRM_ONLY && <span className="login-mark"><img src={`${ASSET_BASE}/logo/musawara-mark.png`} alt="" /></span>}
             <h1 className="text-xl font-bold text-ink"><T>Sign in</T></h1>
             <p><T>{CRM_ONLY ? "Welcome back." : "Welcome to your Musawara workspace."}</T></p>
           </div>

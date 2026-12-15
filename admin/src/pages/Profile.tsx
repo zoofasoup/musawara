@@ -14,6 +14,8 @@ import { CRM_ONLY } from "../lib/product";
 import { T } from "../context/LangContext";
 import { Segmented } from "../components/Segmented";
 import { useTheme, type ThemePref } from "../lib/theme";
+import { BackgroundPicker } from "../components/BackgroundPicker";
+import type { BlurLevel, BlurStyle } from "../lib/theme";
 
 export function Profile() {
   const { user, client, setSession, logout } = useAuth();
@@ -84,6 +86,32 @@ export function Profile() {
           onChange={theme.setTheme}
           options={[{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }, { value: "system", label: "System" }]}
         />
+        <BackgroundPicker mode="light" value={theme.bg.light} onChange={(id) => theme.setBg("light", id)} />
+        <BackgroundPicker mode="dark" value={theme.bg.dark} onChange={(id) => theme.setBg("dark", id)} />
+        <div className="space-y-2">
+          <p className="text-xs font-medium text-ink2"><T>Background blur</T></p>
+          {theme.bg[theme.dark ? "dark" : "light"] === "none" ? (
+            <p className="text-xs text-muted"><T>Pick a picture to adjust its blur.</T></p>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              <Segmented<BlurLevel>
+                label="Background blur"
+                value={theme.blur.level}
+                onChange={(level) => theme.setBlur(level)}
+                options={[{ value: "off", label: "Off" }, { value: "soft", label: "Soft" }, { value: "medium", label: "Medium" }, { value: "deep", label: "Deep" }]}
+              />
+              {theme.blur.level !== "off" && (
+                <Segmented<BlurStyle>
+                  label="Blur style"
+                  value={theme.blur.style}
+                  onChange={(style) => theme.setBlur(theme.blur.level, style)}
+                  options={[{ value: "even", label: "Even" }, { value: "gradual", label: "Gradual" }]}
+                />
+              )}
+            </div>
+          )}
+          {theme.blur.level !== "off" && <p className="text-xs text-muted"><T>Gradual keeps the top sharp and softens toward the bottom.</T></p>}
+        </div>
       </Panel>
 
       <Panel className="p-5">

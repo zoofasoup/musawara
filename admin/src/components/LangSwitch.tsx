@@ -13,7 +13,7 @@ export function LangSwitch({ compact = false, className = "" }: { compact?: bool
       onClick={() => setLang(next)}
       aria-label={`${f.code} · ${lang === "id" ? "Ganti ke" : "Switch to"} ${FLAG[next].name}`}
       title={`${f.name} → ${FLAG[next].name}`}
-      className={`${compact ? "px-1" : "px-3"} text-xs font-semibold ${className}`}
+      className={`${compact ? "w-11 p-0 md:w-8" : "px-3"} text-xs font-semibold ${className}`}
     >
       <span key={lang} className="swap-in text-base leading-none" aria-hidden>{f.emoji}</span>
       {!compact && <span key={f.code} className="swap-in">{f.code}</span>}

@@ -13,6 +13,8 @@ import { CreditCardIcon } from "./icons/credit-card";
 import { DatabaseIcon } from "./icons/database";
 import { EyeIcon } from "./icons/eye";
 import { EyeOffIcon } from "./icons/eye-off";
+import { MoonIcon } from "./icons/moon";
+import { SunIcon } from "./icons/sun";
 import { HomeIcon } from "./icons/home";
 import { ImageIcon } from "./icons/image";
 import { InfoIcon } from "./icons/info";
@@ -49,6 +51,8 @@ const ICONS = {
   chevronDown: ChevronDownIcon,
   eye: EyeIcon,
   eyeOff: EyeOffIcon,
+  moon: MoonIcon,
+  sun: SunIcon,
   info: InfoIcon,
   database: DatabaseIcon,
   mail: MailIcon,

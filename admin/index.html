@@ -9,7 +9,7 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>Musawara</title>
     <!-- Theme before first paint (no flash): same rule as src/lib/theme.ts. -->
-    <script>try{var t=localStorage.getItem("ma_theme");if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("ma_theme"),d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches),r=document.documentElement,n=localStorage.getItem(d?"ma_bg_dark":"ma_bg_light");var b=localStorage.getItem("ma_bg_blur"),k=localStorage.getItem("ma_bg_blur_style");if(b==="soft"||b==="medium"||b==="deep"){r.dataset.blur=b;if(k==="gradual")r.dataset.blurStyle=k}if(d)r.classList.add("dark");if(n==="1"||n==="2"||n==="3"){r.classList.add("has-bg","bg-"+(d?"d":"l")+n)}}catch(e){}</script>
   </head>
   <body>
     <div id="root"></div>
