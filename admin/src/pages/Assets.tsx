@@ -116,7 +116,7 @@ export function Assets({ clientId, embedded = false }: { clientId: number; embed
         subtitle={<Link to={`/c/${clientId}`} className="hover:text-ink hover:underline">{meta.data?.client.name ?? "Client"}</Link>}
         actions={
           <>
-            <Link to={`/c/${clientId}/approvals`} className="inline-flex min-h-11 items-center rounded-xl px-2.5 text-xs font-medium text-ink2 hover:bg-surface hover:text-ink">Approvals</Link>
+            <Link to={`/c/${clientId}/approvals`} className="inline-flex min-h-11 md:min-h-8 items-center rounded-xl px-2 text-xs font-medium text-ink2 hover:bg-surface hover:text-ink">Approvals</Link>
             <Btn tone="primary" icon="plus" onClick={() => setEditing("new")}>Add asset</Btn>
           </>
         }

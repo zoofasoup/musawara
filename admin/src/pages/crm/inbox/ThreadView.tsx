@@ -49,9 +49,9 @@ export function Bubble({ m, demo }: { m: Msg; demo?: MediaDemo }) {
   const inset = framed ? "px-2" : "";
   return (
     <div className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-      <div className={`max-w-[85%] rounded-2xl sm:max-w-[70%] ${framed ? "p-1" : "px-3 py-2"} ${mine ? "rounded-br-md bg-[color-mix(in_srgb,var(--accent)_14%,white)]" : "rounded-bl-md bg-surface shadow-[var(--shadow-soft)]"} ${pending ? "opacity-70" : ""}`}>
+      <div className={`max-w-[85%] rounded-2xl sm:max-w-[70%] ${framed ? "p-1" : "px-3 py-2"} ${mine ? "rounded-br-md bg-[color-mix(in_srgb,var(--accent)_14%,var(--color-surface))]" : "rounded-bl-md bg-surface shadow-[var(--shadow-soft)]"} ${pending ? "opacity-70" : ""}`}>
         <MediaBlock m={m} pending={pending} demo={demo} />
-        {m.body && <p className={`whitespace-pre-wrap break-words text-sm text-ink ${inset} ${framed ? "pt-1.5" : ""}`}><Linkified text={m.body} /></p>}
+        {m.body && <p className={`whitespace-pre-wrap break-words text-sm text-ink ${inset} ${framed ? "pt-1" : ""}`}><Linkified text={m.body} /></p>}
         <p className={`flex items-center justify-end gap-1 text-xs text-muted ${framed ? "px-2 pb-1 pt-0.5" : "mt-0.5"}`}>
           {fmtClock(m.ts)}
           {mine && <Ticks m={m} />}
@@ -125,14 +125,14 @@ function Composer({ disabled, reason, onSend, onNote, replies, fill }: { disable
   }
 
   return (
-    <div className="relative bg-surface p-3 shadow-[0_-8px_24px_-16px_rgba(20,24,36,0.18)]">
+    <div className="relative bg-surface p-3 shadow-[0_-8px_24px_-16px_rgba(24,24,24,0.18)]">
       {menu && (
-        <ul role="listbox" aria-label={t("Templates")} className="absolute inset-x-3 bottom-full z-20 mb-1 max-h-64 overflow-y-auto rounded-2xl bg-surface p-1.5 shadow-[var(--shadow-panel)]">
+        <ul role="listbox" aria-label={t("Templates")} className="absolute inset-x-3 bottom-full z-20 mb-1 max-h-64 overflow-y-auto rounded-2xl bg-surface p-1 shadow-[var(--shadow-panel)]">
           {options.length === 0 && <li className="px-3 py-2 text-xs text-muted">{t("No template matches")} "{query}".</li>}
           {options.map((r, i) => (
             <li key={r.id} role="option" aria-selected={i === hi}>
-              <button type="button" onMouseDown={(e) => { e.preventDefault(); pick(r); }} onMouseEnter={() => setHi(i)} className={`block w-full min-h-11 rounded-xl px-3 py-1.5 text-left ${i === hi ? "bg-surface2" : ""}`}>
-                <span className="flex items-center gap-2"><span className="truncate text-sm font-medium text-ink">/{r.name}</span>{r.media_name && <Paperclip className="h-3.5 w-3.5 shrink-0 text-muted" aria-label={t("Has an attachment")} />}{r.category && <span className="shrink-0 rounded-lg bg-surface3 px-1.5 py-0.5 text-[11px] text-ink2">{r.category}</span>}</span>
+              <button type="button" onMouseDown={(e) => { e.preventDefault(); pick(r); }} onMouseEnter={() => setHi(i)} className={`block w-full min-h-11 md:min-h-8 rounded-xl px-3 py-1 text-left ${i === hi ? "bg-surface2" : ""}`}>
+                <span className="flex items-center gap-2"><span className="truncate text-sm font-medium text-ink">/{r.name}</span>{r.media_name && <Paperclip className="h-3.5 w-3.5 shrink-0 text-muted" aria-label={t("Has an attachment")} />}{r.category && <span className="shrink-0 rounded-lg bg-surface3 px-1 py-0.5 text-xs text-ink2">{r.category}</span>}</span>
                 <span className="block truncate text-xs text-muted">{r.body.replace(/\s+/g, " ")}</span>
               </button>
             </li>
@@ -216,7 +216,7 @@ function Composer({ disabled, reason, onSend, onNote, replies, fill }: { disable
           disabled={blocked}
           aria-label={t(noting ? "Internal note" : "Message")}
           placeholder={t(noting ? "Write a note for the team (the customer never sees it)" : disabled ? "Sending is off" : replies.length ? "Write a message, or type / for templates" : "Write a message")}
-          className="max-h-32 min-h-11 resize-none rounded-2xl py-2.5 disabled:cursor-not-allowed disabled:opacity-60"
+          className="max-h-32 min-h-11 md:min-h-8 resize-none rounded-2xl py-2 disabled:cursor-not-allowed disabled:opacity-60"
         />
         <button
           type="submit"
@@ -350,7 +350,7 @@ export function ThreadView({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center gap-2 px-2 py-2 shadow-[0_8px_24px_-18px_rgba(20,24,36,0.2)] md:px-4">
+      <div className="flex items-center gap-2 px-2 py-2 shadow-[0_8px_24px_-18px_rgba(24,24,24,0.2)] md:px-4">
         <button type="button" onClick={onBack} aria-label={t("Back to conversations")} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink2 hover:bg-surface2 md:hidden">
           <ArrowLeft className="h-5 w-5" />
         </button>
@@ -381,7 +381,7 @@ export function ThreadView({
             stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
             if (stick.current) setUnseen(0);
           }}
-          className="h-full space-y-1.5 overflow-y-auto bg-surface2 p-3 md:p-4"
+          className="h-full space-y-1 overflow-y-auto bg-surface2 p-3 md:p-4"
         >
           {!loaded ? (
             <div className="space-y-3">
@@ -415,7 +415,7 @@ export function ThreadView({
           </p>
         )}
         {unseen > 0 && (
-          <button type="button" onClick={toBottom} className="absolute bottom-3 left-1/2 inline-flex min-h-11 -translate-x-1/2 items-center gap-1.5 rounded-2xl bg-[var(--accent)] text-[var(--on-accent)] shadow-[0_6px_16px_-6px_color-mix(in_srgb,var(--accent)_60%,transparent)] hover:brightness-105 px-4 text-xs font-semibold">
+          <button type="button" onClick={toBottom} className="absolute bottom-3 left-1/2 inline-flex min-h-11 md:min-h-8 -translate-x-1/2 items-center gap-1 rounded-2xl bg-[var(--accent)] text-[var(--on-accent)] shadow-[0_6px_16px_-6px_color-mix(in_srgb,var(--accent)_60%,transparent)] hover:brightness-105 px-4 text-xs font-semibold">
             <ArrowDown className="h-3.5 w-3.5" />
             {t("{n} new messages").replace("{n}", String(unseen))}
           </button>

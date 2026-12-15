@@ -167,13 +167,13 @@ export function SavedSend({ clientId, refreshKey, notify, onChanged }: { clientI
           {progress ? (
             <p className="tnum text-xs text-muted">{progress}. Keep this tab open.</p>
           ) : confirming ? (
-            <div className="space-y-3 rounded-xl border border-[var(--accent)]/40 p-3.5">
+            <div className="space-y-3 rounded-xl border border-[var(--accent)]/40 p-3">
               <p className="text-sm font-medium text-ink">Send {fmtNum(preview.bookings)} {test ? "test " : ""}event{preview.bookings === 1 ? "" : "s"} worth {fmtRp(preview.value)} to dataset {data.dest.dataset_id}?</p>
               <p className="text-xs text-muted">{test ? "Test mode: events appear only in Events Manager, Test events." : "Live: Meta will use them for reporting and optimisation. This cannot be undone from here."} Bookings already sent are skipped.</p>
               <div className="flex gap-2"><Btn tone="primary" icon="check" onClick={run}>Confirm</Btn><Btn tone="ghost" onClick={() => setConfirming(false)}>Cancel</Btn></div>
             </div>
           ) : (
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               <Btn tone="primary" disabled={!canSend} onClick={() => { setResult(null); setConfirming(true); }}>
                 {preview.bookings === 0 ? "Nothing to send" : test ? `Send ${preview.bookings} test event${preview.bookings === 1 ? "" : "s"}` : `Send ${preview.bookings} to Meta`}
               </Btn>
@@ -181,7 +181,7 @@ export function SavedSend({ clientId, refreshKey, notify, onChanged }: { clientI
               {test && !code.trim() && preview.bookings > 0 && <p className="text-xs text-muted">Add the test event code from Events Manager to send a test.</p>}
             </div>
           )}
-          {result && <Panel className="space-y-1 p-3.5 text-xs">{result.map((l, i) => <p key={i} className={l.startsWith("Stopped") ? "text-crit" : "text-ink"}>{l}</p>)}</Panel>}
+          {result && <Panel className="space-y-1 p-3 text-xs">{result.map((l, i) => <p key={i} className={l.startsWith("Stopped") ? "text-crit" : "text-ink"}>{l}</p>)}</Panel>}
         </Panel>
       )}
       <div className="flex justify-end"><Btn tone="ghost" onClick={() => { setTick((t) => t + 1); reload(); }}>Check again</Btn></div>

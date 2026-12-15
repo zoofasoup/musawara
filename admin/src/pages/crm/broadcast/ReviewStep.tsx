@@ -87,7 +87,7 @@ export function ReviewStep({ data, rules, names, people, skipped, setSkipped, te
               </div>
               <ul className="max-h-72 divide-y divide-border overflow-y-auto text-sm">
                 {list.slice(0, 200).map((p) => (
-                  <li key={p.id} className="flex items-center gap-2 py-1.5">
+                  <li key={p.id} className="flex items-center gap-2 py-1">
                     <button type="button" className="min-w-0 flex-1 text-left" onClick={() => { const i = active.findIndex((x) => x.id === p.id); if (i >= 0) setAt(i); }}>
                       <span className="block truncate text-ink">{p.name || "No name"}</span>
                       <span className="block text-xs text-muted tnum">{fmtPhone(p.phone)}</span>

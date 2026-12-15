@@ -18,16 +18,16 @@ export function AdCard({ ad, account }: { ad: ThreadAd; account: number | null }
   const trail = mine ? [mine.campaign, mine.adset].filter(Boolean).join(" › ") : "";
   const link = ad.source_url && /^https?:\/\//i.test(ad.source_url) ? ad.source_url : null;
   return (
-    <section aria-label={t("Ad this contact came from")} className="mx-auto flex max-w-md gap-3 rounded-2xl bg-surface p-2.5 shadow-[var(--shadow-soft)]">
+    <section aria-label={t("Ad this contact came from")} className="mx-auto flex max-w-md gap-3 rounded-2xl bg-surface p-2 shadow-[var(--shadow-soft)]">
       {picture ? (
         <img src={picture} alt="" className="h-20 w-20 shrink-0 rounded-xl object-cover" loading="lazy" referrerPolicy="no-referrer" />
       ) : (
         <span className="inline-flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-surface3 text-muted"><Megaphone className="h-6 w-6" aria-hidden /></span>
       )}
       <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted">
+        <p className="flex items-center gap-1 text-xs font-medium uppercase tracking-wide text-muted">
           <Megaphone className="h-3.5 w-3.5" aria-hidden />{t("Came from an ad")}
-          {mine?.status && <span className={`rounded-lg px-1.5 py-0.5 text-[11px] normal-case tracking-normal ${TONE[statusTone(mine.status)].soft}`}>{mine.status.toLowerCase()}</span>}
+          {mine?.status && <span className={`rounded-lg px-1 py-0.5 text-xs normal-case tracking-normal ${TONE[statusTone(mine.status)].soft}`}>{mine.status.toLowerCase()}</span>}
         </p>
         <p className="mt-0.5 truncate text-sm font-semibold text-ink">{title}</p>
         {trail && <p className="truncate text-xs text-ink2">{trail}</p>}

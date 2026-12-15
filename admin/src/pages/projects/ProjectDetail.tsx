@@ -178,7 +178,7 @@ export function ProjectDetail() {
   const action = (i: Item) => (
     <span className="flex items-center gap-1">
       {i.kind === "task" && !i.done && <Btn size="sm" onClick={() => void act(() => api(`/admin/tasks/${i.id}`, { method: "PUT", body: { status: "done" } }))}>Done</Btn>}
-      {i.kind === "card" && <Link to="/planning" className="inline-flex min-h-11 items-center px-2 text-xs text-ink2 underline">Open in Content Plan</Link>}
+      {i.kind === "card" && <Link to="/planning" className="inline-flex min-h-11 md:min-h-8 items-center px-2 text-xs text-ink2 underline">Open in Content Plan</Link>}
       <Btn tone="ghost" size="sm" onClick={() => void act(() => api(`/admin/plan/projects/${p.id}/unlink`, { body: { [i.kind === "card" ? "cards" : "tasks"]: [i.id] } }))}>Detach</Btn>
     </span>
   );
@@ -194,7 +194,7 @@ export function ProjectDetail() {
   return (
     <div className="space-y-4">
       {node}
-      <Link to="/projects" className="inline-flex min-h-11 items-center gap-1 text-sm text-ink2 hover:text-ink"><ArrowLeft className="h-4 w-4" />All projects</Link>
+      <Link to="/projects" className="inline-flex min-h-11 md:min-h-8 items-center gap-1 text-sm text-ink2 hover:text-ink"><ArrowLeft className="h-4 w-4" />All projects</Link>
       <PageHeader title={p.title} subtitle={`${p.client_name} · ${range(p)} · ${p.owner_name ?? "No person in charge"}`}
         actions={<>{user?.staff_role === "owner" && <Btn tone="ghost" onClick={() => setSheet("template")}>Save as template</Btn>}<Btn onClick={() => setSheet("edit")}>Edit</Btn><Btn onClick={() => setSheet("link")}>Attach existing</Btn><Btn tone="primary" icon="plus" onClick={() => setSheet("add")}>Add item</Btn></>} />
 

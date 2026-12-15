@@ -29,7 +29,7 @@ export function Setup({ clientId }: { clientId: number }) {
     {
       key: "meta", icon: "chart", label: "Meta ad accounts",
       ...(meta.error ? failed : !meta.data ? checking : ads ? { state: `${ads} linked`, tone: "good" } : { state: "Not linked", tone: "warn" }),
-      hint: "Spend, leads and results on Overview and Ads.", to: "/settings#accounts", action: "Settings",
+      hint: "Spend, leads and results on Overview and Ads.", to: "/settings/accounts", action: "Settings",
     },
     {
       key: "ig", icon: "camera", label: "Instagram",
@@ -49,7 +49,7 @@ export function Setup({ clientId }: { clientId: number }) {
   ];
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6">
       <PageHeader title="Setup" subtitle="What is connected for this client, and the onboarding checklist." />
       <section>
         <SectionTitle>Connections</SectionTitle>
@@ -62,7 +62,7 @@ export function Setup({ clientId }: { clientId: number }) {
                 <p className="text-xs text-muted">{t(r.hint)}</p>
               </div>
               <Pill tone={r.tone}>{r.state}</Pill>
-              {r.to && <Link to={r.to} className="inline-flex min-h-11 items-center text-xs font-medium text-ink2 underline underline-offset-2 hover:text-ink">{t(r.action!)}</Link>}
+              {r.to && <Link to={r.to} className="inline-flex min-h-11 md:min-h-8 items-center text-xs font-medium text-ink2 underline underline-offset-2 hover:text-ink">{t(r.action!)}</Link>}
             </li>
           ))}
         </RowList>

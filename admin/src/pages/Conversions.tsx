@@ -71,7 +71,7 @@ function downloadTemplate() {
 function FileGuide() {
   return (
     <details className="group mb-3 rounded-2xl border border-border bg-surface shadow-[var(--shadow-soft)]">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm font-medium text-ink">
+      <summary className="flex min-h-11 md:min-h-8 cursor-pointer list-none items-center gap-2 px-4 text-sm font-medium text-ink">
         <Icon name="info" className="h-4 w-4 text-ink2" />
         Isi file yang dibutuhkan
         <Icon name="chevronDown" className="ml-auto h-4 w-4 text-muted transition-transform group-open:rotate-180" />
@@ -314,15 +314,8 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
     return r.status === filter;
   });
 
-  const chip = (k: Filter, label: string, n: number) =>
-    n > 0 || k === "all" ? (
-      <button key={k} onClick={() => setFilter(k)} className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs lg:min-h-8 ${filter === k ? "border-ink bg-ink text-bg" : "border-border2 bg-surface text-ink2"}`}>
-        {label} <b className="font-medium">{n}</b>
-      </button>
-    ) : null;
-
   return (
-    <div className="max-w-4xl space-y-9 pb-24">
+    <div className="mx-auto max-w-4xl space-y-9 pb-24">
 
       <Step n={1} title={fixedId ? "What to do" : "Client and what to do"} hint="Dashboard only is the default. Sending to Meta is optional." done={ready}>
         <Panel className="space-y-3 p-4">
@@ -346,7 +339,7 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
               {!tokenOk && !conf.loading ? (
                 <Callout tone="warn" compact>No Meta token yet. Add it once in Settings, Meta connection. The same token is used here (it needs the ads_management permission).</Callout>
               ) : (
-                <p className="flex items-center gap-1.5 text-xs text-muted"><Icon name="key" className="h-3.5 w-3.5" /> Sends with the token from Settings, Meta connection (needs ads_management).</p>
+                <p className="flex items-center gap-1 text-xs text-muted"><Icon name="key" className="h-3.5 w-3.5" /> Sends with the token from Settings, Meta connection (needs ads_management).</p>
               )}
               <div className="grid gap-3 sm:grid-cols-2">
                 <FormField label="Dataset">
@@ -372,7 +365,7 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
               {test ? (
                 <Input value={testCode} onChange={(e) => setTestCode(e.target.value.trim())} placeholder="Test event code, e.g. TEST12345" aria-label="Test event code" className="sm:max-w-xs font-mono" />
               ) : (
-                <p className="flex items-center gap-1.5 text-xs text-warn"><Icon name="alert" className="h-4 w-4" /> Live: events count for ads reporting and optimisation.</p>
+                <p className="flex items-center gap-1 text-xs text-warn"><Icon name="alert" className="h-4 w-4" /> Live: events count for ads reporting and optimisation.</p>
               )}
               <div className="flex justify-end"><Btn icon={destSaved ? "check" : undefined} disabled={!/^\d{5,20}$/.test(datasetId) || !clientId || destSaved} onClick={saveDestination}>{destSaved ? "Saved as default" : "Save as default"}</Btn></div>
             </div>
@@ -397,9 +390,9 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
 
         {sheets.length > 1 && (
           <Panel className="mt-3 divide-y divide-border">
-            <p className="px-4 py-2.5 text-xs font-medium text-ink">Sheets to include</p>
+            <p className="px-4 py-2 text-xs font-medium text-ink">Sheets to include</p>
             {sheets.map((s) => (
-              <label key={s.name} className="flex min-h-11 cursor-pointer items-center gap-3 px-4 py-2 text-xs">
+              <label key={s.name} className="flex min-h-11 md:min-h-8 cursor-pointer items-center gap-3 px-4 py-2 text-xs">
                 <Checkbox checked={selected.has(s.name)} onCheckedChange={() => toggleSheet(s.name)} />
                 <span className="font-medium text-ink">{s.name}</span>
                 <span className="tnum text-muted">{s.body.length} rows</span>
@@ -442,17 +435,24 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
       {rows && (
         <Step n={4} title="Review before saving" hint={`${fmtNum(rows.length)} rows read from ${selectedList.length} sheet${selectedList.length === 1 ? "" : "s"}. Nothing is saved until you confirm.`} done={counts.new === 0 && counts.saved > 0}>
           <div className="space-y-3">
-            <div className="flex flex-wrap gap-2">
-              {chip("all", "All", rows.length)}
-              {chip("new", "New", counts.new)}
-              {chip("saved", "Already saved", counts.saved)}
-              {chip("dup_in_file", "Duplicate in file", counts.dup_in_file)}
-              {chip("invalid", "Invalid", counts.invalid)}
-              {mode === "meta" && chip("meta_send", "To send to Meta", counts.meta_send)}
-              {mode === "meta" && chip("meta_none", "Dashboard only", counts.meta_none)}
+            <div className="max-w-full overflow-x-auto">
+              <Segmented<Filter>
+                label="Show rows"
+                value={filter}
+                onChange={setFilter}
+                options={[
+                  { value: "all", label: "All", badge: rows.length },
+                  ...([["new", "New"], ["saved", "Already saved"], ["dup_in_file", "Duplicate in file"], ["invalid", "Invalid"]] as const)
+                    .filter(([k]) => counts[k] > 0)
+                    .map(([k, label]) => ({ value: k as Filter, label, badge: counts[k] })),
+                  ...(mode === "meta"
+                    ? ([["meta_send", "To send to Meta"], ["meta_none", "Dashboard only"]] as const).filter(([k]) => counts[k] > 0).map(([k, label]) => ({ value: k as Filter, label, badge: counts[k] }))
+                    : []),
+                ]}
+              />
             </div>
 
-            <Panel className="space-y-1.5 p-3.5 text-xs text-ink2">
+            <Panel className="space-y-1 p-3 text-xs text-ink2">
               <p><b className="text-ink">Dashboard:</b> {fmtNum(counts.new)} new sales worth {fmtRp(counts.newValue)} will be saved. {counts.saved > 0 && `${fmtNum(counts.saved)} are already there and are not counted twice.`}</p>
               {mode === "meta" ? (
                 <p><b className="text-ink">Meta:</b> {units.length} booking{units.length === 1 ? "" : "s"} ({fmtNum(counts.meta_send)} people, {fmtRp(sendValue)}) can be sent.
@@ -506,7 +506,7 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
           {progress ? (
             <Panel className="p-4">
               <div className="h-2 overflow-hidden rounded-full bg-surface3"><div className="h-full rounded-full bg-[var(--accent)] transition-[width]" style={{ width: `${Math.max(4, Math.round((progress.done / Math.max(1, progress.total)) * 100))}%` }} /></div>
-              <p className="tnum mt-1.5 text-xs text-muted">{progress.label}: {progress.done} of {progress.total}. Keep this tab open.</p>
+              <p className="tnum mt-1 text-xs text-muted">{progress.label}: {progress.done} of {progress.total}. Keep this tab open.</p>
             </Panel>
           ) : confirming ? (
             <Panel className="space-y-3 border-[var(--accent)]/40 p-4">
@@ -521,7 +521,7 @@ export function Conversions({ clientId: fixedId }: { clientId?: number } = {}) {
           )}
           {mode === "meta" && units.length > 0 && !tokenOk && <p className="mt-2 text-xs text-warn">Add the Meta token in Settings to send.</p>}
           {lastRun && (
-            <Panel className="mt-3 space-y-1 p-3.5 text-xs">
+            <Panel className="mt-3 space-y-1 p-3 text-xs">
               {lastRun.map((l, i) => <p key={i} className={l.startsWith("Stopped") ? "text-crit" : "text-ink"}>{l}</p>)}
             </Panel>
           )}

@@ -32,7 +32,7 @@ function Attachment({ file }: { file: File }) {
   if (image && url) return <img src={url} alt="" className="mb-1 max-h-56 w-full rounded-xl object-cover" />;
   const video = file.type.startsWith("video/");
   return (
-    <div className="mb-1 flex items-center gap-2 rounded-xl bg-surface/60 p-2.5 text-xs text-ink2">
+    <div className="mb-1 flex items-center gap-2 rounded-xl bg-surface/60 p-2 text-xs text-ink2">
       {video ? <Film className="h-5 w-5 shrink-0" aria-hidden /> : <FileText className="h-5 w-5 shrink-0" aria-hidden />}
       <span className="min-w-0 flex-1 truncate">{file.name}</span>
       <span className="shrink-0 text-muted">{(file.size / 1048576).toFixed(1)} MB</span>
@@ -52,10 +52,10 @@ export function WaPreview({ text, file, title, subtitle }: { text: string; file?
         </div>
       </div>
       <div className="min-h-40 bg-surface3 p-3">
-        <div className="ml-auto max-w-[88%] rounded-2xl rounded-tr-md bg-out p-1.5 shadow-sm">
+        <div className="ml-auto max-w-[88%] rounded-2xl rounded-tr-md bg-out p-1 shadow-sm">
           {file && <Attachment file={file} />}
-          {text ? <p className="whitespace-pre-wrap break-words px-1.5 pt-0.5 text-sm text-ink">{formatWa(text)}</p> : !file && <p className="px-1.5 pt-0.5 text-sm text-muted">The message appears here</p>}
-          <p className="flex items-center justify-end gap-1 px-1.5 pb-0.5 pt-1 text-[11px] text-ink2">{time}<CheckCheck className="h-3.5 w-3.5 text-chart-4" aria-hidden /></p>
+          {text ? <p className="whitespace-pre-wrap break-words px-1 pt-0.5 text-sm text-ink">{formatWa(text)}</p> : !file && <p className="px-1 pt-0.5 text-sm text-muted">The message appears here</p>}
+          <p className="flex items-center justify-end gap-1 px-1 pb-0.5 pt-1 text-xs text-ink2">{time}<CheckCheck className="h-3.5 w-3.5 text-chart-4" aria-hidden /></p>
         </div>
       </div>
     </div>

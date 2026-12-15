@@ -45,7 +45,7 @@ export function MessageComposer({ value, onChange, vars, maxLength = 4000, rows 
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-1.5" role="toolbar" aria-label="Message tools">
+      <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Message tools">
         <Picker label="Insert field" searchPlaceholder="Search fields…" multiple={false} items={items} value={[]} onChange={() => {}} align="start"
           onPicked={(i) => insert(i.value === SPIN ? "{Halo|Hai}" : `{${i.value}}`)}>
           <Braces className="h-4 w-4" aria-hidden />Insert field
@@ -65,7 +65,7 @@ export function MessageComposer({ value, onChange, vars, maxLength = 4000, rows 
           rows={rows}
           maxLength={maxLength}
           placeholder={placeholder ?? "{Halo|Hai} Kak {nama}, … (type { to insert a field)"}
-          className="min-h-[14rem] py-2.5 text-[15px] leading-relaxed"
+          className="min-h-[14rem] py-2 text-base leading-relaxed"
           onChange={(e) => { onChange(e.target.value); sync(e.target); setHi(0); }}
           onSelect={(e) => sync(e.currentTarget)}
           onClick={(e) => sync(e.currentTarget)}
@@ -81,7 +81,7 @@ export function MessageComposer({ value, onChange, vars, maxLength = 4000, rows 
           <ul role="listbox" aria-label="Fields" className="absolute left-2 right-2 top-full z-20 mt-1 max-h-56 overflow-y-auto rounded-2xl bg-surface p-1 shadow-[var(--shadow-panel)]">
             {suggestions.map((v, i) => (
               <li key={v.token} role="option" aria-selected={i === hi} onMouseDown={(e) => { e.preventDefault(); accept(v); }} onMouseEnter={() => setHi(i)}
-                className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3 py-1.5 text-sm md:min-h-9 ${i === hi ? "bg-surface2" : ""}`}>
+                className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3 py-1 text-sm md:min-h-9 ${i === hi ? "bg-surface2" : ""}`}>
                 <span className="font-medium text-ink">{`{${v.token}}`}</span>
                 <span className="min-w-0 flex-1 truncate text-xs text-muted">{v.hint}</span>
               </li>

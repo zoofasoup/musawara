@@ -22,7 +22,7 @@ export function Funnel({ call, version }: { call: <T = any>(m: string, s: string
       </div>
       <Bento className="p-4">
         <h3 className="mb-3 text-sm font-semibold text-ink">Cards that reached each stage</h3>
-        <ul className="space-y-2.5">
+        <ul className="space-y-2">
           {r.stages.map((s, i) => {
             const prev = i > 0 ? r.stages[i - 1].reached : 0;
             return (

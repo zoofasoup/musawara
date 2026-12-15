@@ -131,7 +131,7 @@ function History({ clientId, refreshKey }: { clientId: number; refreshKey: numbe
   return (
     <Panel className="divide-y divide-border">
       {mine.map((b) => (
-        <div key={b.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-3.5 text-xs">
+        <div key={b.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-3 text-xs">
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-ink">
               <span className="truncate">{b.filename || `Batch #${b.id}`}</span>

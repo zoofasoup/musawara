@@ -5,7 +5,7 @@ import { fmtNum } from "../../../lib/format";
 
 export function StepBar({ count, unit = "people", detail, note, onBack, primary }: { count: number; unit?: string; detail?: string; note?: ReactNode; onBack?: () => void; primary: ReactNode }) {
   return (
-    <div className="sticky bottom-0 z-10 -mx-1 mt-2 rounded-2xl bg-surface/95 p-3 shadow-[0_-8px_24px_-12px_rgba(20,24,36,0.22)] backdrop-blur pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <div className="sticky bottom-0 z-10 -mx-1 mt-2 rounded-2xl bg-surface/95 p-3 shadow-[0_-8px_24px_-12px_rgba(24,24,24,0.22)] backdrop-blur pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="min-w-0 flex-1 basis-40" aria-live="polite">
           <p className="flex items-baseline gap-2">

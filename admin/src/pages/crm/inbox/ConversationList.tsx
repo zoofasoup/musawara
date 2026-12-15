@@ -103,7 +103,7 @@ export function ConversationList({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="space-y-2 p-3 shadow-[0_8px_24px_-20px_rgba(20,24,36,0.25)]">
+      <div className="space-y-2 p-3 shadow-[0_8px_24px_-20px_rgba(24,24,24,0.25)]">
         <div className="flex gap-2">
           <label className="relative min-w-0 flex-1">
             <span className="sr-only">{t("Search conversations")}</span>
@@ -154,7 +154,7 @@ export function ConversationList({
               aria-label={t("Phone number")}
              
             />
-            <button type="submit" disabled={!newChat.trim()} className="press min-h-11 shrink-0 rounded-2xl bg-[var(--accent)] text-[var(--on-accent)] shadow-[0_6px_16px_-6px_color-mix(in_srgb,var(--accent)_60%,transparent)] hover:brightness-105 px-4 text-xs font-semibold disabled:opacity-50">
+            <button type="submit" disabled={!newChat.trim()} className="press min-h-11 md:min-h-8 shrink-0 rounded-2xl bg-[var(--accent)] text-[var(--on-accent)] shadow-[0_6px_16px_-6px_color-mix(in_srgb,var(--accent)_60%,transparent)] hover:brightness-105 px-4 text-xs font-semibold disabled:opacity-50">
               {t("Open")}
             </button>
           </form>
@@ -198,7 +198,7 @@ export function ConversationList({
         ) : !list.length ? (
           <div className="p-6 text-center text-xs text-muted">
             {t("No conversation matches.")}{" "}
-            <button type="button" className="min-h-11 font-medium text-musawara-ink underline" onClick={() => setFilters({ q: "", tag: "", status: "all" })}>
+            <button type="button" className="min-h-11 md:min-h-8 font-medium text-musawara-ink underline" onClick={() => setFilters({ q: "", tag: "", status: "all" })}>
               {t("Clear filters")}
             </button>
           </div>
@@ -210,7 +210,7 @@ export function ConversationList({
                   type="button"
                   onClick={() => onOpen(c.phone)}
                   aria-current={c.phone === activePhone ? "true" : undefined}
-                  className={`flex min-h-14 w-full items-start gap-3 border-b border-border/60 px-3 py-2.5 text-left hover:bg-surface2/70 ${c.phone === activePhone ? "bg-[color-mix(in_srgb,var(--accent)_8%,white)]" : ""}`}
+                  className={`flex min-h-14 w-full items-start gap-3 border-b border-border/60 px-3 py-2 text-left hover:bg-surface2/70 ${c.phone === activePhone ? "bg-[color-mix(in_srgb,var(--accent)_8%,var(--color-surface))]" : ""}`}
                 >
                   <Avatar phone={c.phone} name={c.name} size={40} />
                   <span className="block min-w-0 flex-1">
@@ -225,7 +225,7 @@ export function ConversationList({
                       {c.body || t(mediaLabel(c.media_type))}
                     </span>
                     {c.unread > 0 && (
-                      <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-medium text-primary-foreground" aria-label={`${c.unread} ${t("unread")}`}>
+                      <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1 text-xs font-medium text-primary-foreground" aria-label={`${c.unread} ${t("unread")}`}>
                         {c.unread}
                       </span>
                     )}

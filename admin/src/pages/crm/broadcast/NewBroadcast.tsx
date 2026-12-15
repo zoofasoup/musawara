@@ -135,7 +135,7 @@ export function NewBroadcast({ initialIds, ready, notify, onCancel, onCreated }:
       <PageHeader title="New broadcast" />
       <ol className="flex flex-wrap gap-2 text-xs" aria-label="Steps">
         {STEPS.map((s, i) => (
-          <li key={s} aria-current={i === step ? "step" : undefined} className={`inline-flex min-h-8 items-center rounded-full px-3 ${i === step ? "bg-[color-mix(in_srgb,var(--accent)_12%,white)] font-medium text-musawara-ink" : i < step ? TONE.good.soft : TONE.neutral.soft}`}>
+          <li key={s} aria-current={i === step ? "step" : undefined} className={`inline-flex min-h-8 items-center rounded-full px-3 ${i === step ? "bg-[color-mix(in_srgb,var(--accent)_12%,var(--color-surface))] font-medium text-musawara-ink" : i < step ? TONE.good.soft : TONE.neutral.soft}`}>
             {i + 1}. {s}
           </li>
         ))}

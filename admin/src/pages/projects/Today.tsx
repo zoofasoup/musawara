@@ -1,9 +1,10 @@
 // My tasks: everything waiting on this person, in one list (audit 2026-12-12, PR 9; owner decision #8: the content follows the role).
-// "Waiting on you" first (approvals the client sent back, open ad alerts), then by date: late, today, the next seven days, mixing
+// "Waiting on you" first (approvals the client sent back), then by date: late, today, the next seven days, mixing
 // content cards and team tasks (content roles, /plan/today) with CRM follow-ups (CRM roles, /my-work). A role sees only the parts
 // it can act on; Owners see all of them and can widen to everyone's.
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import type { IconName } from "../../components/icons";
 import { Segmented } from "../../components/Segmented";
 import { PageHeader } from "../../components/PageHeader";
 import { CardSkeleton, ErrorState, SectionTitle } from "../../components/ui";
@@ -21,9 +22,8 @@ import { TasksNav } from "../../components/TasksNav";
 type TodayItem = Item & { project_title: string | null; client_name: string };
 type Revision = { id: number; client_id: number; client_name: string; title: string; version: number; updated_at: string; created_by_name: string | null };
 type FollowUp = { id: number; wa_account_id: number; phone: string; title: string; due_date: string; assignee_name: string | null; overdue: boolean };
-type AlertCount = { client_id: number; client_name: string; open: number };
 type Mention = { id: number; title: string; client_name: string | null; by_name: string | null; project_id: number | null; task_id: number | null };
-type MyWork = { today: string; mentions?: Mention[]; revisions?: Revision[]; followups?: FollowUp[]; followups_error?: boolean; alerts?: AlertCount[] };
+type MyWork = { today: string; mentions?: Mention[]; revisions?: Revision[]; followups?: FollowUp[]; followups_error?: boolean };
 
 // A dated row of either kind, so cards, tasks and follow-ups sort into the same Late / Today / This week groups.
 type Dated = { key: string; date: string; overdue: boolean; row: ReactNode };
@@ -55,7 +55,7 @@ export function Today() {
     const next = at >= 0 ? STEPS[at + 1] : undefined;
     return next
       ? <Btn size="sm" onClick={() => void act(() => api(`/admin/plan/cards/${i.id}`, { method: "PATCH", body: { progress: next } }), plan.reload)}>Move to {next}</Btn>
-      : <Link to={`/planning?card=${i.id}`} className="inline-flex min-h-11 items-center px-2 text-xs text-ink2 underline">{t("Open card")}</Link>;
+      : <Link to={`/planning?card=${i.id}`} className="inline-flex min-h-11 md:min-h-8 items-center px-2 text-xs text-ink2 underline">{t("Open card")}</Link>;
   };
   const openChat = (f: FollowUp) => { setAccountId(f.wa_account_id); nav(`/crm/inbox?c=${encodeURIComponent(f.phone)}`); };
 
@@ -70,8 +70,8 @@ export function Today() {
         <li key={`fu-${f.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 p-3">
           <div className="min-w-0 flex-1 basis-48">
             <p className="truncate text-sm font-medium text-ink">{f.title}</p>
-            <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
-              <Pill tone="neutral">{t("Follow-up")}</Pill>
+            <p className="flex flex-wrap items-center gap-1 text-xs text-muted">
+              <Pill tone="neutral" icon="mail">{t("Follow-up")}</Pill>
               <span className="tnum">+{f.phone}</span>
               <span className={f.overdue ? "font-semibold text-crit" : ""}>{f.overdue ? t("Late, ") : ""}{shortDay(f.due_date)}</span>
               {who === "all" && <span>{f.assignee_name ?? t("No owner")}</span>}
@@ -89,12 +89,12 @@ export function Today() {
       <li key={`men-${m.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 p-3">
         <div className="min-w-0 flex-1 basis-48">
           <p className="truncate text-sm font-medium text-ink">{m.title}</p>
-          <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+          <p className="flex flex-wrap items-center gap-1 text-xs text-muted">
             <Pill tone="accent">{m.by_name ?? t("Someone")} {t("mentioned you in")}</Pill>
             {m.client_name && <span>{m.client_name}</span>}
           </p>
         </div>
-        <Link to={m.project_id ? `/projects/${m.project_id}` : "/board"} onClick={() => void api("/admin/my-work/mentions/seen", { body: { ids: [m.id] } })} className="inline-flex min-h-11 items-center px-2 text-xs text-ink2 underline">{t("Open page")}</Link>
+        <Link to={m.project_id ? `/projects/${m.project_id}` : "/board"} onClick={() => void api("/admin/my-work/mentions/seen", { body: { ids: [m.id] } })} className="inline-flex min-h-11 md:min-h-8 items-center px-2 text-xs text-ink2 underline">{t("Open page")}</Link>
         <Btn tone="ghost" size="sm" onClick={() => void act(() => api("/admin/my-work/mentions/seen", { body: { ids: [m.id] } }), work.reload)}>{t("Dismiss")}</Btn>
       </li>
     )),
@@ -102,31 +102,20 @@ export function Today() {
       <li key={`rev-${r.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 p-3">
         <div className="min-w-0 flex-1 basis-48">
           <p className="truncate text-sm font-medium text-ink">{r.title}</p>
-          <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+          <p className="flex flex-wrap items-center gap-1 text-xs text-muted">
             <Pill tone="warn">{t("Changes requested")}</Pill>
             <span>{r.client_name}</span>
             {who === "all" && r.created_by_name && <span>{r.created_by_name}</span>}
           </p>
         </div>
-        <Link to={`/c/${r.client_id}/approvals?req=${r.id}`} className="inline-flex min-h-11 items-center px-2 text-xs text-ink2 underline">{t("Open approval")}</Link>
-      </li>
-    )),
-    ...(work.data?.alerts ?? []).map((a) => (
-      <li key={`al-${a.client_id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 p-3">
-        <div className="min-w-0 flex-1 basis-48">
-          <p className="truncate text-sm font-medium text-ink">{a.client_name}</p>
-          <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
-            <Pill tone="crit">{a.open} {t(a.open === 1 ? "open alert" : "open alerts")}</Pill>
-          </p>
-        </div>
-        <Link to={`/c/${a.client_id}/creatives#needs-action`} className="inline-flex min-h-11 items-center px-2 text-xs text-ink2 underline">{t("See alerts")}</Link>
+        <Link to={`/c/${r.client_id}/approvals?req=${r.id}`} className="inline-flex min-h-11 md:min-h-8 items-center px-2 text-xs text-ink2 underline">{t("Open approval")}</Link>
       </li>
     )),
   ];
 
-  const group = (title: string, list: Dated[]) => list.length > 0 && (
+  const group = (title: string, list: Dated[], icon: IconName, tone?: "crit") => list.length > 0 && (
     <section>
-      <SectionTitle right={<span className="tnum text-xs text-muted">{list.length}</span>}>{title}</SectionTitle>
+      <SectionTitle icon={icon} tone={tone} right={<span className="tnum text-xs text-muted">{list.length}</span>}>{title}</SectionTitle>
       <RowList>{list.map((d) => d.row)}</RowList>
     </section>
   );
@@ -145,13 +134,13 @@ export function Today() {
         <>
           {waiting.length > 0 && (
             <section>
-              <SectionTitle right={<span className="tnum text-xs text-muted">{waiting.length}</span>}>Waiting on you</SectionTitle>
+              <SectionTitle icon="alert" tone="warn" right={<span className="tnum text-xs text-muted">{waiting.length}</span>}>Waiting on you</SectionTitle>
               <RowList>{waiting}</RowList>
             </section>
           )}
-          {group("Late", dated.filter((d) => d.overdue))}
-          {group("Today", dated.filter((d) => !d.overdue && d.date === today))}
-          {group("This week", dated.filter((d) => !d.overdue && d.date !== today))}
+          {group("Late", dated.filter((d) => d.overdue), "clock", "crit")}
+          {group("Today", dated.filter((d) => !d.overdue && d.date === today), "checkCircle")}
+          {group("This week", dated.filter((d) => !d.overdue && d.date !== today), "board")}
         </>
       )}
     </div>

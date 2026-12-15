@@ -19,7 +19,7 @@ export function ContactTasks({ phone, today, notify }: { phone: string; today: s
 
   return (
     <section>
-      <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">{t("Follow-ups")}</h3>
+      <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">{t("Follow-ups")}</h3>
       {tasks && tasks.length > 0 && (
         <ul className="mb-2 space-y-1">
           {tasks.map((task) => (

@@ -34,7 +34,7 @@ function Stages({ stages, leads, call, done, notify }: { stages: Stage[]; leads:
       <p className="text-xs text-muted">Cards move left to right. "Won" and "Lost" stages close a deal: they are not counted as open value.</p>
       <ul className="space-y-2">
         {stages.map((s, i) => (
-          <li key={s.id} className="rounded-2xl bg-surface p-2.5 shadow-[var(--shadow-soft)]">
+          <li key={s.id} className="rounded-2xl bg-surface p-2 shadow-[var(--shadow-soft)]">
             <div className="flex items-center gap-2">
               <span className={`h-6 w-1.5 shrink-0 rounded-full ${STAGE_BAR[s.color]}`} aria-hidden />
               <Input aria-label={`Name of stage ${s.name}`} defaultValue={s.name} maxLength={40} className="min-w-0 flex-1"
@@ -46,7 +46,7 @@ function Stages({ stages, leads, call, done, notify }: { stages: Stage[]; leads:
                 if (cards > 0) { setRemoving({ stage: s, cards }); setTarget(""); } else void run(() => call("DELETE", `/stages/${s.id}`));
               }}><Trash2 className="h-4 w-4 text-crit" /></Btn>
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-2 pl-3.5">
+            <div className="mt-2 flex flex-wrap items-center gap-2 pl-3">
               <NativeSelect size="sm" aria-label="Colour" value={s.color} onChange={(e) => run(() => call("PATCH", `/stages/${s.id}`, { color: e.target.value }))}>
                 {STAGE_COLORS.map((c) => <option key={c} value={c}>{c[0].toUpperCase() + c.slice(1)}</option>)}
               </NativeSelect>
@@ -116,7 +116,7 @@ function Fields({ fields, call, done, notify }: { fields: FieldDef[]; call: Call
       <Presets call={call} done={done} notify={notify} />
       <ul className="space-y-2">
         {fields.map((f, i) => (
-          <li key={f.id} className="rounded-2xl bg-surface p-2.5 shadow-[var(--shadow-soft)]">
+          <li key={f.id} className="rounded-2xl bg-surface p-2 shadow-[var(--shadow-soft)]">
             <div className="flex items-center gap-2">
               <Input aria-label={`Name of field ${f.label}`} defaultValue={f.label} maxLength={40} className="min-w-0 flex-1"
                 onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== f.label) void run(() => call("PATCH", `/fields/${f.id}`, { label: v })); else e.target.value = f.label; }} />
@@ -125,7 +125,7 @@ function Fields({ fields, call, done, notify }: { fields: FieldDef[]; call: Call
               <Btn tone="ghost" size="sm" aria-label="Move down" disabled={i === fields.length - 1} onClick={() => run(() => call("POST", "/fields/reorder", { ids: move(fields, f.id, 1) }))}><ArrowDown className="h-4 w-4" /></Btn>
               <Btn tone="ghost" size="sm" aria-label={`Remove field ${f.label}`} onClick={() => { if (window.confirm(`Remove "${f.label}" and everything saved in it?`)) void run(() => call("DELETE", `/fields/${f.id}`)); }}><Trash2 className="h-4 w-4 text-crit" /></Btn>
             </div>
-            <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-2 pl-0.5 text-xs text-ink2">
+            <label className="mt-2 flex min-h-11 md:min-h-8 cursor-pointer items-center gap-2 pl-0.5 text-xs text-ink2">
               <Checkbox checked={f.required} onCheckedChange={(on) => void run(() => call("PATCH", `/fields/${f.id}`, { required: on === true }))} aria-label={`${f.label} is required to mark as won`} />
               Required before a card can be marked as won
             </label>

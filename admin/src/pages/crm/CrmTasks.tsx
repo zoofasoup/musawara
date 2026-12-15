@@ -40,7 +40,7 @@ export function CrmTasks() {
     ["No date", tasks.filter((t) => !t.due_date)],
   ];
   const row = (task: Task, finished = false) => (
-    <li key={task.id} className="flex items-center gap-3 px-3 py-2.5">
+    <li key={task.id} className="flex items-center gap-3 px-3 py-2">
       <Checkbox aria-label={`${t(finished ? "Reopen" : "Done")}: ${task.title}`} checked={finished} onCheckedChange={() => act(() => call("PATCH", `/${task.id}`, { done: !finished }))} />
       <div className="min-w-0 flex-1">
         <p className={`truncate text-sm ${finished ? "text-muted line-through" : "text-ink"}`}>{task.title}</p>
@@ -72,7 +72,7 @@ export function CrmTasks() {
       {tasks.length === 0 && <Empty icon="checkCircle" title="Nothing to follow up" hint="Add a follow-up above, or from a contact's card on the pipeline." />}
       {groups.filter(([, list]) => list.length).map(([label, list]) => (
         <section key={label}>
-          <h2 className={`mb-1.5 px-1 text-xs font-semibold uppercase tracking-wide ${label === "Overdue" ? "text-crit" : "text-muted"}`}>{t(label)} · {list.length}</h2>
+          <h2 className={`mb-1 px-1 text-xs font-semibold uppercase tracking-wide ${label === "Overdue" ? "text-crit" : "text-muted"}`}>{t(label)} · {list.length}</h2>
           <Panel className="divide-y divide-border">{list.map((t) => row(t))}</Panel>
         </section>
       ))}

@@ -43,7 +43,10 @@ const STATUS: Record<Status, { label: string; tone: Tone }> = {
   changes_requested: { label: "Changes requested", tone: "crit" },
 };
 const ACTION: Record<string, string> = { submitted: "Submitted", resubmitted: "Resubmitted", approved: "Approved", changes_requested: "Requested changes" };
+import { Icon, type IconName } from "../components/icons";
 const FILTERS: Array<[string, string]> = [["", "All"], ["pending", "Waiting"], ["changes_requested", "Changes requested"], ["approved", "Approved"]];
+const FILTER_ICON: Record<string, IconName> = { pending: "clock", changes_requested: "refresh", approved: "checkCircle" };
+const filterOptions = () => FILTERS.map(([k, label]) => ({ value: k, label, icon: FILTER_ICON[k] ? <Icon name={FILTER_ICON[k]} className="h-4 w-4" /> : undefined }));
 
 const denied = (m?: string) => !!m && /forbidden|unauthori/i.test(m);
 function Denied() {
@@ -55,7 +58,7 @@ function AssetLinks({ assets }: { assets: LinkedAsset[] }) {
     <ul className="mt-2 space-y-1">
       {assets.map((a) => (
         <li key={a.id}>
-          <a href={a.drive_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 max-w-full flex-wrap items-center gap-x-1.5 text-[13px] font-medium text-musawara-ink hover:underline">
+          <a href={a.drive_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 max-w-full flex-wrap items-center gap-x-1 text-sm font-medium text-musawara-ink hover:underline">
             <span className="min-w-0 break-words">{a.title}</span>
             <span className="whitespace-nowrap text-xs font-normal text-muted">({a.kind}) · opens in Google Drive</span>
           </a>
@@ -158,7 +161,7 @@ function NewRequestSheet({ clientId, onClose, onDone, prefill }: { clientId: num
             <ul className="mt-1 max-h-56 space-y-0.5 overflow-y-auto rounded-xl border border-border2 p-1">
               {list.map((a) => (
                 <li key={a.id}>
-                  <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm text-ink hover:bg-surface2">
+                  <label className="flex min-h-11 md:min-h-8 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm text-ink hover:bg-surface2">
                     <Checkbox checked={picked.includes(a.id)} onCheckedChange={(on) => setPicked(on ? [...picked, a.id] : picked.filter((x) => x !== a.id))} />
                     <span className="min-w-0 truncate">{a.title}</span>
                     <span className="ml-auto shrink-0 text-xs text-muted">{a.kind}</span>
@@ -241,7 +244,7 @@ function RequestCard({ clientId, req, team, focused, onChanged, notify }: { clie
         <div className="mt-3"><Btn tone="primary" icon="refresh" onClick={() => setResubmitting(true)}>Resubmit</Btn></div>
       )}
 
-      <button type="button" onClick={() => setShowHistory((v) => !v)} className="mt-3 inline-flex min-h-11 items-center text-xs font-medium text-ink2 hover:text-ink" aria-expanded={showHistory}>
+      <button type="button" onClick={() => setShowHistory((v) => !v)} className="mt-3 inline-flex min-h-11 md:min-h-8 items-center text-xs font-medium text-ink2 hover:text-ink" aria-expanded={showHistory}>
         {showHistory ? "Hide history" : "Show history"}
       </button>
       {showHistory && <History clientId={clientId} id={req.id} />}
@@ -275,14 +278,14 @@ export function Approvals({ clientId }: { clientId: number }) {
         subtitle={team ? <Link to={`/c/${clientId}`} className="hover:text-ink hover:underline">{meta.data?.client.name ?? "Client"}</Link> : "Waiting for your approval"}
         actions={team && (
           <>
-            <Link to={`/c/${clientId}/brand?tab=files`} className="inline-flex min-h-11 items-center rounded-xl px-2.5 text-xs font-medium text-ink2 hover:bg-surface hover:text-ink">Asset library</Link>
+            <Link to={`/c/${clientId}/brand?tab=files`} className="inline-flex min-h-11 md:min-h-8 items-center rounded-xl px-2 text-xs font-medium text-ink2 hover:bg-surface hover:text-ink">Asset library</Link>
             <Btn tone="primary" icon="plus" onClick={() => setCreating(true)}>New request</Btn>
           </>
         )}
       />
 
       <div className="-mx-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
-        <Segmented label="Filter by status" value={status} onChange={setStatus} options={FILTERS.map(([k, label]) => ({ value: k, label }))} />
+        <Segmented label="Filter by status" value={status} onChange={setStatus} options={filterOptions()} />
       </div>
 
       {list.loading && !list.data ? (
@@ -324,7 +327,7 @@ export function TeamApprovals() {
         }
       />
       <div className="-mx-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
-        <Segmented label="Filter by status" value={status} onChange={setStatus} options={FILTERS.map(([k, label]) => ({ value: k, label }))} />
+        <Segmented label="Filter by status" value={status} onChange={setStatus} options={filterOptions()} />
       </div>
       {list.loading && !list.data ? (
         <div className="space-y-3"><CardSkeleton /><CardSkeleton /></div>

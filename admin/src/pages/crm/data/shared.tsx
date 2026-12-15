@@ -166,7 +166,7 @@ export function GatewayError({ error, onRetry }: { error: unknown; onRetry?: () 
 export { FormField as Field } from "../../../components/FormField";
 
 export function TagChip({ children }: { children: ReactNode }) {
-  return <span className="inline-flex items-center rounded-md bg-surface3 px-1.5 py-0.5 text-xs text-ink2">{children}</span>;
+  return <span className="inline-flex items-center rounded-md bg-surface3 px-1 py-0.5 text-xs text-ink2">{children}</span>;
 }
 
 export function useDebounced<T>(value: T, ms = 250): T {

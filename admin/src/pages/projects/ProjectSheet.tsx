@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Callout } from "../../components/Callout";
+import { FormField, FormGrid } from "../../components/FormField";
 import { Btn, ConfirmBtn, Sheet } from "../../components/kit";
 import { useClientScope } from "../../context/ClientScope";
 import { api, useApi } from "../../lib/api";
@@ -42,46 +43,52 @@ export function ProjectSheet({ project, onClose, onSaved, onDeleted }: { project
     }
   }
 
-  const label = "space-y-1 text-xs font-medium text-ink2";
   return (
     <Sheet title={project ? "Edit project" : "New project"} onClose={onClose}>
-      <form onSubmit={save} className="space-y-3">
+      <form onSubmit={save} className="space-y-4">
+        <h2 className="text-base font-semibold text-ink">{project ? "Edit project" : "New project"}</h2>
         {!project && (
-          <div className={label}>Brand
+          <FormField label="Brand">
             <NativeSelect required aria-label="Brand" className="w-full" value={f.client_id} onChange={(e) => setF({ ...f, client_id: e.target.value })}>
               <option value="">Pick a brand</option>
               {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </NativeSelect>
-          </div>
+          </FormField>
         )}
         {!project && (templates.data?.templates.length ?? 0) > 0 && (
-          <div className={label}>Start from
+          <FormField label="Start from">
             <NativeSelect aria-label="Start from" className="w-full" value={template} onChange={(e) => setTemplate(e.target.value)}>
               <option value="">Empty project</option>
               {templates.data!.templates.map((x) => <option key={x.id} value={x.id}>{x.title} ({x.task_count} tasks)</option>)}
             </NativeSelect>
-          </div>
+          </FormField>
         )}
-        <div className={label}>Project name<Input required aria-label="Project name" maxLength={120} placeholder="Musafar Overseas" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
-        <div className="grid grid-cols-2 gap-2">
-          <div className={label}>Starts<Input required type="date" aria-label="Start date" value={f.start_date} onChange={(e) => setF({ ...f, start_date: e.target.value })} /></div>
-          <div className={label}>Ends<Input required={!template} type="date" aria-label="End date" min={f.start_date || undefined} value={f.end_date} onChange={(e) => setF({ ...f, end_date: e.target.value })} /></div>
-        </div>
-        <div className={label}>Person in charge
+        <FormField label="Project name">
+          <Input required aria-label="Project name" maxLength={120} placeholder="Musafar Overseas" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} />
+        </FormField>
+        <FormGrid>
+          <FormField label="Starts">
+            <Input required type="date" className="w-full" aria-label="Start date" value={f.start_date} onChange={(e) => setF({ ...f, start_date: e.target.value })} />
+          </FormField>
+          <FormField label="Ends">
+            <Input required={!template} type="date" className="w-full" aria-label="End date" min={f.start_date || undefined} value={f.end_date} onChange={(e) => setF({ ...f, end_date: e.target.value })} />
+          </FormField>
+        </FormGrid>
+        <FormField label="Person in charge">
           <NativeSelect aria-label="Person in charge" className="w-full" value={f.owner} onChange={(e) => setF({ ...f, owner: e.target.value })}>
             <option value="">Nobody yet</option>
             {options.data?.owners.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
           </NativeSelect>
-        </div>
+        </FormField>
         {project && (
-          <div className={label}>Status
+          <FormField label="Status">
             <NativeSelect aria-label="Status" className="w-full" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value as typeof f.status })}>
               <option value="">Worked out from the items</option>
               <option value="paused">Paused</option>
               <option value="done">Done</option>
               <option value="cancelled">Cancelled</option>
             </NativeSelect>
-          </div>
+          </FormField>
         )}
         {error && <Callout tone="crit" compact>{error}</Callout>}
         <div className="flex flex-wrap items-center gap-2">

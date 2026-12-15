@@ -102,11 +102,11 @@ export function CrmPipeline() {
               <button type="button" onClick={() => setOpenPhone(l.phone)} className="block w-full rounded-2xl bg-surface p-3 text-left shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-panel)]">
                 <span className="block truncate text-sm font-medium text-ink">{c?.name || fmtPhone(l.phone)}</span>
                 {c?.name && <span className="block truncate text-xs text-muted">{fmtPhone(l.phone)}</span>}
-                {l.value_idr != null && <span className="mt-1.5 block text-sm font-semibold text-ink">{fmtRp(l.value_idr)}</span>}
-                <span className="mt-1.5 flex flex-wrap items-center gap-1">
+                {l.value_idr != null && <span className="mt-1 block text-sm font-semibold text-ink">{fmtRp(l.value_idr)}</span>}
+                <span className="mt-1 flex flex-wrap items-center gap-1">
                   {(c?.tags ?? []).slice(0, 2).map((tag) => <TagChip key={tag}>{tag}</TagChip>)}
-                  <span className="text-[11px] text-muted">{daysIn(l.stage_changed_at)} {t("d in stage")}</span>
-                  {l.owner_user_id != null && <span className="text-[11px] text-ink2" title={t("Owner")}>· {data.owners.find((o) => o.id === l.owner_user_id)?.name.split(" ")[0] ?? "?"}</span>}
+                  <span className="text-xs text-muted">{daysIn(l.stage_changed_at)} {t("d in stage")}</span>
+                  {l.owner_user_id != null && <span className="text-xs text-ink2" title={t("Owner")}>· {data.owners.find((o) => o.id === l.owner_user_id)?.name.split(" ")[0] ?? "?"}</span>}
                   {late && <Pill tone="crit" size="sm" dot={false}>Overdue</Pill>}
                 </span>
               </button>

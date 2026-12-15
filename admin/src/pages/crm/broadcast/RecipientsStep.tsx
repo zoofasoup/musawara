@@ -46,7 +46,7 @@ export function RecipientsStep({ data, rules, setRules, numbers, setNumbers, ext
 
       <div className="px-1">
         {showNumbers ? (
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <label htmlFor="extra-numbers" className="text-xs font-medium text-ink2">Numbers typed by hand (one per line, or "number, name")</label>
             <Textarea id="extra-numbers" value={numbers} onChange={(e) => setNumbers(e.target.value)} rows={3} className="py-2" placeholder={"081234567890, Budi\n6285711112222"} />
             {invalid.length > 0 && <p className="text-xs text-warn">{fmtNum(invalid.length)} lines are not valid numbers and will be skipped.</p>}

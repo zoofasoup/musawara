@@ -129,7 +129,7 @@ function TypedSpend({ client }: { client: { id: number; name: string } }) {
         ) : entries.data?.entries.length ? (
           <RowList>
             {entries.data.entries.map((e) => (
-              <li key={e.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+              <li key={e.id} className="flex items-center gap-3 px-4 py-2 text-sm">
                 <span className="min-w-0 flex-1">
                   <span className="tnum block text-ink">{fmtRp(e.amount)} · {label(e.source)} · {e.category === "fee" ? "fees" : "ads"}</span>
                   <span className="block truncate text-xs text-muted">{fmtDayFull(e.date)}{e.note ? ` · ${e.note}` : ""}</span>

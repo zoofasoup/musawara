@@ -41,7 +41,7 @@ function AccessFields({ role, setRole, ids, setIds, clients }: { role: StaffRole
           <legend className="px-1 text-xs font-medium text-muted">Which clients can they see?</legend>
           <div className="grid gap-0.5 sm:grid-cols-2">
             {clients.map((c) => (
-              <label key={c.id} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm text-ink hover:bg-surface2">
+              <label key={c.id} className="flex min-h-11 md:min-h-8 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm text-ink hover:bg-surface2">
                 <Checkbox checked={ids.includes(c.id)} onCheckedChange={(on) => setIds(on ? [...ids, c.id] : ids.filter((x) => x !== c.id))} />
                 <span className="min-w-0 truncate">{c.name}</span>
               </label>
@@ -126,31 +126,31 @@ export function TeamSection({ state, clients, notify }: { state: TeamState; clie
       }
     >
       {inviteUrl && (
-        <div className="mb-3 rounded-xl border border-good/30 bg-good/5 p-3.5">
-          <p className="mb-2 flex items-center gap-1.5 text-sm font-medium text-good">
+        <div className="mb-3 rounded-xl border border-good/30 bg-good/5 p-3">
+          <p className="mb-2 flex items-center gap-1 text-sm font-medium text-good">
             <Icon name="checkCircle" className="h-4 w-4" /> Invite ready. Send this link, it works once.
           </p>
           <div className="flex items-center gap-2 rounded-lg border border-good/20 bg-surface px-3">
-            <Input readOnly value={inviteUrl} aria-label="Invite link" onFocus={(e) => e.currentTarget.select()} className="min-h-11 min-w-0 flex-1 bg-transparent font-mono text-xs text-ink outline-none" />
+            <Input readOnly value={inviteUrl} aria-label="Invite link" onFocus={(e) => e.currentTarget.select()} className="min-h-11 md:min-h-8 min-w-0 flex-1 bg-transparent font-mono text-xs text-ink outline-none" />
             <CopyBtn text={inviteUrl} label="Copy link" />
           </div>
         </div>
       )}
 
       {resetUrl && (
-        <div className="mb-3 rounded-xl border border-good/30 bg-good/5 p-3.5">
-          <p className="mb-2 flex items-center gap-1.5 text-sm font-medium text-good">
+        <div className="mb-3 rounded-xl border border-good/30 bg-good/5 p-3">
+          <p className="mb-2 flex items-center gap-1 text-sm font-medium text-good">
             <Icon name="checkCircle" className="h-4 w-4" /> Password link for {resetUrl.name}. Send it to them, it works once and lasts 24 hours.
           </p>
           <div className="flex items-center gap-2 rounded-lg border border-good/20 bg-surface px-3">
-            <Input readOnly value={resetUrl.url} aria-label="Password reset link" onFocus={(e) => e.currentTarget.select()} className="min-h-11 min-w-0 flex-1 bg-transparent font-mono text-xs text-ink outline-none" />
+            <Input readOnly value={resetUrl.url} aria-label="Password reset link" onFocus={(e) => e.currentTarget.select()} className="min-h-11 md:min-h-8 min-w-0 flex-1 bg-transparent font-mono text-xs text-ink outline-none" />
             <CopyBtn text={resetUrl.url} label="Copy link" />
           </div>
         </div>
       )}
 
       {adding && (
-        <form onSubmit={create} className="mb-3 space-y-3 rounded-xl border border-[var(--accent)]/30 bg-surface p-3.5">
+        <form onSubmit={create} className="mb-3 space-y-3 rounded-xl border border-[var(--accent)]/30 bg-surface p-3">
           {!CRM_ONLY && <Segmented label="Who" value={audience} onChange={setAudience} options={[{ value: "team", label: "Team member", icon: <Icon name="shield" className="h-3.5 w-3.5" /> }, { value: "client", label: "Client login", icon: <Icon name="user" className="h-3.5 w-3.5" /> }]} />}
           <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email (optional)" aria-label="Email" />
           {audience === "team" ? (
@@ -173,9 +173,9 @@ export function TeamSection({ state, clients, notify }: { state: TeamState; clie
         </form>
       )}
 
-      <ul aria-label="Roles" className="mb-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted">
+      <ul aria-label="Roles" className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
         {((CRM_ONLY ? ["owner", "crm"] : ["owner", "ads", "content", "crm", "approver", "viewer"]) as AnyRole[]).map((r) => (
-          <li key={r} className="inline-flex items-center gap-1.5"><span className={`h-2 w-2 rounded-full ${ROLE_LOOK[r].dot}`} aria-hidden />{ROLE_LOOK[r].label}</li>
+          <li key={r} className="inline-flex items-center gap-1"><span className={`h-2 w-2 rounded-full ${ROLE_LOOK[r].dot}`} aria-hidden />{ROLE_LOOK[r].label}</li>
         ))}
       </ul>
 
@@ -188,9 +188,9 @@ export function TeamSection({ state, clients, notify }: { state: TeamState; clie
       ) : (
         <Panel className="divide-y divide-border">
           {users.map((u) => (
-            <div key={u.id} className="p-3.5">
+            <div key={u.id} className="p-3">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface3 text-[13px] font-medium text-ink2">{initials(u.name)}</span>
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface3 text-sm font-medium text-ink2">{initials(u.name)}</span>
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-ink">
                     <span className="truncate">{u.name}</span>
@@ -262,7 +262,7 @@ export function TeamSection({ state, clients, notify }: { state: TeamState; clie
                 />
               </div>
               {editing === u.id && (
-                <div className="mt-3 space-y-3 rounded-xl border border-[var(--accent)]/30 bg-surface p-3.5">
+                <div className="mt-3 space-y-3 rounded-xl border border-[var(--accent)]/30 bg-surface p-3">
                   <AccessFields role={editRole} setRole={setEditRole} ids={editIds} setIds={setEditIds} clients={clients} />
                   <Btn tone="primary" disabled={!CRM_ONLY && editRole !== "owner" && editIds.length === 0} onClick={() => saveAccess(u.id)}>Save access</Btn>
                 </div>
@@ -270,7 +270,7 @@ export function TeamSection({ state, clients, notify }: { state: TeamState; clie
             </div>
           ))}
           {invites.map((i) => (
-            <div key={i.id} className="flex flex-wrap items-center gap-3 bg-surface2/50 p-3.5">
+            <div key={i.id} className="flex flex-wrap items-center gap-3 bg-surface2/50 p-3">
               <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-dashed border-border2 text-muted">
                 <Icon name="mail" />
               </span>

@@ -1,6 +1,8 @@
 // One planning card, Notion style: title, properties (saved one by one as you change them), brief, links, discussion.
 // Used by the peek (CardPeek) and the full page (CardPage), so both always show the same thing.
-import { useT } from "../../context/LangContext";
+import { useLang, useT } from "../../context/LangContext";
+import { Icon } from "../../components/icons";
+import { dueLabel } from "../../lib/dueLabel";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -11,7 +13,7 @@ import { FormField } from "../../components/FormField";
 import { CardSkeleton, ErrorState } from "../../components/ui";
 import { api, useApi } from "../../lib/api";
 import { todayJakarta } from "../../lib/dates";
-import { FORMATS, PILLARS, PLATFORMS, POST_STATUS, PROGRESS } from "../../../worker/lib/planning";
+import { actionsFor, FORMATS, PILLARS, PLATFORMS, POST_STATUS, PROGRESS } from "../../../worker/lib/planning";
 import { formatFromKind } from "../../../worker/lib/notion";
 
 export type CardDetail = {
@@ -29,15 +31,6 @@ const queues = new Map<number, Promise<unknown>>();
 export const pendingSave = (id: number) => queues.get(id) ?? Promise.resolve();
 
 export const useCard = (id: number) => useApi<CardAnswer>(`/admin/plan/cards/${id}`);
-
-/** Days to (or past) the target date, only while the card is still open. */
-function dueText(date: string | null, progress: string) {
-  if (!date || ["Scheduled", "Posted", "Failed"].includes(progress)) return null;
-  const days = Math.round((Date.parse(date) - Date.parse(todayJakarta())) / 86_400_000);
-  if (days === 0) return { text: "Today", late: false };
-  const n = `${Math.abs(days)} day${Math.abs(days) === 1 ? "" : "s"}`;
-  return days > 0 ? { text: `In ${n}`, late: false } : { text: `${n} late`, late: true };
-}
 
 export function CardEditor({ data, onChanged, onDeleted, notify }: { data: CardAnswer; onChanged: () => void; onDeleted: () => void; notify: Notify }) {
   const { card, owners } = data;
@@ -90,26 +83,40 @@ export function CardEditor({ data, onChanged, onDeleted, notify }: { data: CardA
   const platformOptions = [...PLATFORMS, ...platforms.filter((p) => !(PLATFORMS as readonly string[]).includes(p))];
   const togglePlatform = (name: string) =>
     save({ platforms: (platforms.includes(name) ? platforms.filter((p) => p !== name) : [...platforms, name]).join(", ") });
-  const due = dueText(v.planned_date, v.progress);
+  const t = useT();
+  const { lang } = useLang();
+  const due = dueLabel(v.planned_date, v.progress, todayJakarta(), lang);
+  const hasLinks = !!(v.reference_url || v.final_url || v.thumbnail_url || v.post_id);
 
   return (
     <div className="min-w-0">
       <p className="text-xs text-muted">{card.client_name}<span aria-live="polite">{saving ? ` · ${saving}` : ""}</span></p>
-      <TextProp label="Title" className="mt-1 text-lg font-semibold" value={v.title} maxLength={200} required onSave={(title) => save({ title })} />
+      <TextProp label="Title" title className="mt-1" value={v.title} maxLength={200} required onSave={(title) => save({ title })} />
 
-      <div className="mt-3 space-y-1.5">
-        <Row label="Progress"><Choice label="Progress" value={v.progress} options={PROGRESS} onChange={(progress) => save({ progress })} /></Row>
-        <Row label="Target post"><TextProp label="Target post" type="date" value={v.planned_date ?? ""} onSave={(d) => save({ planned_date: d || null })} />
-          {due && <p className={`mt-1 text-xs ${due.late ? "font-semibold text-crit" : "text-muted"}`}>{due.text}</p>}
-        </Row>
-        <Row label="PIC">
+      {/* the three that matter most sit right under the title, label above value, like Notion's pinned properties */}
+      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <Pinned label="Progress"><Choice label="Progress" value={v.progress} options={PROGRESS} onChange={(progress) => save({ progress })} /></Pinned>
+        <Pinned label="Target post">
+          <TextProp label="Target post" type="date" value={v.planned_date ?? ""} onSave={(d) => save({ planned_date: d || null })} />
+          {due && <p className={`mt-1 flex items-center gap-1 text-xs ${due.late ? "font-medium text-warn" : "text-muted"}`}>{due.late && <Icon name="alert" className="h-3 w-3" />}{due.text}</p>}
+        </Pinned>
+        <Pinned label="PIC">
           <NativeSelect aria-label="PIC" className="w-full" value={v.owner_user_id ?? ""} onChange={(e) => save({ owner_user_id: e.target.value ? Number(e.target.value) : null })}>
             <option value="">Empty</option>{owners.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
           </NativeSelect>
-        </Row>
+        </Pinned>
       </div>
 
-      <div className="mt-4 space-y-1.5 border-t border-border pt-4">
+      <Group title="Actions">
+        <div className="flex flex-wrap gap-2">
+          {actionsFor(v.progress).map((a, i) => (
+            <Btn key={a.label} size="sm" tone={i === 0 && !a.back ? "primary" : "secondary"} onClick={() => void save({ progress: a.to })}>{t(a.label)}</Btn>
+          ))}
+          <Btn size="sm" onClick={() => navigate(`/c/${card.client_id}/approvals?new=1&title=${encodeURIComponent(card.title)}${card.post_id ? `&post=${card.post_id}` : ""}`)}>{t("Request approval")}</Btn>
+        </div>
+      </Group>
+
+      <Group title="Details">
         <Row label="Project">
           <NativeSelect aria-label="Project" className="w-full" value={v.project_id ?? ""} onChange={(e) => setProject(e.target.value ? Number(e.target.value) : null)}>
             <option value="">Empty</option>{projects.data?.projects.filter((p) => p.client_id === card.client_id).map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
@@ -118,7 +125,7 @@ export function CardEditor({ data, onChanged, onDeleted, notify }: { data: CardA
         <Row label="Format"><Choice label="Format" value={v.format || formatFromKind(v.kind)} options={FORMATS} onChange={(format) => save({ format })} /></Row>
         <Row label="Pillar"><Choice label="Pillar" value={v.pillar} options={PILLARS} empty onChange={(pillar) => save({ pillar })} /></Row>
         <Row label="Platform">
-          <div role="group" aria-label="Platform" className="flex flex-wrap gap-1.5">
+          <div role="group" aria-label="Platform" className="flex flex-wrap gap-1">
             {platformOptions.map((p) => {
               const on = platforms.includes(p);
               return <Btn key={p} size="sm" tone={on ? "secondary" : "ghost"} icon={on ? "check" : undefined} aria-pressed={on} onClick={() => togglePlatform(p)}>{p}</Btn>;
@@ -126,9 +133,9 @@ export function CardEditor({ data, onChanged, onDeleted, notify }: { data: CardA
           </div>
         </Row>
         <Row label="Campaign"><TextProp label="Campaign" value={v.campaign} placeholder="Empty" onSave={(campaign) => save({ campaign })} /></Row>
-      </div>
+      </Group>
 
-      <div className="mt-4 space-y-1.5 border-t border-border pt-4">
+      <Group title="Files and links" defaultOpen={hasLinks}>
         <Row label="Reference"><LinkProp label="Reference" value={v.reference_url} onSave={(reference_url) => save({ reference_url })} /></Row>
         <Row label="Final"><LinkProp label="Final" value={v.final_url} onSave={(final_url) => save({ final_url })} /></Row>
         <Row label="Thumbnail"><LinkProp label="Thumbnail" value={v.thumbnail_url} onSave={(thumbnail_url) => save({ thumbnail_url })} /></Row>
@@ -140,10 +147,7 @@ export function CardEditor({ data, onChanged, onDeleted, notify }: { data: CardA
             {(linkable.data?.posts ?? []).filter((p) => p.id !== card.post_id).map((p) => <option key={p.id} value={p.id}>#{p.id} {POST_STATUS[p.status]?.label}: {p.caption || p.kind}</option>)}
           </NativeSelect>
         </Row>
-        <Row label="Client approval">
-          <Btn size="sm" onClick={() => navigate(`/c/${card.client_id}/approvals?new=1&title=${encodeURIComponent(card.title)}${card.post_id ? `&post=${card.post_id}` : ""}`)}>Request approval</Btn>
-        </Row>
-      </div>
+      </Group>
 
       <div className="mt-4 border-t border-border pt-4">
         <FormField label="Brief"><TextProp label="Brief" multiline value={v.brief} maxLength={20000} placeholder="Write the brief, script or notes here" onSave={(brief) => save({ brief })} /></FormField>
@@ -152,10 +156,29 @@ export function CardEditor({ data, onChanged, onDeleted, notify }: { data: CardA
       <Conversation id={card.id} notify={notify} />
 
       <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border pt-4">
-        {card.source_notion_id && <a className="inline-flex min-h-11 items-center text-sm text-musawara-ink underline" href={`https://www.notion.so/${card.source_notion_id}`} target="_blank" rel="noopener noreferrer">Open original in Notion ↗</a>}
+        {card.source_notion_id && <a className="inline-flex min-h-11 md:min-h-8 items-center text-sm text-musawara-ink underline" href={`https://www.notion.so/${card.source_notion_id}`} target="_blank" rel="noopener noreferrer">Open original in Notion ↗</a>}
         <ConfirmBtn label="Delete card" onConfirm={() => void send(() => api(`/admin/plan/cards/${card.id}`, { method: "DELETE" })).then((ok) => { if (ok) { notify("Card deleted"); onDeleted(); } })} />
       </div>
     </div>
+  );
+}
+
+/** A property pinned under the title: its name above, its value below. */
+function Pinned({ label, children }: { label: string; children: ReactNode }) {
+  const t = useT();
+  return <div className="min-w-0"><span className="mb-1 block text-xs text-muted">{t(label)}</span>{children}</div>;
+}
+
+/** A group of properties that folds away, like Notion's property groups. */
+function Group({ title, defaultOpen = true, children }: { title: string; defaultOpen?: boolean; children: ReactNode }) {
+  const t = useT();
+  return (
+    <details open={defaultOpen} className="group mt-4 border-t border-border pt-2">
+      <summary className="flex min-h-9 cursor-pointer list-none items-center gap-1 text-sm font-medium text-ink2 hover:text-ink [&::-webkit-details-marker]:hidden">
+        <Icon name="chevronDown" className="h-3.5 w-3.5 -rotate-90 transition-transform group-open:rotate-0" />{t(title)}
+      </summary>
+      <div className="mt-2 space-y-1">{children}</div>
+    </details>
   );
 }
 
@@ -163,7 +186,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   const phone = useIsPhone();
   return (
     <div className={phone ? "space-y-1" : "grid grid-cols-[8rem_minmax(0,1fr)] items-start gap-2"}>
-      <span className={`text-sm text-muted ${phone ? "block" : "pt-2.5"}`}>{label}</span>
+      <span className={`text-sm text-muted ${phone ? "block" : "pt-2"}`}>{label}</span>
       <div className="min-w-0">{children}</div>
     </div>
   );
@@ -181,8 +204,8 @@ function Choice({ label, value, options, empty, onChange }: { label: string; val
 }
 
 /** Typed values save when you leave the field, press Enter, or close the card. */
-function TextProp({ label, value, onSave, multiline, type, required, placeholder, maxLength, className = "" }: {
-  label: string; value: string; onSave: (v: string) => Promise<boolean>; multiline?: boolean; type?: "date" | "url"; required?: boolean; placeholder?: string; maxLength?: number; className?: string;
+function TextProp({ label, value, onSave, multiline, title, type, required, placeholder, maxLength, className = "" }: {
+  label: string; value: string; onSave: (v: string) => Promise<boolean>; multiline?: boolean; title?: boolean; type?: "date" | "url"; required?: boolean; placeholder?: string; maxLength?: number; className?: string;
 }) {
   const [draft, setDraft] = useState(value);
   const saved = useRef(value);
@@ -205,14 +228,16 @@ function TextProp({ label, value, onSave, multiline, type, required, placeholder
   useEffect(() => () => commit(), []); // eslint-disable-line react-hooks/exhaustive-deps
   const shared = { "aria-label": label, value: draft, placeholder, maxLength, onBlur: commit };
   if (multiline) return <Textarea {...shared} className={`min-h-40 w-full ${className}`} onChange={(e) => setDraft(e.target.value)} />;
-  return <Input {...shared} type={type} className={`w-full ${className}`} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") commit(); }} />;
+  // The card title reads as plain big text until you point at it: the one place the field look is overridden on purpose.
+  const look = title ? "!h-auto !rounded-lg !border-transparent !bg-transparent !px-2 !py-1 !text-2xl !font-semibold !shadow-none -mx-2 hover:!bg-surface2/70 focus:!bg-surface2/70" : "";
+  return <Input {...shared} type={type} className={`w-full ${look} ${className}`} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") commit(); }} />;
 }
 
 function LinkProp({ label, value, onSave }: { label: string; value: string; onSave: (v: string) => Promise<boolean> }) {
   return (
     <div className="flex items-center gap-2">
       <div className="min-w-0 flex-1"><TextProp label={label} type="url" value={value} placeholder="Empty" onSave={onSave} /></div>
-      {/^https?:\/\//i.test(value) && <a className="inline-flex min-h-11 shrink-0 items-center text-sm text-musawara-ink underline" href={value} target="_blank" rel="noopener noreferrer" aria-label={`Open ${label}`}>Open ↗</a>}
+      {/^https?:\/\//i.test(value) && <a className="inline-flex min-h-11 md:min-h-8 shrink-0 items-center text-sm text-musawara-ink underline" href={value} target="_blank" rel="noopener noreferrer" aria-label={`Open ${label}`}>Open ↗</a>}
     </div>
   );
 }

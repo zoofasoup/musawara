@@ -35,7 +35,7 @@ export function Reset() {
         {done ? (
           <>
             <Callout tone="good">Your password is changed. Every device was signed out.</Callout>
-            <Link to="/login" className="inline-flex min-h-11 items-center text-sm font-medium text-musawara-ink hover:underline">Sign in</Link>
+            <Link to="/login" className="inline-flex min-h-11 md:min-h-8 items-center text-sm font-medium text-musawara-ink hover:underline">Sign in</Link>
           </>
         ) : (
           <>

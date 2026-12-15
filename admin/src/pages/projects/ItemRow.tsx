@@ -9,8 +9,8 @@ export function ItemRow({ item, action, extra }: { item: Item; action?: ReactNod
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 p-3">
       <div className="min-w-0 flex-1 basis-48">
         <p className={`truncate text-sm font-medium ${item.done ? "text-muted line-through" : "text-ink"}`}>{item.title}</p>
-        <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
-          <Pill tone="neutral">{item.kind === "card" ? "Content" : "Task"}</Pill>
+        <p className="flex flex-wrap items-center gap-1 text-xs text-muted">
+          <Pill tone="neutral" icon={item.kind === "card" ? "camera" : "check"}>{item.kind === "card" ? "Content" : "Task"}</Pill>
           <span>{state}</span>
           {item.date && <span className={item.overdue ? "font-semibold text-crit" : ""}>{item.overdue ? "Late, " : ""}{shortDay(item.date)}</span>}
           <span>{item.owner_name ?? "No owner"}</span>

@@ -10,7 +10,7 @@ import { mediaLabel, type Msg } from "./util";
 import { accountParam } from "../crmApi";
 
 const mediaHref = (waId: string) => `/api/crm/media/${encodeURIComponent(waId)}${accountParam() ? `?${accountParam()}` : ""}`;
-const linkCls = "inline-flex min-h-11 items-center gap-1 rounded-md px-1 text-xs font-medium underline underline-offset-2";
+const linkCls = "inline-flex min-h-11 md:min-h-8 items-center gap-1 rounded-md px-1 text-xs font-medium underline underline-offset-2";
 
 export type DocMeta = { name: string | null; size: number | null; type: string | null; unavailable?: boolean };
 /** Overrides for the style guide demo only; chats always read from the gateway route. */
@@ -77,7 +77,7 @@ function DocCard({ href, pending, meta }: { href: string; pending: boolean; meta
   const line = [ext.toUpperCase(), sizeText(meta?.size ?? null)].filter(Boolean).join(" · ");
   const inner = (
     <>
-      <span className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[10px] font-bold uppercase ${TILE[ext] ?? "bg-surface3 text-ink2"}`}>
+      <span className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-bold uppercase ${TILE[ext] ?? "bg-surface3 text-ink2"}`}>
         {ext.length <= 4 ? ext : <FileText className="h-5 w-5" aria-hidden />}
       </span>
       <span className="min-w-0 flex-1">
@@ -87,7 +87,7 @@ function DocCard({ href, pending, meta }: { href: string; pending: boolean; meta
       {!pending && <Download className="h-4 w-4 shrink-0 text-ink2" aria-hidden />}
     </>
   );
-  const cls = "press flex min-h-14 min-w-52 items-center gap-3 rounded-xl bg-black/[0.04] p-2";
+  const cls = "press flex min-h-14 min-w-52 items-center gap-3 rounded-xl bg-ink/[0.04] p-2";
   return pending ? <div className={cls}>{inner}</div> : <a href={href} target="_blank" rel="noopener noreferrer" className={cls} aria-label={`Open ${meta?.name ?? "document"}`}>{inner}</a>;
 }
 
@@ -124,7 +124,7 @@ function VoicePlayer({ src, seed, label, onError }: { src: string; seed: string;
     a.currentTime = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * dur;
   };
   return (
-    <div className="flex min-w-56 items-center gap-2.5 px-2 py-1">
+    <div className="flex min-w-56 items-center gap-2 px-2 py-1">
       <button type="button" onClick={toggle} aria-label={playing ? `Pause ${label.toLowerCase()}` : `Play ${label.toLowerCase()}`} className="press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)]">
         {playing ? <Pause className="h-4 w-4" fill="currentColor" /> : <Play className="h-4 w-4 translate-x-px" fill="currentColor" />}
       </button>

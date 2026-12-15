@@ -34,7 +34,7 @@ const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 function Toggle({ on, onChange, children }: { on: boolean; onChange: (v: boolean) => void; children: string }) {
   return (
-    <label className="inline-flex min-h-11 items-center gap-2 text-sm text-ink">
+    <label className="inline-flex min-h-11 md:min-h-8 items-center gap-2 text-sm text-ink">
       <Checkbox checked={on} onCheckedChange={(v) => onChange(v === true)} />
       <T>{children}</T>
     </label>
@@ -119,10 +119,10 @@ export function NumberSettings({ accountId, notify }: { accountId: number; notif
         {s.away.enabled && (
           <div className="space-y-3">
             <div>
-              <p className="mb-1.5 text-xs font-medium text-ink2"><T>Working days</T></p>
+              <p className="mb-1 text-xs font-medium text-ink2"><T>Working days</T></p>
               <div className="flex flex-wrap gap-x-4">
                 {DAYS.map((d, i) => (
-                  <label key={d} className="inline-flex min-h-11 items-center gap-2 text-sm text-ink">
+                  <label key={d} className="inline-flex min-h-11 md:min-h-8 items-center gap-2 text-sm text-ink">
                     <Checkbox checked={s.away.days.includes(i)} onCheckedChange={(v) => day(i, v === true)} />
                     <T>{d}</T>
                   </label>

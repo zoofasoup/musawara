@@ -189,7 +189,7 @@ export function TaskDatabase({ project, options, onChange }: { project: Project;
       ) : view === "table" ? (
         <div className="space-y-4">
           {groups.map((g) => (
-            <div key={g.key} className="space-y-1.5">
+            <div key={g.key} className="space-y-1">
               {g.label && <h4 className="px-1 text-xs font-medium text-ink2">{t(g.label)} <span className="tnum text-muted">{g.rows.length}</span></h4>}
               <DataTable columns={columns} rows={g.rows} getKey={(x) => x.id} />
             </div>
@@ -218,7 +218,7 @@ export function TaskDatabase({ project, options, onChange }: { project: Project;
           getDate={(x) => x.due_date}
           onMove={(x, ymd) => patch(x, { due_date: ymd })}
           renderChip={(x) => (
-            <button type="button" onClick={() => open(x)} title={x.title} className={`block w-full truncate rounded-lg px-1.5 py-1 text-left text-[11px] leading-tight shadow-[var(--shadow-soft)] ${x.status === "done" ? "bg-surface text-muted line-through" : x.due_date && x.due_date < now ? "bg-surface text-crit" : "bg-surface text-ink"}`}>{x.title}</button>
+            <button type="button" onClick={() => open(x)} title={x.title} className={`block w-full truncate rounded-lg px-1 py-1 text-left text-xs leading-tight shadow-[var(--shadow-soft)] ${x.status === "done" ? "bg-surface text-muted line-through" : x.due_date && x.due_date < now ? "bg-surface text-crit" : "bg-surface text-ink"}`}>{x.title}</button>
           )}
         />
       ) : (

@@ -111,19 +111,19 @@ function ClientCard({ c, reload, notify }: { c: any; reload: () => void; notify:
   };
 
   return (
-    <Panel className="p-3.5">
+    <Panel className="p-3">
       <div className="flex flex-wrap items-center gap-3">
       {/* the avatar itself is the upload target */}
       <label className="group relative inline-flex h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-xl" title="Change photo">
         <ClientAvatar name={c.name} logoUrl={c.logo_url} color={c.brand_color} size={14} />
-        <span className="absolute inset-0 flex items-center justify-center bg-ink/55 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+        <span className="absolute inset-0 flex items-center justify-center bg-scrim/55 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
           <Icon name="camera" className="h-5 w-5" />
         </span>
         <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label={`${t("Change photo for")} ${c.name}`} onChange={(e) => { setPhoto(e.target.files?.[0]); e.target.value = ""; }} />
       </label>
       <div className="min-w-0 flex-1 basis-32">
         <p className="truncate text-sm font-medium text-ink">{c.name}</p>
-        <div className="mt-1 flex flex-wrap gap-1.5">
+        <div className="mt-1 flex flex-wrap gap-1">
           <Pill icon="chart">{c.account_count} account{c.account_count === 1 ? "" : "s"}</Pill>
           <Pill icon="users">{c.user_count} user{c.user_count === 1 ? "" : "s"}</Pill>
         </div>
@@ -214,7 +214,7 @@ export function ClientsSection({ state, notify }: { state: ClientsState; notify:
       ) : clients.length === 0 ? (
         <Empty icon="building" title="No clients yet" hint="Add your first client, then connect its Meta ad accounts." action={<Btn tone="primary" icon="plus" onClick={() => setAdding(true)}>Add client</Btn>} />
       ) : (
-        <div className="grid gap-2.5 md:grid-cols-2">
+        <div className="grid gap-2 md:grid-cols-2">
           {clients.map((c) => (
             <ClientCard key={c.id} c={c} reload={reload} notify={notify} />
           ))}

@@ -25,15 +25,15 @@ export function Timeline({ phone, notify }: { phone: string; notify: Notify }) {
 
   return (
     <section>
-      <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">{t("Notes and activity")}</h3>
+      <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">{t("Notes and activity")}</h3>
       <div className="space-y-2">
         <Textarea aria-label={t("New note")} rows={2} maxLength={2000} placeholder={t("Write a note about this contact")} value={text} onChange={(e) => setText(e.target.value)} className="py-2" />
         <Btn tone="secondary" size="sm" loading={busy} disabled={!text.trim()} onClick={add}>{t("Add note")}</Btn>
       </div>
       {items === null ? <p className="mt-3 text-sm text-muted">{t("Loading…")}</p> : items.length === 0 ? <p className="mt-3 text-sm text-muted">{t("Nothing yet.")}</p> : (
-        <ul className="mt-3 space-y-2.5">
+        <ul className="mt-3 space-y-2">
           {items.map((i, n) => (
-            <li key={`${i.kind}-${i.id ?? n}`} className={`text-sm ${i.kind === "note" ? "rounded-2xl bg-surface2 p-2.5 text-ink" : "text-ink2"}`}>
+            <li key={`${i.kind}-${i.id ?? n}`} className={`text-sm ${i.kind === "note" ? "rounded-2xl bg-surface2 p-2 text-ink" : "text-ink2"}`}>
               <span className="whitespace-pre-wrap break-words">{i.text}</span>
               <span className="mt-0.5 flex items-center gap-2 text-xs text-muted">
                 {fmtDateTime(i.at)}{i.user_name ? ` · ${i.user_name}` : ""}

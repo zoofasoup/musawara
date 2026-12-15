@@ -12,6 +12,8 @@ import { Btn, Panel, Pill, useNotify } from "../components/kit";
 import { FormField as Field } from "../components/FormField";
 import { CRM_ONLY } from "../lib/product";
 import { T } from "../context/LangContext";
+import { Segmented } from "../components/Segmented";
+import { useTheme, type ThemePref } from "../lib/theme";
 
 export function Profile() {
   const { user, client, setSession, logout } = useAuth();
@@ -21,6 +23,7 @@ export function Profile() {
   const [savingName, setSavingName] = useState(false);
   const [pw, setPw] = useState({ current: "", next: "", again: "" });
   const [savingPw, setSavingPw] = useState(false);
+  const theme = useTheme();
   if (!user) return null;
 
   const saveName = async (e: FormEvent) => {
@@ -54,7 +57,7 @@ export function Profile() {
   };
 
   return (
-    <div className="max-w-2xl space-y-5">
+    <div className="mx-auto max-w-2xl space-y-5">
       {node}
       <PageHeader title="Profile" subtitle={CRM_ONLY ? "Your account." : "Your account on Musawara."} />
 
@@ -63,11 +66,24 @@ export function Profile() {
         <div className="min-w-0">
           <p className="truncate text-base font-medium text-ink">{user.name}</p>
           <p className="truncate text-sm text-ink2">{user.email}</p>
-          <div className="mt-1.5 flex flex-wrap gap-1.5">
+          <div className="mt-1 flex flex-wrap gap-1">
             <RolePill role={user.role === "admin" ? user.staff_role : user.client_role} />
             {client && <Pill>{client.name}</Pill>}
           </div>
         </div>
+      </Panel>
+
+      <Panel className="space-y-3 p-5">
+        <div>
+          <h2 className="text-sm font-semibold text-ink"><T>Appearance</T></h2>
+          <p className="mt-1 text-xs text-muted"><T>System follows the light or dark setting of this device. Saved in this browser.</T></p>
+        </div>
+        <Segmented<ThemePref>
+          label="Theme"
+          value={theme.pref}
+          onChange={theme.setTheme}
+          options={[{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }, { value: "system", label: "System" }]}
+        />
       </Panel>
 
       <Panel className="p-5">

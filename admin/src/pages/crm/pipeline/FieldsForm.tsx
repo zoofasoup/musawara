@@ -16,7 +16,7 @@ export function FieldsForm({ fields, values, onChange }: { fields: FieldDef[]; v
         const id = `field-${f.id}`;
         if (f.type === "checkbox") {
           return (
-            <label key={f.id} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
+            <label key={f.id} className="flex min-h-11 md:min-h-8 cursor-pointer items-center gap-2 text-sm text-ink">
               <Checkbox checked={v === "1"} onCheckedChange={(on) => onChange(f.id, on ? "1" : "")} />
               {f.label}{f.required && <span className="text-crit" title={t("Required to mark as won")}> *</span>}
             </label>

@@ -36,5 +36,5 @@ export function ProgressBar({ percent, health, label }: { percent: number; healt
 
 export function ProjectChip({ id, title }: { id: number | null | undefined; title: string | null | undefined }) {
   if (!id || !title) return null;
-  return <Link to={`/projects/${id}`} onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()} className="inline-flex max-w-full items-center truncate rounded-lg bg-surface3 px-2 py-0.5 text-[11px] font-medium text-ink2 hover:text-ink">{title}</Link>;
+  return <Link to={`/projects/${id}`} onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()} className="inline-flex max-w-full items-center truncate rounded-lg bg-surface3 px-2 py-0.5 text-xs font-medium text-ink2 hover:text-ink">{title}</Link>;
 }

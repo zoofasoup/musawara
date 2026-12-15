@@ -150,9 +150,9 @@ export function ClientDashboard({ clientId, share = false }: { clientId: number;
             </Btn>
           )}
           {!share && (
-            <Link to={`/c/${clientId}/report`} className="inline-flex min-h-11 items-center rounded-full border border-border2 bg-surface px-4 text-xs font-medium text-ink hover:bg-surface2 lg:min-h-9">
+            <Btn icon="chart" render={<Link to={`/c/${clientId}/report`} />} nativeButton={false}>
               Report
-            </Link>
+            </Btn>
           )}
         </div>
         <RangeBar value={period} />

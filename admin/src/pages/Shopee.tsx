@@ -143,7 +143,7 @@ export function Shopee() {
           />
         ) : (
           <>
-            <Panel className="flex flex-wrap items-center gap-3 p-3.5">
+            <Panel className="flex flex-wrap items-center gap-3 p-3">
               <div className="min-w-[14rem] flex-1">
                 <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-ink">
                   Shop {status.data.shop!.shop_id}
@@ -181,11 +181,11 @@ export function Shopee() {
                   <div className="flex h-40 items-end gap-0.5" role="img" aria-label={`Daily revenue, highest ${fmtRp(maxRev)}`}>
                     {days.map((d) => (
                       <div key={d.day} className="group relative flex h-full min-w-0 flex-1 items-end" title={`${fmtDay(d.day)}: ${fmtRp(d.revenue)}, ${d.orders} order${d.orders === 1 ? "" : "s"}`}>
-                        <div className="w-full rounded-t-sm bg-[color-mix(in_srgb,var(--accent)_45%,white)] group-hover:bg-[var(--accent)]" style={{ height: `${d.revenue > 0 ? Math.max(3, (d.revenue / maxRev) * 100) : 0}%` }} />
+                        <div className="w-full rounded-t-sm bg-[color-mix(in_srgb,var(--accent)_45%,var(--color-surface))] group-hover:bg-[var(--accent)]" style={{ height: `${d.revenue > 0 ? Math.max(3, (d.revenue / maxRev) * 100) : 0}%` }} />
                       </div>
                     ))}
                   </div>
-                  <div className="mt-1.5 flex justify-between text-xs text-muted">
+                  <div className="mt-1 flex justify-between text-xs text-muted">
                     <span>{fmtDay(days[0].day)}</span>
                     <span>Peak {fmtRp(maxRev)}</span>
                     <span>{fmtDay(days[days.length - 1].day)}</span>

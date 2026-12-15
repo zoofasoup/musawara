@@ -75,7 +75,7 @@ export function Login() {
             <FormField label="Password">
               <Input type={showPassword ? "text" : "password"} className="pr-14" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
             </FormField>
-            <Btn type="button" tone="ghost" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)} className="absolute bottom-0 right-0 min-h-11 min-w-11 px-2"><Icon name={showPassword ? "eyeOff" : "eye"} /></Btn>
+            <Btn type="button" tone="ghost" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)} className="absolute bottom-0 right-0 min-h-11 md:min-h-8 min-w-11 px-2"><Icon name={showPassword ? "eyeOff" : "eye"} /></Btn>
           </div>
           </>)}
           {error && <Callout tone="crit" compact>{error}</Callout>}

@@ -112,7 +112,7 @@ function TemplateEditor({ template, categories, notify, onClose, onChanged }: { 
         </aside>
       </div>
       {err && <p role="alert" className="text-sm text-crit">{err}</p>}
-      <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-2 rounded-2xl bg-surface/95 p-3 shadow-[0_-8px_24px_-12px_rgba(20,24,36,0.22)] backdrop-blur">
+      <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-2 rounded-2xl bg-surface/95 p-3 shadow-[0_-8px_24px_-12px_rgba(24,24,24,0.22)] backdrop-blur">
         <Btn tone="primary" loading={busy} onClick={() => void save()}>Save template</Btn>
         <Btn onClick={onClose} disabled={busy}>Cancel</Btn>
         {template && <ConfirmBtn label="Delete" confirmLabel="Delete template" onConfirm={async () => { try { await crm(`/templates/${template.id}`, { method: "DELETE" }); notify("Template deleted. Broadcasts already created are not affected."); onChanged(); onClose(); } catch (e: any) { setErr(e.message); } }} />}
@@ -226,11 +226,11 @@ export function CrmTemplates() {
               {shown.map((t, i) => (
                 <div key={t.id}>
                   {grouped && (i === 0 || shown[i - 1].category !== t.category) && (
-                    <p className="bg-surface2/60 px-3 py-1.5 text-xs font-medium text-ink2">{t.category || "No category"}</p>
+                    <p className="bg-surface2/60 px-3 py-1 text-xs font-medium text-ink2">{t.category || "No category"}</p>
                   )}
                   <div className="flex items-center gap-3 px-3 py-2">
                     <Checkbox checked={picked.has(t.id)} onCheckedChange={() => toggle(t.id)} aria-label={`Select ${t.name}`} />
-                    <button type="button" onClick={() => setEditing(t)} className="min-h-11 min-w-0 flex-1 text-left" aria-label={`Edit ${t.name}`}>
+                    <button type="button" onClick={() => setEditing(t)} className="min-h-11 md:min-h-8 min-w-0 flex-1 text-left" aria-label={`Edit ${t.name}`}>
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="truncate text-sm font-medium text-ink">{t.name}</span>
                         {!grouped && t.category && <Pill tone="neutral">{t.category}</Pill>}

@@ -60,7 +60,7 @@ export function FilterBuilder({ data, rules, setRules }: { data: AudienceData; r
   return (
     <div className="space-y-2">
       {rows.map((kind, i) => {
-        const wrap = "flex flex-wrap items-center gap-2 rounded-2xl bg-surface2/60 p-2.5";
+        const wrap = "flex flex-wrap items-center gap-2 rounded-2xl bg-surface2/60 p-2";
         const head = (label: string, joiner = "is any of") => (
           <>
             {i > 0 && <span className="w-full text-xs font-medium uppercase tracking-wide text-muted sm:w-auto">and</span>}
@@ -107,13 +107,13 @@ export function FilterBuilder({ data, rules, setRules }: { data: AudienceData; r
         );
       })}
       <DropdownMenu>
-        <DropdownMenuTrigger className="press inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-dashed border-border px-3 text-sm text-ink2 hover:bg-surface2 hover:text-ink md:min-h-9" disabled={available.length === 0}>
+        <DropdownMenuTrigger className="press inline-flex min-h-11 items-center gap-1 rounded-xl border border-dashed border-border px-3 text-sm text-ink2 hover:bg-surface2 hover:text-ink md:min-h-9" disabled={available.length === 0}>
           <Plus className="h-4 w-4" aria-hidden />Add filter
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="max-h-80 w-56 overflow-y-auto">
           {available.map((o, i) => (
             <div key={o.kind}>
-              {o.group && available[i - 1]?.group !== o.group && <p className="px-2 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wide text-muted">{o.group}</p>}
+              {o.group && available[i - 1]?.group !== o.group && <p className="px-2 pb-1 pt-2 text-xs font-medium uppercase tracking-wide text-muted">{o.group}</p>}
               <DropdownMenuItem disabled={o.disabled} onClick={() => setRows([...rows, o.kind])}>{o.label}</DropdownMenuItem>
             </div>
           ))}

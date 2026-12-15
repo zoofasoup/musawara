@@ -13,7 +13,9 @@ import { ClientAvatar } from "../components/Layout";
 import { KpiCard } from "../components/KpiCard";
 import { Input } from "@/components/ui/input";
 import { DataTable } from "../components/DataTable";
-import { Bento, Pill, Empty } from "../components/kit";
+import { Sparkline } from "../components/Sparkline";
+import { useCan } from "../lib/can";
+import { Bento, Btn, Pill, Empty } from "../components/kit";
 import { HatchBars, SegmentGauge, TickBar } from "../components/OverviewWidgets";
 import { CardSkeleton, ErrorState } from "../components/ui";
 import { RangeBar } from "../components/RangeBar";
@@ -60,6 +62,7 @@ const hasTarget = (c: Row) => c.target_cpa != null && c.target_cpa > 0 && c.tota
 
 export function AdminHome() {
   const t = useT();
+  const can = useCan();
   const period = useSharedRange();
   const { range } = period;
   const periodName = range.key === "custom" ? `${fmtDay(range.from)} – ${fmtDay(range.to)}` : t(range.label);
@@ -89,7 +92,7 @@ export function AdminHome() {
 
   if (loading && !data)
     return (
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <CardSkeleton key={i} lines={3} />
         ))}
@@ -111,9 +114,9 @@ export function AdminHome() {
       {m.clients.length === 0 ? (
         <Empty title="No clients yet" hint="Add your first client in Settings." />
       ) : (
-        <div className="grid gap-4 xl:grid-cols-12">
+        <div className="grid gap-3 xl:grid-cols-12">
           {/* four key totals */}
-          <div className="grid grid-cols-2 gap-4 xl:col-span-5">
+          <div className="grid grid-cols-2 gap-3 xl:col-span-12 xl:grid-cols-4">
             <KpiCard dense={dense} label="Total spend" value={fmtRp(m.spend)} current={null} previous={null} direction="neutral" compare={false} note={{ text: `across ${m.clients.length} client${m.clients.length === 1 ? "" : "s"}`, tone: "muted" }} />
             <KpiCard dense={dense} label="Leads" value={fmtNum(m.leads)} current={null} previous={null} direction="higher-better" compare={false} note={{ text: m.leads > 0 ? `CPL ${fmtRp(m.spend / m.leads)}` : "no leads yet", tone: "muted" }} />
             <KpiCard dense={dense} label="Purchases" value={fmtNum(m.purchases)} current={null} previous={null} direction="higher-better" compare={false} note={{ text: m.purchases > 0 ? `CPA ${fmtRp(m.adSpend / m.purchases)}` : "no purchases yet", tone: "muted" }} />
@@ -124,15 +127,15 @@ export function AdminHome() {
           <Bento
             title="Spend overview"
             subtitle={`All clients, ${periodName}. Bars: the last 14 days`}
-            className="xl:col-span-4"
-            right={m.peak && <span className="tnum shrink-0 rounded-full bg-[color-mix(in_srgb,var(--accent)_12%,white)] px-2.5 py-1 text-xs font-medium text-musawara-ink">Peak {fmtRp(m.peak.value)}</span>}
+            className="xl:col-span-8"
+            right={m.peak && <span className="tnum shrink-0 rounded-full bg-[color-mix(in_srgb,var(--accent)_12%,var(--color-surface))] px-2 py-1 text-xs font-medium text-musawara-ink">Peak {fmtRp(m.peak.value)}</span>}
           >
             <p className="tnum mb-3 text-2xl font-semibold text-ink">{fmtRp(m.spend)}</p>
             {m.days.length === 0 ? <p className="py-10 text-center text-xs text-muted">Numbers appear after the first sync.</p> : <HatchBars days={m.days} />}
           </Bento>
 
           {/* clients on target */}
-          <Bento title="On target" subtitle="Clients at or under their CPA target" className="xl:col-span-3">
+          <Bento title="On target" subtitle="Clients at or under their CPA target" className="xl:col-span-4">
             {m.targeted.length === 0 ? (
               <p className="py-10 text-center text-xs text-muted">Set a CPA target on a client to see this.</p>
             ) : (
@@ -165,8 +168,9 @@ export function AdminHome() {
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={t("Search")}
                   aria-label="Search clients"
-                  className="min-h-11 w-36 rounded-full px-4 text-xs lg:min-h-9"
+                  className="w-36"
                 />
+                {can("settings") && <Btn size="sm" icon="plus" render={<Link to="/settings/clients" />} nativeButton={false}>Add client</Btn>}
                 <Segmented label="Client filter" value={only} onChange={setOnly} options={[{ value: "all", label: "All" }, { value: "attention", label: "Needs attention", badge: m.attention.length }]} />
               </div>
             </header>
@@ -180,13 +184,14 @@ export function AdminHome() {
                   key: "client",
                   header: "Client",
                   cell: (c) => (
-                    <Link to={`/c/${c.id}`} onClick={(e) => e.stopPropagation()} className="flex min-h-11 min-w-0 items-center gap-2.5 font-medium text-ink">
+                    <Link to={`/c/${c.id}`} onClick={(e) => e.stopPropagation()} className="flex min-h-11 md:min-h-8 min-w-0 items-center gap-2 font-medium text-ink">
                       <ClientAvatar name={c.name} logoUrl={c.logo_url} color={c.brand_color} />
                       <span className="truncate">{c.name}</span>
                       {c.unacknowledged_alerts > 0 && <span className="shrink-0" title="Open alerts"><Pill tone="crit" size="sm" dot={false}>{c.unacknowledged_alerts}</Pill></span>}
                     </Link>
                   ),
                 },
+                { key: "trend", header: "Last 14 days", hideBelow: "md", cell: (c) => <Sparkline values={c.spark.map((d) => d.spend)} color={c.brand_color || undefined} label={`${c.name}: spend, last 14 days`} /> },
                 { key: "spend", header: "Spend", numeric: true, cell: (c) => (c.totals.spend ? fmtRp(c.totals.spend) : "–") },
                 { key: "leads", header: "Leads", numeric: true, hideBelow: "md", cell: (c) => (c.totals.leads ? fmtNum(c.totals.leads) : "–") },
                 { key: "purchases", header: "Purchases", numeric: true, hideBelow: "md", cell: (c) => (c.totals.purchases ? fmtNum(c.totals.purchases) : "–") },
@@ -204,7 +209,7 @@ export function AdminHome() {
                 <div className="grid gap-4" style={{ gridTemplateColumns: `repeat(${top.length}, minmax(0, 1fr))` }}>
                   {top.map((c, i) => (
                     <div key={c.id} className="min-w-0">
-                      <p className="truncate text-xs text-ink2" title={c.name}><span className="mr-1.5 inline-block h-2 w-2 rounded-full" style={{ background: palette[i] }} />{c.name}</p>
+                      <p className="truncate text-xs text-ink2" title={c.name}><span className="mr-1 inline-block h-2 w-2 rounded-full" style={{ background: palette[i] }} />{c.name}</p>
                       <p className="tnum mt-1 text-xl font-semibold text-ink">{pctOf(c).toFixed(pctOf(c) < 10 ? 1 : 0)}%</p>
                     </div>
                   ))}
@@ -219,9 +224,9 @@ export function AdminHome() {
                   <tbody className="divide-y divide-border/70">
                     {m.share.slice(0, 5).map((c) => (
                       <tr key={c.id}>
-                        <td className="max-w-[8rem] truncate py-2.5 text-ink">{c.name}</td>
-                        <td className="tnum py-2.5 text-right text-ink2">{pctOf(c).toFixed(0)}%</td>
-                        <td className="tnum py-2.5 text-right text-ink">{fmtRp(c.totals.spend)}</td>
+                        <td className="max-w-[8rem] truncate py-2 text-ink">{c.name}</td>
+                        <td className="tnum py-2 text-right text-ink2">{pctOf(c).toFixed(0)}%</td>
+                        <td className="tnum py-2 text-right text-ink">{fmtRp(c.totals.spend)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -251,8 +256,8 @@ export function AdminHome() {
                   const stale = (hoursSince(s.last_success) ?? 99) > 26;
                   const failed = s.last_status === "failed";
                   return (
-                    <li key={s.id} title={failed && s.last_error ? s.last_error : undefined} className="flex items-start gap-2.5 py-2.5 text-sm">
-                      <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${failed ? "bg-crit" : stale ? "bg-warn" : "bg-good"}`} />
+                    <li key={s.id} title={failed && s.last_error ? s.last_error : undefined} className="flex items-start gap-2 py-2 text-sm">
+                      <span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${failed ? "bg-crit" : stale ? "bg-warn" : "bg-good"}`} />
                       <span className="min-w-0">
                         <span className="block truncate text-ink">{s.client_name} · {s.account_name ?? "account"}</span>
                         <span className={`block text-xs ${failed ? "text-crit" : stale ? "text-warn" : "text-muted"}`}>

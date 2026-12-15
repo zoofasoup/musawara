@@ -90,7 +90,7 @@ function Section({ title, note, children }: { title: string; note?: string; chil
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid items-start gap-2 sm:grid-cols-[9rem_1fr]">
-      <p className="pt-2.5 text-xs text-muted">{label}</p>
+      <p className="pt-2 text-xs text-muted">{label}</p>
       <div className="flex min-w-0 flex-wrap items-center gap-2">{children}</div>
     </div>
   );
@@ -146,7 +146,7 @@ function DashboardDemo() {
               { label: "CPA", value: "Rp 666.663", cur: 666, prev: 578, dir: "lower-better" as const, note: { text: "33% over target Rp 500.000", tone: "crit" as const } },
               { label: "ROAS", value: "54,8x", cur: 54.8, prev: 66.5, dir: "higher-better" as const, note: { text: "Above the 19,5x needed", tone: "good" as const } },
             ].map((k) => (
-              <div key={k.label} className="min-w-0 bg-surface px-4 py-3.5"><KpiCard bare label={k.label} value={k.value} current={k.cur} previous={k.prev} direction={k.dir} note={k.note} previousText="prev." /></div>
+              <div key={k.label} className="min-w-0 bg-surface px-4 py-3"><KpiCard bare label={k.label} value={k.value} current={k.cur} previous={k.prev} direction={k.dir} note={k.note} previousText="prev." /></div>
             ))}
           </div>
         </Bento>
@@ -221,8 +221,8 @@ function OverlaysDemo({ notify }: { notify: (t: string, k?: "ok" | "err") => voi
         <p className="mb-2 text-xs font-medium text-muted">Glass: floating chrome only (phone top bar, tab bar, sheets, popups), over content. Solid when the device asks for less transparency.</p>
         <div className="relative overflow-hidden rounded-2xl p-5" style={{ background: "linear-gradient(135deg in oklch, var(--color-chart-1), var(--color-chart-4), var(--color-chart-2))" }}>
           <div data-glass className={`mx-auto flex max-w-sm items-center justify-between rounded-full px-5 py-3 text-sm font-semibold text-ink ${glassCls}`}><span>Top bar</span><span className="text-ink2">Menu</span></div>
-          <div data-glass className={`mx-auto mt-10 grid max-w-sm grid-cols-4 rounded-full p-1 text-center text-[11px] font-medium text-ink2 ${glassCls}`}>
-            <span className="rounded-full bg-white/90 py-3 text-musawara-ink shadow-[0_2px_10px_rgba(20,24,36,0.12)]">Overview</span><span className="py-3">Clients</span><span className="py-3">Approvals</span><span className="py-3">CRM</span>
+          <div data-glass className={`mx-auto mt-10 grid max-w-sm grid-cols-4 rounded-full p-1 text-center text-xs font-medium text-ink2 ${glassCls}`}>
+            <span className="rounded-full bg-raised/90 py-3 text-musawara-ink shadow-[0_2px_10px_rgba(24,24,24,0.12)]">Overview</span><span className="py-3">Clients</span><span className="py-3">Approvals</span><span className="py-3">CRM</span>
           </div>
         </div>
       </div>
@@ -292,7 +292,7 @@ export function Styleguide() {
   ]);
 
   return (
-    <div className="max-w-4xl space-y-8 pb-10">
+    <div className="mx-auto max-w-4xl space-y-8 pb-10">
       {node}
       <PageHeader title="Style guide" subtitle="Every shared component and each state. Build from these; do not restyle raw HTML controls." />
 
@@ -396,7 +396,7 @@ export function Styleguide() {
 
       <Section title="Pills and badges" note="Status bertitik semantik dengan kontras lembut, rounded-xl tanpa border kaku.">
         <div className="rounded-3xl bg-surface2 p-6">
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             {TONES.map((t) => <Pill key={t} tone={t}>{t}</Pill>)}
             <Pill tone="good" icon="checkCircle">Verified</Pill>
             <Pill tone="warn" dot={false}>No dot</Pill>
@@ -436,7 +436,7 @@ export function Styleguide() {
             <Textarea placeholder="Longer text" aria-label="Demo textarea" className="sm:max-w-md" />
           </Row>
           <Row label="Checkbox">
-            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
+            <label className="inline-flex min-h-11 md:min-h-8 cursor-pointer items-center gap-2 text-sm text-ink">
               <Checkbox checked={checked} onCheckedChange={setChecked} />
               Checked is {String(checked)}
             </label>

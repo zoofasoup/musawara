@@ -126,7 +126,7 @@ function Detail({ post, label, onClose }: { post: Post; label: PostLabel | null 
           <div className="min-w-0">
             <div className="flex items-center gap-2"><LabelChip label={label} /><span className="text-xs text-muted">{FORMAT_NAME[post.format]} · {fmtDay(post.day)}</span></div>
             <p className="mt-1 text-xs text-muted">@{post.ig_username}</p>
-            {post.permalink && <a href={post.permalink} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-11 items-center text-xs font-medium text-musawara-ink hover:underline">Open on Instagram</a>}
+            {post.permalink && <a href={post.permalink} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-11 md:min-h-8 items-center text-xs font-medium text-musawara-ink hover:underline">Open on Instagram</a>}
           </div>
         </div>
         <dl className="mt-4 grid grid-cols-3 gap-x-3 gap-y-3">
@@ -217,7 +217,7 @@ export function Organic({ clientId: fixedId }: { clientId?: number } = {}) {
   const tracked = new Set(accounts.map((a) => a.ig_user_id));
 
   return (
-    <div className="max-w-5xl">
+    <div className="mx-auto max-w-5xl">
       <PageHeader
         title="Organic"
         subtitle="Which content works, compared with each account's own average."
@@ -277,10 +277,10 @@ export function Organic({ clientId: fixedId }: { clientId?: number } = {}) {
                   <button key={p.media_id} onClick={() => setOpen(p)} className="group text-left">
                     <div className="relative overflow-hidden rounded-xl border border-border">
                       <Thumb post={p} className="aspect-square w-full" />
-                      <span className="absolute left-1.5 top-1.5 rounded-lg bg-black/60 px-1.5 py-0.5 text-xs font-medium text-white">{FORMAT_NAME[p.format] ?? p.format}</span>
+                      <span className="absolute left-1.5 top-1.5 rounded-lg bg-black/60 px-1 py-0.5 text-xs font-medium text-white">{FORMAT_NAME[p.format] ?? p.format}</span>
                       <span className="absolute right-1.5 top-1.5"><LabelChip label={labels.get(p.media_id)} /></span>
                     </div>
-                    <p className="tnum mt-1.5 text-xs text-ink2">
+                    <p className="tnum mt-1 text-xs text-ink2">
                       {fmtDay(p.day)} · {p.reach != null ? `${fmtCompact(p.reach)} reach` : "no insights yet"}
                     </p>
                   </button>

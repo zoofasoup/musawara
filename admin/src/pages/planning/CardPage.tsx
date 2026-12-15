@@ -11,7 +11,7 @@ export function CardPage() {
   const navigate = useNavigate();
   const { notify, node } = useNotify();
   return (
-    <div className="max-w-3xl">
+    <div className="mx-auto max-w-3xl">
       {node}
       <PageHeader title="Content card" actions={<Btn onClick={() => navigate("/planning")}>Back to Content Plan</Btn>} />
       <div className="mt-4">

@@ -106,7 +106,7 @@ export function CrmLayout({ children }: { children: ReactNode }) {
         title="No WhatsApp number yet"
         hint={owner ? "Add a number and scan its QR code before using the inbox, contacts or broadcasts." : CRM_ONLY ? "No WhatsApp number is available to you yet. Please tell an Owner." : "None of your clients has a WhatsApp number yet. Ask an Owner to link one."}
         action={
-          !owner ? undefined : <Link to="/crm/connection" className="inline-flex min-h-11 items-center rounded-lg bg-musawara px-4 text-xs font-medium text-white">
+          !owner ? undefined : <Link to="/crm/connection" className="inline-flex min-h-11 md:min-h-8 items-center rounded-lg bg-musawara px-4 text-xs font-medium text-on-accent">
             Add a number
           </Link>
         }
@@ -122,15 +122,15 @@ export function CrmLayout({ children }: { children: ReactNode }) {
   return (
     <AccountsContext.Provider value={ctx}>
       <div className="flex h-full min-h-0 flex-col gap-3">
-        {/* one row on a wide screen: the section tabs at the left, the number at the right; the number sits above the tabs on a phone */}
-        <div className="flex shrink-0 flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        {/* the parts of the CRM are in the sidebar on a desktop screen; here only the number switcher stays (phones keep the tabs under it) */}
+        <div className="flex shrink-0 flex-col gap-3 md:flex-row md:items-center md:justify-start">
         {list.data && accounts.length > 0 && <div className="min-w-0 md:order-2"><AccountSwitcher /></div>}
-        <PillNav label="CRM" className="min-w-0 md:order-1">
+        <PillNav label="CRM" className="min-w-0 md:order-1 md:hidden">
           {TABS.map((t) => (
             <NavLink key={t.to} to={t.to} className={({ isActive }) => pillTabCls(isActive)}>
               <t.Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
               {tr(t.label)}
-              {t.to === "/crm/tasks" && dueCount > 0 && <span className="ml-1.5 rounded-full bg-crit px-1.5 text-[11px] font-semibold text-white">{dueCount}</span>}
+              {t.to === "/crm/tasks" && dueCount > 0 && <span className="ml-1 rounded-full bg-crit px-1 text-xs font-semibold text-on-tone">{dueCount}</span>}
             </NavLink>
           ))}
           <NavLink to={settingsTabs[0].to} className={() => pillTabCls(onSettings)}>
@@ -140,7 +140,7 @@ export function CrmLayout({ children }: { children: ReactNode }) {
         </PillNav>
         </div>
         {onSettings && settingsTabs.length > 1 && (
-          <PillNav label={tr("Settings")} pinned={false} className="shrink-0 self-start">
+          <PillNav label={tr("Settings")} pinned={false} className="shrink-0 self-start md:hidden">
             {settingsTabs.map((t) => (
               <NavLink key={t.to} to={t.to} className={({ isActive }) => pillTabCls(isActive)}>
                 <t.Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />

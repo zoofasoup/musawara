@@ -35,7 +35,7 @@ function Timeline({ rows, month, today, showItems }: { rows: ProjectRow[]; month
         <div className="flex">
           <div className="w-56 shrink-0" />
           <div className="relative flex flex-1">
-            {days.map((d) => <span key={d} className={`flex-1 py-1 text-center text-[10px] ${d === todayDay ? "font-bold text-ink" : "text-muted"}`}>{d}</span>)}
+            {days.map((d) => <span key={d} className={`flex-1 py-1 text-center text-xs ${d === todayDay ? "font-bold text-ink" : "text-muted"}`}>{d}</span>)}
           </div>
         </div>
         {brands.map((brand) => (
@@ -47,7 +47,7 @@ function Timeline({ rows, month, today, showItems }: { rows: ProjectRow[]; month
                 <div key={p.id} className="flex items-stretch border-b border-border/50 last:border-0">
                   <div className="w-56 shrink-0 py-2 pr-3">
                     <Link to={`/projects/${p.id}`} className="block truncate text-sm font-medium text-ink hover:underline">{p.title}</Link>
-                    <span className="mt-0.5 flex items-center gap-1.5"><HealthPill health={p.verdict.health} /><span className="tnum text-xs text-muted">{p.verdict.percent}%</span></span>
+                    <span className="mt-0.5 flex items-center gap-1"><HealthPill health={p.verdict.health} /><span className="tnum text-xs text-muted">{p.verdict.percent}%</span></span>
                     <span className="block truncate text-xs text-muted" title={p.verdict.reason}>{p.verdict.reason}</span>
                   </div>
                   <div className="relative flex-1 py-2">
@@ -61,7 +61,7 @@ function Timeline({ rows, month, today, showItems }: { rows: ProjectRow[]; month
                     {showItems && p.items.filter((i) => i.date && i.date.startsWith(month)).map((i) => (
                       <span key={`${i.kind}-${i.id}`} className="relative mt-1 block h-4">
                         <span aria-hidden className={`absolute top-1 h-2.5 w-2.5 rounded-full ${i.done ? "bg-good" : i.overdue ? "bg-crit" : "bg-muted"}`} style={{ left: `calc(${left(col(i.date!))} + ${50 / total}% - 5px)` }} />
-                        <span className="absolute top-0 max-w-[40%] truncate text-[11px] text-ink2" style={col(i.date!) > total * 0.6 ? { right: `calc(${100 - ((col(i.date!) - 1) / total) * 100}% + 4px)` } : { left: `calc(${left(col(i.date!))} + ${100 / total}% + 4px)` }}>{i.title}</span>
+                        <span className="absolute top-0 max-w-[40%] truncate text-xs text-ink2" style={col(i.date!) > total * 0.6 ? { right: `calc(${100 - ((col(i.date!) - 1) / total) * 100}% + 4px)` } : { left: `calc(${left(col(i.date!))} + ${100 / total}% + 4px)` }}>{i.title}</span>
                       </span>
                     ))}
                   </div>
@@ -124,7 +124,7 @@ export function Projects() {
           <RowList className="md:hidden">
             {rows.map((p) => (
               <li key={p.id}>
-                <Link to={`/projects/${p.id}`} className="block space-y-1.5 p-3">
+                <Link to={`/projects/${p.id}`} className="block space-y-1 p-3">
                   <span className="flex items-center justify-between gap-2"><span className="min-w-0 truncate text-sm font-semibold text-ink">{p.title}</span><HealthPill health={p.verdict.health} /></span>
                   <span className="block text-xs text-muted">{p.client_name} · {range(p)}</span>
                   <ProgressBar percent={p.verdict.percent} health={p.verdict.health} label={`${p.title} progress`} />

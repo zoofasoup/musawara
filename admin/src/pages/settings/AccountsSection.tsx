@@ -29,12 +29,12 @@ type Plan = { from: string; to: string; chunks: PlanChunk[]; covered: number; re
 
 function Stat({ icon, label, value, sub }: { icon: Parameters<typeof Icon>[0]["name"]; label: string; value: string; sub?: string }) {
   return (
-    <div className="min-w-0 rounded-xl bg-surface2 px-3 py-2.5">
-      <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted">
+    <div className="min-w-0 rounded-xl bg-surface2 px-3 py-2">
+      <p className="flex items-center gap-1 text-xs font-medium uppercase tracking-wider text-muted">
         <Icon name={icon} className="h-3.5 w-3.5" />
         {label}
       </p>
-      <p className="tnum mt-1 truncate text-[13px] font-medium text-ink" title={value}>{value}</p>
+      <p className="tnum mt-1 truncate text-sm font-medium text-ink" title={value}>{value}</p>
       {sub && <p className="truncate text-xs text-muted">{sub}</p>}
     </div>
   );
@@ -175,7 +175,7 @@ function AccountCard({ a, notify, reload }: { a: any; notify: Notify; reload: ()
       {open && (
         <div className="space-y-4 border-t border-border bg-surface2/50 p-4">
           <div>
-            <p className="mb-1.5 text-xs font-medium text-ink">Pull history</p>
+            <p className="mb-1 text-xs font-medium text-ink">Pull history</p>
             <p className="mb-2 text-xs text-muted">
               The daily sync only refreshes the last 28 days. Use this once to bring in older months. Ranges already pulled are skipped.
             </p>
@@ -203,7 +203,7 @@ function AccountCard({ a, notify, reload }: { a: any; notify: Notify; reload: ()
           </div>
 
           <div>
-            <p className="mb-1.5 text-xs font-medium text-ink">Sync history</p>
+            <p className="mb-1 text-xs font-medium text-ink">Sync history</p>
             <SyncHistory id={a.id} />
           </div>
 
@@ -304,7 +304,7 @@ export function AccountsSection({
               Connect
             </Btn>
           </div>
-          <p className="flex items-center gap-1.5 text-xs text-muted">
+          <p className="flex items-center gap-1 text-xs text-muted">
             <Icon name="info" className="h-3.5 w-3.5" /> Find the ID in Ads Manager, in the account dropdown at the top left. The system user must be assigned to that account.
           </p>
         </form>
@@ -322,10 +322,10 @@ export function AccountsSection({
             <div key={client.id}>
               <div className="mb-2 flex items-center gap-2">
                 <ClientAvatar name={client.name} logoUrl={client.logo_url} color={client.brand_color} size={6} />
-                <p className="text-[13px] font-medium text-ink">{client.name}</p>
+                <p className="text-sm font-medium text-ink">{client.name}</p>
                 <span className="text-xs text-muted">{items.length} account{items.length === 1 ? "" : "s"}</span>
               </div>
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 {items.map((a) => (
                   <AccountCard key={a.id} a={a} notify={notify} reload={() => { reload(); reloadClients(); }} />
                 ))}

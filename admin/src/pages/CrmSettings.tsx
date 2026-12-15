@@ -9,7 +9,7 @@ export function CrmSettings() {
   const team = useApi<{ users: any[]; invites: any[] }>("/admin/users");
   const { notify, node } = useNotify();
   return (
-    <div className="max-w-4xl pb-24">
+    <div className="mx-auto max-w-4xl pb-24">
       <PageHeader title="Settings" subtitle="Invite your team." />
       <TeamSection state={team} clients={clients.data?.clients ?? []} notify={notify} />
       {node}

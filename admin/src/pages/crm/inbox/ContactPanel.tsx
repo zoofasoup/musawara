@@ -112,7 +112,7 @@ export function ContactPanel({ phone, name, tags, onCollapse }: { phone: string;
         <div className="min-w-0 flex-1">
           <p className="truncate text-base font-semibold text-ink">{name}</p>
           <p className="text-sm text-ink2">{fmtPhone(phone)}</p>
-          {tags.length > 0 && <div className="mt-1.5 flex flex-wrap gap-1">{tags.map((tag) => <TagChip key={tag}>{tag}</TagChip>)}</div>}
+          {tags.length > 0 && <div className="mt-1 flex flex-wrap gap-1">{tags.map((tag) => <TagChip key={tag}>{tag}</TagChip>)}</div>}
         </div>
         {onCollapse && <Btn tone="ghost" size="sm" aria-label={t("Hide details")} onClick={onCollapse}><PanelRightClose className="h-4 w-4" /></Btn>}
       </div>

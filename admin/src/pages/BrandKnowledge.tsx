@@ -33,17 +33,17 @@ const FONT_LINE = /^\s*(?:[-•*]\s*)?(fonts?|typefaces?|tipografi|huruf)\s*:/i;
 
 function Chips({ items, tone = "neutral" }: { items: string[]; tone?: "neutral" | "good" | "crit" | "accent" }) {
   return (
-    <ul className="flex flex-wrap gap-1.5">
-      {items.map((c) => <li key={c} className={`rounded-lg px-2.5 py-1 text-xs font-medium ${TONE[tone].soft}`}>{c}</li>)}
+    <ul className="flex flex-wrap gap-1">
+      {items.map((c) => <li key={c} className={`rounded-lg px-2 py-1 text-xs font-medium ${TONE[tone].soft}`}>{c}</li>)}
     </ul>
   );
 }
 
 function PriceTable({ rows }: { rows: Price[] }) {
   return (
-    <div className="mt-1.5 overflow-hidden rounded-xl bg-surface ring-1 ring-hair">
+    <div className="mt-1 overflow-hidden rounded-xl bg-surface ring-1 ring-hair">
       {rows.map((r, i) => (
-        <div key={i} className="flex items-baseline justify-between gap-3 border-b border-hair px-3 py-1.5 text-sm last:border-0">
+        <div key={i} className="flex items-baseline justify-between gap-3 border-b border-hair px-3 py-1 text-sm last:border-0">
           <span className="min-w-0 text-ink2">{r.label}</span>
           <span className="tnum shrink-0 font-semibold text-ink">{r.amount}</span>
         </div>
@@ -57,7 +57,7 @@ function ItemBody({ it }: { it: Item }) {
     return (
       <>
         {it.label && <p className="text-ink">{it.label}</p>}
-        {it.prices ? <PriceTable rows={it.prices} /> : <div className="mt-1.5"><Chips items={it.chips!} /></div>}
+        {it.prices ? <PriceTable rows={it.prices} /> : <div className="mt-1"><Chips items={it.chips!} /></div>}
       </>
     );
   return (
@@ -85,10 +85,10 @@ function Blocks({ list, numbered = false }: { list: Block[]; numbered?: boolean 
           return (
             <div key={i} className="rounded-2xl bg-surface2 p-4">
               <h4 className="mb-2 text-sm font-semibold text-ink">{b.title}</h4>
-              <ul className="space-y-1.5">
+              <ul className="space-y-1">
                 {b.items.map((it, j) => (
                   <li key={j} className="flex gap-2">
-                    <span aria-hidden className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-muted" />
+                    <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-muted" />
                     <div className="min-w-0 flex-1"><ItemBody it={it} /></div>
                   </li>
                 ))}
@@ -108,10 +108,10 @@ function Blocks({ list, numbered = false }: { list: Block[]; numbered?: boolean 
           );
         const Tag = b.ordered ? "ol" : "ul";
         return (
-          <Tag key={i} className="space-y-1.5">
+          <Tag key={i} className="space-y-1">
             {b.items.map((it, j) => (
-              <li key={j} className="flex gap-2.5">
-                {b.ordered ? <span className="tnum w-4 shrink-0 text-right text-xs font-semibold leading-6 text-muted">{j + 1}.</span> : <span aria-hidden className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-muted" />}
+              <li key={j} className="flex gap-2">
+                {b.ordered ? <span className="tnum w-4 shrink-0 text-right text-xs font-semibold leading-6 text-muted">{j + 1}.</span> : <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-muted" />}
                 <div className="min-w-0 flex-1"><ItemBody it={it} /></div>
               </li>
             ))}
@@ -137,12 +137,12 @@ function SwatchGrid({ list }: { list: Swatch[] }) {
             }}
             className="press group block w-full overflow-hidden rounded-2xl bg-surface text-left shadow-[var(--shadow-soft)] ring-1 ring-hair"
           >
-            <span className={`flex h-16 items-end p-2 text-[11px] font-semibold ${inkOn(s.hex) === "dark" ? "text-ink" : "text-white"}`} style={{ background: s.hex }}>
+            <span className={`flex h-16 items-end p-2 text-xs font-semibold ${inkOn(s.hex) === "dark" ? "text-ink" : "text-white"}`} style={{ background: s.hex }}>
               <span className={`transition-opacity group-hover:opacity-100 ${copied === s.hex ? "opacity-100" : "opacity-0"}`}>{copied === s.hex ? t("Copied") : t("Copy")}</span>
             </span>
-            <span className="block px-2.5 py-2">
+            <span className="block px-2 py-2">
               <span className="block truncate text-xs font-medium text-ink">{s.label}</span>
-              <span className="tnum block truncate text-[11px] text-muted">{s.hex}{s.note ? ` · ${s.note}` : ""}</span>
+              <span className="tnum block truncate text-xs text-muted">{s.hex}{s.note ? ` · ${s.note}` : ""}</span>
             </span>
           </button>
         </li>
@@ -202,13 +202,13 @@ function SectionView({ s }: { s: Section }) {
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {v.use.length > 0 && (
               <div className="rounded-2xl bg-surface2 p-4">
-                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-good"><Icon name="checkCircle" className="h-4 w-4" />{t("Use")}</p>
+                <p className="mb-2 flex items-center gap-1 text-xs font-semibold text-good"><Icon name="checkCircle" className="h-4 w-4" />{t("Use")}</p>
                 <Chips items={v.use} tone="good" />
               </div>
             )}
             {v.avoid.length > 0 && (
               <div className="rounded-2xl bg-surface2 p-4">
-                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-crit"><Icon name="xCircle" className="h-4 w-4" />{t("Avoid")}</p>
+                <p className="mb-2 flex items-center gap-1 text-xs font-semibold text-crit"><Icon name="xCircle" className="h-4 w-4" />{t("Avoid")}</p>
                 <Chips items={v.avoid} tone="crit" />
               </div>
             )}
@@ -263,7 +263,7 @@ function SectionCard({ clientId, s, canEdit, onSaved, startEditing = false, onCa
     <section id={anchor(s.key)} className="scroll-mt-28">
       <Bento
         title={
-          <span className="flex items-center gap-2.5">
+          <span className="flex items-center gap-2">
             <span className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${TONE.accent.soft}`}><Icon name={ICON[s.key] ?? "info"} className="h-4 w-4" /></span>
             {t(s.label)}
             {isDraft(s) && <Pill tone="warn" size="sm">Draft</Pill>}
@@ -273,7 +273,7 @@ function SectionCard({ clientId, s, canEdit, onSaved, startEditing = false, onCa
       >
         {editing ? (
           <div className="space-y-2">
-            <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={Math.min(24, Math.max(8, draft.split("\n").length + 2))} placeholder={t(s.hint)} className="w-full font-mono text-[13px]" />
+            <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={Math.min(24, Math.max(8, draft.split("\n").length + 2))} placeholder={t(s.hint)} className="w-full font-mono text-sm" />
             <p className="text-xs text-muted">{t("One point per line. Start with - for a list, 1. for a product with lines under it, Label: for a labelled line. A #hex colour shows as a swatch.")}</p>
             {error && <p className="text-xs text-crit">{error}</p>}
             <div className="flex gap-2">
@@ -284,7 +284,7 @@ function SectionCard({ clientId, s, canEdit, onSaved, startEditing = false, onCa
         ) : (
           <>
             <SectionView s={s} />
-            {meta && <p className="mt-4 text-[11px] text-muted">{meta}</p>}
+            {meta && <p className="mt-4 text-xs text-muted">{meta}</p>}
           </>
         )}
       </Bento>
@@ -309,7 +309,7 @@ function Glance({ byKey }: { byKey: Record<string, Section> }) {
         <p className="mt-2 font-display text-xl leading-snug text-ink md:text-2xl">{promise ?? about}</p>
         {promise && about && <p className="mt-3 text-sm leading-relaxed text-ink2">{about}</p>}
         {voice && (
-          <p className="mt-4 flex gap-2.5 rounded-2xl bg-surface2 p-3 text-sm leading-relaxed text-ink2">
+          <p className="mt-4 flex gap-2 rounded-2xl bg-surface2 p-3 text-sm leading-relaxed text-ink2">
             <Icon name="mail" className="mt-0.5 h-4 w-4 text-musawara-ink" />
             <span><span className="font-medium text-ink">{t("Sounds like")}: </span>{voice}</span>
           </p>
@@ -338,10 +338,10 @@ function Contents({ sections, active }: { sections: Section[]; active: string | 
   const t = useT();
   return (
     <nav aria-label={t("Sections")} className="sticky top-24 hidden self-start lg:block">
-      <ol className="space-y-0.5 rounded-2xl bg-white/60 p-2 shadow-[var(--shadow-soft)]">
+      <ol className="space-y-0.5 rounded-2xl bg-surface/60 p-2 shadow-[var(--shadow-soft)]">
         {sections.map((s) => (
           <li key={s.key}>
-            <a href={`#${anchor(s.key)}`} aria-current={active === s.key ? "location" : undefined} className={`flex min-h-9 items-center gap-2 rounded-xl px-2.5 text-[13px] ${active === s.key ? "bg-surface font-medium text-ink shadow-[var(--shadow-soft)]" : "text-ink2 hover:text-ink"}`}>
+            <a href={`#${anchor(s.key)}`} aria-current={active === s.key ? "location" : undefined} className={`flex min-h-9 items-center gap-2 rounded-xl px-2 text-sm ${active === s.key ? "bg-surface font-medium text-ink shadow-[var(--shadow-soft)]" : "text-ink2 hover:text-ink"}`}>
               <Icon name={ICON[s.key] ?? "info"} className="h-3.5 w-3.5" />
               <span className="min-w-0 flex-1 truncate">{t(s.label)}</span>
               {isDraft(s) && <span title={t("Draft")} className={`h-1.5 w-1.5 rounded-full ${TONE.warn.dot}`} />}
@@ -395,7 +395,7 @@ function LinksPanel({ clientId, links, canEdit, onChanged }: { clientId: number;
   if (!links.length && !canEdit) return null;
   return (
     <section id={anchor("links")} className="scroll-mt-28">
-      <Bento title={<span className="flex items-center gap-2.5"><span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-surface3 text-ink2"><Icon name="link" className="h-4 w-4" /></span>{t("References")}</span>}>
+      <Bento title={<span className="flex items-center gap-2"><span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-surface3 text-ink2"><Icon name="link" className="h-4 w-4" /></span>{t("References")}</span>}>
         {links.length > 0 ? (
           <RowList className="shadow-none ring-1 ring-hair">
             {links.map((l) => (
@@ -445,7 +445,7 @@ export function BrandKnowledge({ clientId }: { clientId: number }) {
     <div className="space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2.5 text-xs text-muted">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
             <span className="flex items-center gap-2">
               <span className="h-1.5 w-24 overflow-hidden rounded-full bg-surface3" aria-hidden>
                 <span className="block h-full rounded-full bg-[var(--accent)]" style={{ width: `${(filled.length / total) * 100}%` }} />
@@ -464,9 +464,9 @@ export function BrandKnowledge({ clientId }: { clientId: number }) {
         <Glance byKey={byKey} />
       )}
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[12.5rem_minmax(0,1fr)]">
+      <div className={`grid grid-cols-1 gap-5 ${filled.length > 0 ? "lg:grid-cols-[12.5rem_minmax(0,1fr)]" : ""}`}>
         {filled.length > 0 && <Contents sections={filled} active={active} />}
-        <div className="min-w-0 space-y-4 lg:col-start-2">
+        <div className={`min-w-0 space-y-4 ${filled.length > 0 ? "lg:col-start-2" : ""}`}>
           {filled.map((s) => <SectionCard key={s.key + s.updated_at} clientId={clientId} s={s} canEdit={canEdit} onSaved={reload} />)}
 
           {canEdit && addingSection && (

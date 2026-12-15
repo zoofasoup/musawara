@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { BASE } from "./lib/api";
 import { useAuth } from "./context/AuthContext";
@@ -24,7 +24,15 @@ const ShareView = lazy(() => import("./pages/ShareView").then((m) => ({ default:
 const AdminSettings = lazy(() => import("./pages/AdminSettings").then((m) => ({ default: m.AdminSettings })));
 const Brand = lazy(() => import("./pages/Brand").then((m) => ({ default: m.Brand })));
 const Setup = lazy(() => import("./pages/Setup").then((m) => ({ default: m.Setup })));
-const Clients = lazy(() => import("./pages/Clients").then((m) => ({ default: m.Clients })));
+/** The old list of client cards now lives on Home; this address opens the chosen client (or Home when there is none). */
+function ClientsRedirect() {
+  const { singleId } = useClientScope();
+  // the client list loads just after the first render: give it a moment before settling for Home
+  const [waited, setWaited] = useState(false);
+  useEffect(() => { const id = window.setTimeout(() => setWaited(true), 1500); return () => window.clearTimeout(id); }, []);
+  if (!singleId && !waited) return null;
+  return <Navigate to={singleId ? `/c/${singleId}` : "/"} replace />;
+}
 const Input = lazy(() => import("./pages/Input").then((m) => ({ default: m.Input })));
 const Board = lazy(() => import("./pages/Board").then((m) => ({ default: m.Board })));
 const Sales = lazy(() => import("./pages/Sales").then((m) => ({ default: m.Sales })));
@@ -114,7 +122,7 @@ function RootRedirect() {
 const PAGES = [
   () => import("./pages/AdminHome"), () => import("./pages/ClientDashboard"), () => import("./pages/CreativeView"),
   () => import("./pages/Approvals"), () => import("./pages/Brand"), () => import("./pages/ClientReport"),
-  () => import("./pages/Setup"), () => import("./pages/Input"), () => import("./pages/SalesGrid"), () => import("./pages/Sales"), () => import("./pages/Clients"),
+  () => import("./pages/Setup"), () => import("./pages/Input"), () => import("./pages/SalesGrid"), () => import("./pages/Sales"),
   () => import("./pages/Planning"), () => import("./pages/Board"), () => import("./pages/Organic"),
   () => import("./pages/AdminSettings"), () => import("./pages/Profile"), () => import("./pages/crm/CrmInbox"), () => import("./pages/crm/CrmContacts"),
 ];
@@ -168,11 +176,12 @@ export function App() {
 
               {/* Team only */}
               <Route element={<StaffOnly />}>
-                <Route path="/clients" element={<Clients />} />
+                <Route path="/clients" element={<ClientsRedirect />} />
                 <Route path="/today" element={<Today />} />
               </Route>
               <Route element={<Needs feature="settings" />}>
-                <Route path="/settings" element={<AdminSettings />} />
+                <Route path="/settings" element={<Navigate to="/settings/meta" replace />} />
+                <Route path="/settings/:section" element={<AdminSettings />} />
                 <Route path="/styleguide" element={<Styleguide />} />
               </Route>
               <Route element={<Needs feature="content" />}>

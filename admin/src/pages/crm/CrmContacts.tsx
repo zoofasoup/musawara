@@ -250,7 +250,7 @@ function ImportSheet({ pipe, notify, onClose, onChanged }: { pipe: Pipe; notify:
               <p className="text-ink"><b>{fmtNum(result.pipeline.cards)}</b> card(s) put on the pipeline, <b>{fmtNum(result.pipeline.values)}</b> field value(s) saved.</p>
               {result.pipeline.errors.length > 0 && (
                 <>
-                  <p className="mt-1.5 font-medium text-crit">{fmtNum(result.pipeline.errors.length)}{result.pipeline.errors.length >= 40 ? "+" : ""} cell(s) were not accepted</p>
+                  <p className="mt-1 font-medium text-crit">{fmtNum(result.pipeline.errors.length)}{result.pipeline.errors.length >= 40 ? "+" : ""} cell(s) were not accepted</p>
                   <ul className="mt-1 space-y-0.5">{result.pipeline.errors.slice(0, 12).map((e, i) => <li key={i} className="break-words">{fmtPhone(e.phone)}: {e.message}</li>)}</ul>
                 </>
               )}
@@ -275,8 +275,8 @@ function ImportSheet({ pipe, notify, onClose, onChanged }: { pipe: Pipe; notify:
             <details className="rounded-2xl bg-surface2/60 p-3 text-xs text-ink2">
               <summary className="cursor-pointer font-medium text-ink">Template with pipeline and fields</summary>
               <p className="mt-2">Columns this number understands, beyond name, number, tags and notes: stage, deal value, closing date, owner{pipe.data.fields.length ? ", and your fields (" + pipe.data.fields.map((f) => f.label).join(", ") + ")" : ""}.</p>
-              <ul className="mt-1.5 list-disc space-y-0.5 pl-4">{TEMPLATE_HELP.map((h) => <li key={h}>{h}</li>)}</ul>
-              <p className="mt-1.5">Stages: {pipe.data.stages.map((s) => s.name).join(", ")}.</p>
+              <ul className="mt-1 list-disc space-y-0.5 pl-4">{TEMPLATE_HELP.map((h) => <li key={h}>{h}</li>)}</ul>
+              <p className="mt-1">Stages: {pipe.data.stages.map((s) => s.name).join(", ")}.</p>
               <Btn className="mt-2" tone="secondary" size="sm" onClick={download}><Download className="size-4" />Download template (CSV)</Btn>
             </details>
           )}

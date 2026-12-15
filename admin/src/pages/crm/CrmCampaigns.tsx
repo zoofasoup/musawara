@@ -167,7 +167,7 @@ function CampaignDetail({ id, ready, notify, onBack }: { id: number; ready: bool
             ) : (
               <Panel className="divide-y divide-border">
                 {rows.slice(0, shown).map((i) => (
-                  <div key={i.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 text-xs">
+                  <div key={i.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-xs">
                     <span className="min-w-0 flex-1 basis-40 break-words font-medium text-ink">{i.name || "No name"}</span>
                     <span className="tnum text-ink2">{fmtPhone(i.phone)}</span>
                     <StatusPill status={i.status} />
@@ -227,7 +227,7 @@ export function CrmCampaigns() {
           ) : (
             <Panel className="divide-y divide-border overflow-hidden">
               {[...list.data!].sort((x, y) => (ORDER[x.status] ?? 9) - (ORDER[y.status] ?? 9) || y.created_at - x.created_at).map((c) => (
-                <button key={c.id} type="button" onClick={() => setView({ kind: "detail", id: c.id })} className="block min-h-11 w-full p-4 text-left hover:bg-surface2">
+                <button key={c.id} type="button" onClick={() => setView({ kind: "detail", id: c.id })} className="block min-h-11 md:min-h-8 w-full p-4 text-left hover:bg-surface2">
                   <span className="flex flex-wrap items-center justify-between gap-2">
                     <span className="min-w-0 break-words text-sm font-semibold text-ink">{c.name}</span>
                     <StatusPill status={c.status} />

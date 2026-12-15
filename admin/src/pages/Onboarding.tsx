@@ -47,7 +47,7 @@ export function Onboarding({ clientId, embedded = false }: { clientId: number; e
         <PageHeader
           title="Onboarding"
           actions={
-            <Link to={`/c/${clientId}`} className={buttonVariants({ variant: "outline", className: "min-h-11 text-xs" })}>
+            <Link to={`/c/${clientId}`} className={buttonVariants({ variant: "outline", className: "min-h-11 md:min-h-8 text-xs" })}>
               Back to dashboard
             </Link>
           }
@@ -67,7 +67,7 @@ export function Onboarding({ clientId, embedded = false }: { clientId: number; e
           <ul className="divide-y divide-border rounded-2xl bg-surface shadow-[var(--shadow-soft)]">
             {data.items.map((i) => (
               <li key={i.id}>
-                <label className="flex min-h-11 cursor-pointer items-center gap-3 px-4 py-2.5">
+                <label className="flex min-h-11 md:min-h-8 cursor-pointer items-center gap-3 px-4 py-2">
                   <Checkbox
                     checked={!!i.done}
                     disabled={busy}
@@ -83,7 +83,7 @@ export function Onboarding({ clientId, embedded = false }: { clientId: number; e
 
       <p className="text-sm text-ink2">
         Brand knowledge: <span className="tnum">{data.brand.filled} of {data.brand.total}</span> sections filled.{" "}
-        <Link to={`/c/${clientId}/brand`} className="inline-flex min-h-11 items-center text-ink underline underline-offset-2">
+        <Link to={`/c/${clientId}/brand`} className="inline-flex min-h-11 md:min-h-8 items-center text-ink underline underline-offset-2">
           Open brand knowledge
         </Link>
       </p>

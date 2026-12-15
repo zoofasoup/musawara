@@ -50,7 +50,7 @@ export function LeadSheet({ lead, name, tags, stages, owners, fields, values, ca
       <div className="space-y-4">
         <div>
           <p className="text-sm text-ink2">{fmtPhone(lead.phone)}</p>
-          {tags.length > 0 && <div className="mt-1.5 flex flex-wrap gap-1">{tags.map((tag) => <TagChip key={tag}>{tag}</TagChip>)}</div>}
+          {tags.length > 0 && <div className="mt-1 flex flex-wrap gap-1">{tags.map((tag) => <TagChip key={tag}>{tag}</TagChip>)}</div>}
         </div>
         <Field label="Stage">
           <NativeSelect className="w-full" value={stageId} onChange={(e) => setStageId(e.target.value)}>

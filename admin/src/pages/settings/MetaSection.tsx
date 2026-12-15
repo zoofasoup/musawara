@@ -119,21 +119,21 @@ export function MetaSection({ state, notify }: { state: ReturnType<typeof useApi
                 </Btn>
               )}
             </div>
-            <p className="flex items-center gap-1.5 text-xs text-muted">
+            <p className="flex items-center gap-1 text-xs text-muted">
               <Icon name="shield" className="h-3.5 w-3.5" /> {t("Encrypted before it is stored, never shown again after saving.")}
             </p>
           </form>
         )}
 
         <details className="group mt-4 border-t border-border pt-3">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-xs font-medium text-ink2 hover:text-ink">
+          <summary className="flex min-h-11 md:min-h-8 cursor-pointer list-none items-center gap-2 text-xs font-medium text-ink2 hover:text-ink">
             <Icon name="info" className="h-4 w-4" />
             {t("How do I get a token?")}
             <Icon name="chevronDown" className="ml-auto h-4 w-4 transition-transform group-open:rotate-180" />
           </summary>
           <ol className="mt-2 space-y-2 text-xs text-ink2">
             {STEPS.map((s, i) => (
-              <li key={i} className="flex gap-2.5">
+              <li key={i} className="flex gap-2">
                 <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-surface3 text-xs font-medium text-ink">{i + 1}</span>
                 <span className="pt-0.5">{t(s)}</span>
               </li>

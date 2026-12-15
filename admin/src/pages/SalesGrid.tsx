@@ -343,7 +343,7 @@ export function SalesGrid({ rows, months, notify, onChanged }: { rows: SavedSale
       </DataGrid>
 
       <div className="pt-3">
-        <p className="mb-1.5 text-xs font-medium text-ink">By closer{month ? ` · ${month}` : ""}</p>
+        <p className="mb-1 text-xs font-medium text-ink">By closer{month ? ` · ${month}` : ""}</p>
         <Panel className="overflow-x-auto">
           <table className="w-full min-w-[420px] text-left text-xs">
             <thead className="bg-surface2 text-xs text-muted">
