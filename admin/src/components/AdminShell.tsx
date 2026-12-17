@@ -204,6 +204,7 @@ function useClientParts(): Part[] | null {
     ...(can("ads") ? [{ to: base, label: "Overview", end: true }, { to: `${base}/creatives`, label: "Ads" }] : []),
     ...(can("sales") ? [{ to: `${base}/sales`, label: "Sales" }] : []),
     ...(can("content") ? [{ to: `${base}/organic`, label: "Organic" }] : []),
+    ...(can("ads") ? [{ to: `${base}/automations`, label: "Automations" }] : []),
     ...(can("approvals") ? [{ to: `${base}/approvals`, label: "Client approvals" }] : []),
     { to: `${base}/brand`, label: "Brand" },
   ];

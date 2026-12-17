@@ -23,6 +23,8 @@ import { jubelioCfg, syncJubelio } from "./lib/jubelio";
 import { shopeeCfg, syncAllShops } from "./lib/shopee";
 import notionRoutes from "./routes/notion";
 import mcpRoutes from "./routes/mcp";
+import metaWebhookRoutes from "./routes/metaWebhook";
+import waAutomationHook from "./routes/waAutomationHook";
 import { notionCfg, runNotionSync } from "./lib/notion";
 import { syncAllAccounts } from "./lib/sync";
 import { pollAllOrganic } from "./lib/organic";
@@ -51,6 +53,9 @@ app.route("/api/shopee", shopeeRoutes);
 app.route("/api/jubelio", jubelioRoutes);
 app.route("/api/notion", notionRoutes);
 app.route("/api/mcp", mcpRoutes);
+// Public on purpose: Meta calls it. It answers only a correct verify token (GET) or a correctly signed body (POST).
+app.route("/api/webhooks/meta", metaWebhookRoutes);
+app.route("/api/webhooks/whatsapp", waAutomationHook); // public: needs the x-wa-automation-secret header
 
 // Public, no secrets. Plain: is the Worker up and the database answering. ?deep=1 also reports the last run of each
 // scheduled job and answers 503 when one failed or went quiet, so an uptime monitor can watch the cron too.

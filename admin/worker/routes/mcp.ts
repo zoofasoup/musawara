@@ -1,10 +1,11 @@
-// MCP server (Streamable HTTP, stateless): lets an AI client read the brand knowledge of every brand.
-// Read only, and only brand knowledge: client names, the written sections and the reference links. Guarded by the
+// MCP server (Streamable HTTP, stateless): lets an AI client read the brand knowledge of every brand and work with a few
+// platform tools (lib/mcpTools.ts: clients, summaries, tasks, alerts; create_task is the only write). Guarded by the
 // MCP_TOKEN secret (no login session in an AI client); unset or short secret = disabled.
 
 import { Hono } from "hono";
 import { SECTIONS, SECTION_COUNT, brandMarkdown } from "../lib/brand";
 import { tokenMatches } from "../lib/sheetSync";
+import { PLATFORM_TOOLS, callPlatformTool } from "../lib/mcpTools";
 import type { Env, Vars } from "../types";
 
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
@@ -38,7 +39,7 @@ const TOOLS = [
       additionalProperties: false,
     },
   },
-].map((t) => ({ ...t, annotations: { readOnlyHint: true } }));
+].map((t) => ({ ...t, annotations: { readOnlyHint: true } })).concat(PLATFORM_TOOLS as any);
 
 type Brand = { id: number; name: string; slug: string };
 type Row = { client_id: number; section: string; body: string };
@@ -95,7 +96,7 @@ async function callTool(db: D1Database, name: string, args: Record<string, unkno
     return text(hits.slice(0, 40).join("\n") + more);
   }
 
-  return null;
+  return callPlatformTool({ DB: db }, name, args);
 }
 
 const route = new Hono<{ Bindings: Env; Variables: Vars }>();
@@ -121,8 +122,8 @@ route.post("/", async (c) => {
     return ok({
       protocolVersion: VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : VERSIONS[0],
       capabilities: { tools: {} },
-      serverInfo: { name: "musawara-brand-knowledge", version: "1.0.0" },
-      instructions: "Brand knowledge of the brands Musawara works with. Read only. It is internal strategy: do not mix one brand's knowledge into another brand's work unless asked.",
+      serverInfo: { name: "musawara-brand-knowledge", version: "1.1.0" },
+      instructions: "Brand knowledge of the brands Musawara works with. Brand tools are read only; create_task is the only tool that writes (titles start with [AI]). It is internal strategy: do not mix one brand's knowledge into another brand's work unless asked.",
     });
   }
   if (msg.method === "ping") return ok({});

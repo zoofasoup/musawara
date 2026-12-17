@@ -39,6 +39,7 @@ const Sales = lazy(() => import("./pages/Sales").then((m) => ({ default: m.Sales
 const Planning = lazy(() => import("./pages/Planning").then((m) => ({ default: m.Planning })));
 const Styleguide = lazy(() => import("./pages/Styleguide").then((m) => ({ default: m.Styleguide })));
 const Profile = lazy(() => import("./pages/Profile").then((m) => ({ default: m.Profile })));
+const Automations = lazy(() => import("./pages/automations/Automations").then((m) => ({ default: m.Automations })));
 const Organic = lazy(() => import("./pages/Organic").then((m) => ({ default: m.Organic })));
 const ClientReport = lazy(() => import("./pages/ClientReport").then((m) => ({ default: m.ClientReport })));
 const ShareReport = lazy(() => import("./pages/ClientReport").then((m) => ({ default: m.ShareReport })));
@@ -152,6 +153,7 @@ export function App() {
                   {/* the Alerts tab became "Needs action" at the top of Ads */}
                   <Route path="alerts" element={<AlertsMoved />} />
                   <Route path="report" element={<ClientRoute page={ClientReport} />} />
+                  <Route path="automations" element={<ClientRoute page={Automations} />} />
                 </Route>
                 <Route path="brand" element={<ClientRoute page={Brand} />} />
                 {/* Brand files became the Files tab of Brand (audit PR 12) */}

@@ -35,6 +35,11 @@ export type Env = {
   /** Notion internal integration token (wrangler secret) and an optional override of the board's database id. */
   NOTION_TOKEN?: string;
   NOTION_DATABASE_ID?: string;
+  /** Meta webhook (wrangler secrets). Verify token = the string typed into the app's webhook setup; app secret signs every POST (X-Hub-Signature-256). Unset = the webhook refuses everything. */
+  META_WEBHOOK_VERIFY_TOKEN?: string;
+  META_APP_SECRET?: string;
+  /** Shared secret the WhatsApp gateway sends in x-wa-automation-secret when it pushes an incoming message. Unset = the hook refuses everything. */
+  WA_AUTOMATION_SECRET?: string;
   /** Test-only override of https://graph.facebook.com for the Conversions API. */
   GRAPH_BASE?: string;
 };

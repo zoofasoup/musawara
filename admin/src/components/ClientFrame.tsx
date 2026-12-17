@@ -1,6 +1,6 @@
 // Frame around every page of one client: one frozen bar with the client's menu at the left and the client (with its last
 // sync) at the right, like the CRM. It stays on screen while the page scrolls.
-// The bar has six fixed tabs (Overview, Ads, Sales, Organic, Client approvals, Brand). The report is a button on Overview and Ads; Setup is a button on each client in Configuration → Clients.
+// The bar has seven fixed tabs (Overview, Ads, Sales, Organic, Automations, Client approvals, Brand). The report is a button on Overview and Ads; Setup is a button on each client in Configuration → Clients.
 // Brand holds the guide and the files. Sales holds every source (CS sheet, Jubelio, Shopee) behind one switch.
 // Pages inside it render underneath and keep their own content only.
 
@@ -42,12 +42,13 @@ export function ClientFrame() {
   const open = alerts.data?.alerts.filter((a) => !a.acknowledged).length ?? 0;
   const base = `/c/${clientId}`;
   const approvals: Tab = { to: `${base}/approvals`, label: "Client approvals", icon: "checkCircle", badge: pending.data?.requests.length, tone: "accent" };
-  // Six fixed tabs (audit 2026-12-12, 3a), the same for every client, so a tab never moves: Overview, Ads, Sales, Content,
-  // Approvals, Brand. A role sees the ones it can open. Content opens the Instagram connect step until an account is tracked.
+  // Seven fixed tabs (audit 2026-12-12, 3a; Automations added 2026-12-16), the same for every client, so a tab never moves: Overview, Ads, Sales, Organic,
+  // Automations, Approvals, Brand. A role sees the ones it can open. Content opens the Instagram connect step until an account is tracked.
   const tabs: Tab[] = [
     ...(can("ads") ? [{ to: base, label: "Overview", icon: "chart" as const, end: true }, { to: `${base}/creatives`, label: "Ads", icon: "image" as const, badge: open, tone: "crit" as const }] : []),
     ...(can("sales") ? [{ to: `${base}/sales`, label: "Sales", icon: "spend" as const }] : []),
     ...(can("content") ? [{ to: `${base}/organic`, label: "Organic", icon: "camera" as const }] : []),
+    ...(can("ads") ? [{ to: `${base}/automations`, label: "Automations", icon: "mail" as const }] : []),
     ...(can("approvals") ? [approvals] : []),
     { to: `${base}/brand`, label: "Brand", icon: "building" },
   ];
