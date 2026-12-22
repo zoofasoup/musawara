@@ -15,6 +15,8 @@ export type KanbanColumn = {
   empty?: string;
   /** Tailwind background class for the little colour bar before the title, e.g. "bg-chart-3". */
   color?: string;
+  /** The real number of cards in the column when `items` holds only part of them. Default: the cards shown. */
+  total?: number;
   /** Adds a "+" in the header and an "Add new" row at the bottom of the column. */
   onAdd?: () => void;
 };
@@ -124,13 +126,14 @@ export function Kanban<T>({ columns, items, getId, getColumn, canDrag = () => tr
         {columns.map((col) => {
           const here = items.filter((i) => colOf(i) === col.id);
           return (
-            <Column key={col.id} col={col} count={here.length}>
+            <Column key={col.id} col={col} count={col.total ?? here.length}>
               {here.map((i) => (
                 <Card key={key(i)} id={key(i)} draggable={canDrag(i) && !(key(i) in pending)}>
                   {renderCard(i)}
                 </Card>
               ))}
-              {!here.length && <p className="rounded-xl border border-dashed border-ink/15 px-1 py-6 text-center text-xs text-muted">{col.empty ?? "Empty"}</p>}
+              {!here.length && !col.total && <p className="rounded-xl border border-dashed border-ink/15 px-1 py-6 text-center text-xs text-muted">{col.empty ?? "Empty"}</p>}
+              {col.total !== undefined && col.total > here.length && here.length > 0 && <p className="px-1 py-2 text-center text-xs text-muted">Newest {here.length} of {col.total}</p>}
             </Column>
           );
         })}

@@ -255,3 +255,23 @@ test("export: an Owner downloads the board as CSV with custom fields; others are
     assert.equal((await call(2, "GET", "/export.csv?account=2")).status, 403, "a CRM member cannot export everything");
   } finally { done(); }
 });
+
+test("the board loads the newest cards of each stage, and its counts and values are the real totals", async () => {
+  const { call, DB, done } = await setup();
+  try {
+    const { stages } = await json(await call(2, "GET", "?account=2"));
+    const [neu, contacted] = stages;
+    const marks = Array.from({ length: 1050 }, () => "(2,?,?,?)").join(",");
+    const binds: unknown[] = [];
+    for (let i = 0; i < 1050; i++) binds.push("62811" + String(i).padStart(7, "0"), neu.id, i < 2 ? 5000000 : null);
+    await DB.prepare(`INSERT INTO crm_leads (wa_account_id, phone, stage_id, value_idr) VALUES ${marks}`).bind(...binds).run();
+    await DB.prepare("INSERT INTO crm_leads (wa_account_id, phone, stage_id, value_idr) VALUES (2,'6282100000001',?,7000000)").bind(contacted.id).run();
+    const ov = await json(await call(2, "GET", "?account=2"));
+    assert.equal(ov.totals.count, 1051, "the real number of cards");
+    assert.equal(ov.totals.by_stage[neu.id].count, 1050);
+    assert.equal(ov.totals.by_stage[neu.id].value_idr, 10000000, "values count cards the board did not load too");
+    assert.equal(ov.totals.per_stage_limit, 1000);
+    assert.equal(ov.leads.filter((l: any) => l.stage_id === neu.id).length, 1000, "a huge stage is capped");
+    assert.equal(ov.leads.filter((l: any) => l.stage_id === contacted.id).length, 1, "a small stage is never pushed out by a huge one");
+  } finally { done(); }
+});
