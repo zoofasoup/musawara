@@ -4,14 +4,17 @@ import { useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Btn, Empty, Panel, Pill, RowList, useNotify } from "../../../components/kit";
+import { CardSkeleton } from "../../../components/ui";
+import { useCan } from "../../../lib/can";
+import { useAiAgent } from "./api";
 import { useT } from "../../../context/LangContext";
 import { DELIVERY, FOLLOW_UP, NO_REPLY, SETTINGS_GROUPS } from "./aiSample";
 
-export function SwitchRow({ name, what, on, set }: { name: string; what: string; on: boolean; set: (v: boolean) => void }) {
+export function SwitchRow({ name, what, on, set, disabled }: { name: string; what: string; on: boolean; set: (v: boolean) => void; disabled?: boolean }) {
   const t = useT();
   return (
     <li className="flex items-start gap-3 px-4 py-3">
-      <Checkbox className="mt-0.5" checked={on} onCheckedChange={(v) => set(v === true)} aria-label={t(name)} />
+      <Checkbox className="mt-0.5" checked={on} disabled={disabled} onCheckedChange={(v) => set(v === true)} aria-label={t(name)} />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-ink">{t(name)}</p>
         <p className="text-xs text-muted">{t(what)}</p>
@@ -22,15 +25,33 @@ export function SwitchRow({ name, what, on, set }: { name: string; what: string;
 
 export function SettingsTab() {
   const t = useT();
-  const [on, setOn] = useState<Record<string, boolean>>(() => Object.fromEntries(SETTINGS_GROUPS.flatMap((g) => g.items.map((i) => [i.id, i.on]))));
+  const { notify, node } = useNotify();
+  const owner = useCan()("settings");
+  const agent = useAiAgent();
   const [noReply, setNoReply] = useState(NO_REPLY[0].id);
+  const [mine, setMine] = useState<Record<string, boolean>>({}); // what was just toggled, shown at once while it is saved
   const current = NO_REPLY.find((n) => n.id === noReply) ?? NO_REPLY[0];
+  if (!agent.data) return agent.error ? <Empty icon="info" title="Could not load the agent" hint={agent.error} compact /> : <CardSkeleton />;
+  const saved = agent.data.settings;
+  const value = (i: { id: string; on: boolean }) => mine[i.id] ?? saved[i.id] ?? i.on;
+  const toggle = async (id: string, v: boolean) => {
+    setMine((m) => ({ ...m, [id]: v }));
+    try {
+      await agent.call("PUT", "/agent", { settings: { [id]: v } });
+      agent.reload();
+    } catch (e: any) {
+      notify(e.message);
+    } finally {
+      setMine((m) => { const { [id]: _drop, ...rest } = m; return rest; });
+    }
+  };
   return (
     <div className="space-y-4">
+      {!owner && <p className="px-1 text-xs text-muted">{t("Only an Owner can change these.")}</p>}
       {SETTINGS_GROUPS.map((g) => (
         <section key={g.title} className="space-y-2">
           <h2 className="px-1 text-xs font-semibold text-ink2">{t(g.title)}</h2>
-          <RowList>{g.items.map((i) => <SwitchRow key={i.id} name={i.name} what={i.what} on={on[i.id]} set={(v) => setOn((s) => ({ ...s, [i.id]: v }))} />)}</RowList>
+          <RowList>{g.items.map((i) => <SwitchRow key={i.id} name={i.name} what={i.what} on={value(i)} disabled={!owner} set={(v) => void toggle(i.id, v)} />)}</RowList>
         </section>
       ))}
       <section className="space-y-2">
@@ -40,8 +61,10 @@ export function SettingsTab() {
             {NO_REPLY.map((n) => <option key={n.id} value={n.id}>{t(n.name)}</option>)}
           </NativeSelect>
           <p className="text-xs text-muted">{t(current.what)}</p>
+          <p className="text-xs text-muted">{t("This choice is not saved yet.")}</p>
         </Panel>
       </section>
+      {node}
     </div>
   );
 }

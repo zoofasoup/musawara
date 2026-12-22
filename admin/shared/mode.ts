@@ -4,7 +4,7 @@ export const isCrmMode = (v: unknown): boolean => v === "crm";
 const OPEN: RegExp[] = [
   /^\/api\/health$/,
   /^\/api\/auth(\/|$)/,
-  /^\/api\/(crm|pipeline|crm-tasks|crm-ads)(\/|$)/,
+  /^\/api\/(crm|pipeline|crm-tasks|crm-ads|ai)(\/|$)/,
   /^\/api\/admin\/(users|invites)(\/|$)/,
 ];
 

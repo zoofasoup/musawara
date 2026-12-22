@@ -121,6 +121,7 @@ test("every routed page renders PageHeader (allowlist: pages with another kind o
     "pages/ClientReport.tsx": "renders ReportView, whose title is the client's name (team and share)",
     "pages/ClientDashboard.tsx": "client home: the client name is the title (h1 in its own header)",
     "pages/crm/CrmInbox.tsx": "full-height inbox; CrmFrame and the conversation list carry the title",
+    "pages/crm/ai/AiAssistant.tsx": "chatbot page: its greeting is the title (sr-only h1), like a chat app",
   };
   const pages = routedPages();
   assert.ok(pages.length > 25, "found the routed pages in App.tsx");
