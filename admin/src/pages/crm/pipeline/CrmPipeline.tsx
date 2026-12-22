@@ -19,6 +19,8 @@ import { STAGE_BAR, useFieldValues, usePipeline, type Lead } from "./api";
 
 const todayYmd = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
 const daysIn = (sql: string) => Math.max(0, Math.floor((Date.now() - Date.parse(sql.replace(" ", "T") + "Z")) / 86_400_000));
+/** Cards a column shows at first, and how many "Show more" adds: a few thousand draggable cards at once make dragging lag. */
+const PAGE = 60;
 const compactRp = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(1).replace(/\.0$/, "")} M` : n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(/\.0$/, "")} jt` : fmtRp(n));
 
 export function CrmPipeline() {
@@ -52,6 +54,15 @@ export function CrmPipeline() {
     const c = byPhone.get(l.phone);
     return l.phone.includes(dq) || (c?.name ?? "").toLowerCase().includes(dq) || (c?.tags ?? []).some((t) => t.includes(dq));
   }), [data, dq, byPhone, mine, user?.id]);
+
+  const [shown, setShown] = useState<Record<number, number>>({});
+  const filtering = mine || !!dq;
+  const matchByStage = useMemo(() => {
+    const m = new Map<number, Lead[]>();
+    for (const l of leads) { const a = m.get(l.stage_id); if (a) a.push(l); else m.set(l.stage_id, [l]); }
+    return m;
+  }, [leads]);
+  const shownCards = useMemo(() => [...matchByStage].flatMap(([id, arr]) => arr.slice(0, shown[id] ?? PAGE)), [matchByStage, shown]);
 
   const stageById = useMemo(() => new Map((data?.stages ?? []).map((s) => [s.id, s])), [data]);
   // Totals come from the server: the board itself holds only the newest cards of each stage.
@@ -91,8 +102,8 @@ export function CrmPipeline() {
       {view === "funnel" && <Funnel call={board.call} version={data.leads.length + ":" + data.leads.map((l) => l.stage_id).join(",")} />}
       {view === "board" && data.totals.count > 0 && (
         <Kanban<Lead>
-          columns={data.stages.map((s) => ({ id: String(s.id), total: stageTotal(s.id).count, label: colSum(s.id) ? `${s.name} · ${compactRp(colSum(s.id))}` : s.name, color: STAGE_BAR[s.color], empty: t("Drop a card here") }))}
-          items={leads}
+          columns={data.stages.map((s) => ({ id: String(s.id), total: filtering ? matchByStage.get(s.id)?.length ?? 0 : stageTotal(s.id).count, onMore: (matchByStage.get(s.id)?.length ?? 0) > (shown[s.id] ?? PAGE) ? () => setShown((p) => ({ ...p, [s.id]: (p[s.id] ?? PAGE) + PAGE })) : undefined, label: colSum(s.id) ? `${s.name} · ${compactRp(colSum(s.id))}` : s.name, color: STAGE_BAR[s.color], empty: t("Drop a card here") }))}
+          items={shownCards}
           // one row that scrolls sideways, however many stages there are
           className="lg:grid-cols-none! lg:grid-flow-col lg:auto-cols-[minmax(16rem,1fr)] lg:overflow-x-auto lg:pb-2"
           getId={(l) => l.phone}

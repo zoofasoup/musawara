@@ -17,6 +17,8 @@ export type KanbanColumn = {
   color?: string;
   /** The real number of cards in the column when `items` holds only part of them. Default: the cards shown. */
   total?: number;
+  /** When the column shows only part of its cards: loads more of them. Shows a "Show more" button under the cards. */
+  onMore?: () => void;
   /** Adds a "+" in the header and an "Add new" row at the bottom of the column. */
   onAdd?: () => void;
 };
@@ -133,7 +135,12 @@ export function Kanban<T>({ columns, items, getId, getColumn, canDrag = () => tr
                 </Card>
               ))}
               {!here.length && !col.total && <p className="rounded-xl border border-dashed border-ink/15 px-1 py-6 text-center text-xs text-muted">{col.empty ?? "Empty"}</p>}
-              {col.total !== undefined && col.total > here.length && here.length > 0 && <p className="px-1 py-2 text-center text-xs text-muted">Newest {here.length} of {col.total}</p>}
+              {col.total !== undefined && col.total > here.length && here.length > 0 && (
+                <div className="flex flex-col items-center gap-1 px-1 py-2 text-center text-xs text-muted">
+                  <p>Showing {here.length} of {col.total}</p>
+                  {col.onMore && <button type="button" onClick={col.onMore} className="min-h-9 rounded-xl px-3 text-ink2 hover:bg-surface/70 hover:text-ink">Show more</button>}
+                </div>
+              )}
             </Column>
           );
         })}
