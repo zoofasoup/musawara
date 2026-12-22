@@ -1,55 +1,6 @@
 // Sample content for the AI agent screens. Nothing here is real: invented business, steps and numbers, so the screens can be reviewed
 // before any of it is connected. Stage 2 replaces each export with data from the agent's own records.
 
-export type FlowStep = { id: number; name: string; when: string; does: string; next: string };
-
-export const TRIAGE: FlowStep = {
-  id: 1,
-  name: "Triage",
-  when: "The first step of every chat.",
-  does: "Read the message and find the intent: package or price question, payment, consultation, status check, complaint, or other. On the first message, greet and answer in the matching step in the same turn. Ask once for name, travel month, number of people and family needs, unless the customer already said them.",
-  next: "Goes to the step that matches the intent.",
-};
-
-export const BRANCHES: FlowStep[] = [
-  { id: 2, name: "Complaint, refund, emergency", when: "The customer complains, is angry, asks for a refund or cancel, asks for a call, or reports an emergency.", does: "Answer with empathy and never argue. For an emergency, tell the customer to contact the group leader at once and give the office number. Create a complaint ticket once, then hand over to a person.", next: "Back to Triage." },
-  { id: 3, name: "Payment proof", when: "The customer sends a photo or file of a transfer receipt.", does: "Say the proof is received and that the admin will check it. Never say the payment is confirmed. If there is no image, ask for the photo.", next: "Hand over to the admin, then back to Triage." },
-  { id: 4, name: "Registration status", when: "The customer asks about a registration, a document or a payment summary, or gives a registration number.", does: "Ask for the name and registration number, check them once, and tell only what the check returns.", next: "Back to Triage." },
-  { id: 5, name: "Consultation", when: "The customer wants a consultation call or a reschedule.", does: "Offer up to three open slots at least three hours away, book the one chosen, and send the meeting link only after the booking succeeds.", next: "Back to Triage." },
-  { id: 6, name: "Package and payment info", when: "The customer asks about a package, price, date, seats, what is included, or how to pay.", does: "Look up live packages before saying any price, date or seat count. A departure is closed only when the system says so. Recommend one open departure that fits.", next: "To the summary step once a package is chosen." },
-  { id: 7, name: "Other", when: "Anything that fits none of the steps above.", does: "Answer general questions only from the knowledge base. If the answer is not there, say the team will confirm and hand over.", next: "Back to Triage." },
-  { id: 8, name: "Package summary and payment proof request", when: "The customer has chosen or confirmed a package.", does: "Send a short summary: package, date, room, number of people and the total deposit. Add the payment link and ask for the transfer proof.", next: "Back to Triage." },
-];
-
-export const HAND_OVER: FlowStep = { id: 9, name: "Hand over", when: "A step asks for a person.", does: "Tell the customer that a consultant follows up, and flag the chat for the team.", next: "The last step." };
-
-export const ALWAYS = [
-  "Reply in Bahasa Indonesia. Keep replies short and friendly. Address the customer as Kak.",
-];
-export const NEVER = [
-  "State a package, price, date or seat count unless a lookup in this turn returned it.",
-  "Type a bank account number. Send the payment page link instead.",
-  "Verify a transfer or say that a payment is received.",
-  "Say a consultation is booked unless the booking result says it is.",
-  "Say the team will follow up unless the chat is handed over in the same turn.",
-  "Ask for or save an ID number, a passport number or a document photo in the chat.",
-];
-export const STYLE = "Warm, polite and brief. Greet with “Kak”. Refer to ourselves as “kami”. At most three sentences per message and one emoji.";
-
-export type Tool = { id: string; name: string; what: string; on: boolean; group: "Lookups" | "Writes" | "Messaging" };
-export const TOOLS: Tool[] = [
-  { id: "packages", name: "Look up packages", what: "Reads live packages, prices, dates and seats from the website.", on: true, group: "Lookups" },
-  { id: "status", name: "Check registration status", what: "Checks a registration by number and returns its status.", on: true, group: "Lookups" },
-  { id: "slots", name: "List consultation slots", what: "Returns open consultation times for the next 14 days.", on: true, group: "Lookups" },
-  { id: "lead", name: "Save a lead", what: "Creates or updates the contact with notes and a follow-up date.", on: true, group: "Writes" },
-  { id: "book", name: "Book a consultation", what: "Books a slot and returns the meeting link.", on: true, group: "Writes" },
-  { id: "complaint", name: "Create a complaint", what: "Opens a ticket with category and urgency.", on: true, group: "Writes" },
-  { id: "tag", name: "Tag the chat", what: "Adds labels such as cold, hot or prospect from the conversation.", on: true, group: "Writes" },
-  { id: "followup", name: "Schedule a follow-up", what: "Plans a check-in up to 30 days ahead.", on: true, group: "Messaging" },
-  { id: "hand", name: "Hand over to a person", what: "Flags the chat for the team with a short reason.", on: true, group: "Messaging" },
-  { id: "image", name: "Send a flyer", what: "Sends a stored image together with the answer.", on: false, group: "Messaging" },
-];
-
 export const KNOWLEDGE = [
   { name: "Payment and company profile", kind: "Article", updated: "21 Dec" },
   { name: "Frequently asked questions", kind: "Article", updated: "21 Dec" },

@@ -140,9 +140,9 @@ export function AiAssistant() {
   );
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3">
+    <div className="flex h-full min-h-0 flex-col">
       <h1 className="sr-only">{t("Assistant")}</h1>
-      <div className="flex min-h-[28rem] flex-1 overflow-hidden rounded-2xl bg-surface shadow-[var(--shadow-soft)]">
+      <div className="flex min-h-[28rem] flex-1 overflow-hidden bg-surface">
         {navOpen && (
           <aside aria-label={t("History")} className="hidden w-64 shrink-0 flex-col border-r border-border bg-surface2/40 p-3 lg:flex">
             <SidePanel chats={chats} openId={openId ?? 0} onOpen={open} onNew={() => void newChat()} onSample={sample} onFold={() => setNav(false)} />

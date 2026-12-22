@@ -6,6 +6,7 @@ import { Hono } from "hono";
 import type { Env, Vars } from "../types";
 import { requirePerm } from "../middleware";
 import { acct, crmAccount } from "../lib/crmGuard";
+import { TEMPLATES, cleanFlow, fromTemplate, parseFlow } from "../../shared/aiFlow";
 
 const ai = new Hono<{ Bindings: Env; Variables: Vars }>();
 ai.use("*", requirePerm("crm"), crmAccount);
@@ -44,6 +45,35 @@ ai.put("/agent", requirePerm("settings"), async (c) => {
   }
   await c.env.DB.prepare("UPDATE ai_agents SET mode=?, settings_json=?, updated_by=?, updated_at=datetime('now') WHERE id=?").bind(mode, JSON.stringify(settings), c.get("user").id, cur.id).run();
   return c.json(shape(await agentOf(c)));
+});
+
+// ------------------------------------------------------------------ flow: steps, rules and tools (shared/aiFlow.ts)
+ai.get("/templates", (c) => c.json({ templates: TEMPLATES.map(({ id, name, about, flow }) => ({ id, name, about, steps: flow.steps.length })) }));
+
+ai.get("/flow", async (c) => {
+  const row = await c.env.DB.prepare("SELECT flow_json FROM ai_agents WHERE id=?").bind((await agentOf(c)).id).first<{ flow_json: string }>();
+  return c.json(parseFlow(row?.flow_json));
+});
+
+async function saveFlow(c: Parameters<typeof acct>[0], flow: unknown) {
+  const a = await agentOf(c);
+  await c.env.DB.prepare("UPDATE ai_agents SET flow_json=?, updated_by=?, updated_at=datetime('now') WHERE id=?").bind(JSON.stringify(flow), c.get("user").id, a.id).run();
+}
+
+ai.put("/flow", requirePerm("settings"), async (c) => {
+  const r = cleanFlow(await c.req.json().catch(() => null));
+  if ("error" in r) return c.json({ error: r.error }, 400);
+  await saveFlow(c, r.flow);
+  return c.json(r.flow);
+});
+
+/** Replaces the flow with a template's copy. The agent is then edited like any other; the template is only a head start. */
+ai.post("/flow/template", requirePerm("settings"), async (c) => {
+  const b: any = await c.req.json().catch(() => null);
+  const flow = typeof b?.id === "string" ? fromTemplate(b.id) : null;
+  if (!flow) return c.json({ error: "Unknown template." }, 400);
+  await saveFlow(c, flow);
+  return c.json(flow);
 });
 
 // ------------------------------------------------------------------ assistant chats

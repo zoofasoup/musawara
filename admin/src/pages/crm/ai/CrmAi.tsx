@@ -9,7 +9,8 @@ import { Segmented } from "../../../components/Segmented";
 import { useT } from "../../../context/LangContext";
 import { FlowMap } from "./FlowMap";
 import { DeliveryTab, EmptyTab, FollowUpTab, SettingsTab } from "./AgentTabs";
-import { ALWAYS, BRANCHES, CHAT_SAMPLE, HAND_OVER, KNOWLEDGE, NEVER, REPORT, STYLE, TOOLS, TRIAGE, VERSIONS, type FlowStep, type Tool } from "./aiSample";
+import { CHAT_SAMPLE, KNOWLEDGE, REPORT, VERSIONS } from "./aiSample";
+import { StepsPart, ToolsPart } from "./AgentFlow";
 
 type Part = "settings" | "delivery" | "spec" | "grader" | "knowledge" | "stickers" | "actions" | "followup" | "rules";
 const PARTS = [
@@ -23,59 +24,6 @@ const PARTS = [
   { value: "followup" as const, label: "Auto Follow-up" },
   { value: "rules" as const, label: "Rule-Based" },
 ];
-
-function StepRow({ step, onOpen }: { step: FlowStep; onOpen: (s: FlowStep) => void }) {
-  const t = useT();
-  return (
-    <li>
-      <Btn tone="ghost" onClick={() => onOpen(step)} className="h-auto min-h-14 w-full justify-start gap-3 whitespace-normal rounded-none px-4 py-3 text-left">
-        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface3 text-xs font-semibold text-ink2">{step.id}</span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold text-ink">{t(step.name)}</span>
-          <span className="block truncate text-xs font-normal text-muted">{t(step.when)}</span>
-        </span>
-      </Btn>
-    </li>
-  );
-}
-
-function StepSheet({ step, onClose }: { step: FlowStep; onClose: () => void }) {
-  const t = useT();
-  return (
-    <Sheet title={step.name} onClose={onClose}>
-      <h2 className="mb-3 text-base font-semibold text-ink">{t(step.name)}</h2>
-      <div className="space-y-4 text-sm">
-        <div><p className="mb-1 text-xs font-semibold text-ink2">{t("When this step runs")}</p><p className="text-ink">{t(step.when)}</p></div>
-        <div><p className="mb-1 text-xs font-semibold text-ink2">{t("What the AI does")}</p><Textarea readOnly rows={7} value={step.does} aria-label={t("What the AI does")} /></div>
-        <div><p className="mb-1 text-xs font-semibold text-ink2">{t("Next steps")}</p><p className="text-ink">{t(step.next)}</p></div>
-      </div>
-    </Sheet>
-  );
-}
-
-function Rules() {
-  const t = useT();
-  return (
-    <Panel className="space-y-4 p-4">
-      <div>
-        <h2 className="text-sm font-semibold text-ink">{t("Rules for every step")}</h2>
-        <p className="mt-0.5 text-xs text-muted">{t("These apply in every step. A change goes into a change request first.")}</p>
-      </div>
-      <div className="space-y-2">
-        <p className="flex items-center gap-2 text-xs font-semibold text-ink2"><Pill tone="good" size="sm">{t("Always")}</Pill></p>
-        <ul className="space-y-2 text-sm text-ink">{ALWAYS.map((a) => <li key={a}>{t(a)}</li>)}</ul>
-      </div>
-      <div className="space-y-2">
-        <p className="flex items-center gap-2 text-xs font-semibold text-ink2"><Pill tone="crit" size="sm">{t("Never")}</Pill></p>
-        <ul className="space-y-2 text-sm text-ink">{NEVER.map((a) => <li key={a}>{t(a)}</li>)}</ul>
-      </div>
-      <div>
-        <p className="mb-1 text-xs font-semibold text-ink2">{t("Conversation style")}</p>
-        <p className="text-sm text-ink">{t(STYLE)}</p>
-      </div>
-    </Panel>
-  );
-}
 
 function ChangeChat({ notify }: { notify: (text: string) => void }) {
   const t = useT();
@@ -93,44 +41,6 @@ function ChangeChat({ notify }: { notify: (text: string) => void }) {
         <Textarea rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("Describe the change…")} aria-label={t("Describe the change")} className="min-h-11" />
         <Btn tone="secondary" disabled={!text.trim()} onClick={() => { notify("Sample screen: nothing is sent yet."); setText(""); }}>{t("Send")}</Btn>
       </div>
-    </div>
-  );
-}
-
-function StepsPart({ open }: { open: (s: FlowStep) => void }) {
-  const t = useT();
-  const [view, setView] = useState<"list" | "map">("list");
-  return (
-    <div className="space-y-2">
-      <Segmented value={view} onChange={setView} options={[{ value: "list", label: "List" }, { value: "map", label: "Map" }]} label="Steps view" />
-      {view === "list" && <p className="px-1 text-xs text-muted">{t("Every chat starts at step 1, then moves to the step that fits. Open a step to read what the AI does.")}</p>}
-      {view === "list" ? <RowList>{[TRIAGE, ...BRANCHES, HAND_OVER].map((x) => <StepRow key={x.id} step={x} onOpen={open} />)}</RowList> : <FlowMap open={open} />}
-    </div>
-  );
-}
-
-function ToolsPart() {
-  const t = useT();
-  const [state, setState] = useState<Record<string, boolean>>(() => Object.fromEntries(TOOLS.map((x) => [x.id, x.on])));
-  const groups = Array.from(new Set(TOOLS.map((x) => x.group)));
-  const row = (x: Tool) => (
-    <li key={x.id} className="flex items-center gap-3 px-4 py-3">
-      <Checkbox checked={state[x.id]} onCheckedChange={(v) => setState((s) => ({ ...s, [x.id]: v === true }))} aria-label={t(x.name)} />
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-ink">{t(x.name)}</p>
-        <p className="text-xs text-muted">{t(x.what)}</p>
-      </div>
-      <Pill tone={state[x.id] ? "good" : "neutral"} size="sm">{t(state[x.id] ? "Active" : "Off")}</Pill>
-    </li>
-  );
-  return (
-    <div className="space-y-4">
-      {groups.map((g) => (
-        <section key={g} className="space-y-2">
-          <h2 className="px-1 text-xs font-semibold text-ink2">{t(g)}</h2>
-          <RowList>{TOOLS.filter((x) => x.group === g).map(row)}</RowList>
-        </section>
-      ))}
     </div>
   );
 }
@@ -192,7 +102,6 @@ export function AgentPage() {
   const { notify, node } = useNotify();
   const [part, setPart] = useState<Part>("spec");
   const [chat, setChat] = useState(false);
-  const [step, setStep] = useState<FlowStep | null>(null);
   const sample = () => notify(t("Sample screen: nothing is connected yet."));
   return (
     <div className="min-h-0 space-y-4 overflow-y-auto">
@@ -207,14 +116,13 @@ export function AgentPage() {
         </>}
       />
       <div className="overflow-x-auto pb-1"><Segmented value={part} onChange={setPart} options={PARTS} label="Agent sections" /></div>
-      {part === "spec" && <><StepsPart open={setStep} /><Rules /></>}
+      {part === "spec" && <StepsPart />}
       {part === "actions" && <ToolsPart />}
       {part === "knowledge" && <KnowledgePart />}
       {part === "settings" && <SettingsTab />}
       {part === "delivery" && <DeliveryTab />}
       {part === "followup" && <FollowUpTab />}
       {(part === "grader" || part === "stickers" || part === "rules") && <EmptyTab kind={part} />}
-      {step && <StepSheet step={step} onClose={() => setStep(null)} />}
       {chat && <Sheet title={t("Change the agent")} onClose={() => setChat(false)}><ChangeChat notify={(x) => notify(t(x))} /></Sheet>}
       {node}
     </div>

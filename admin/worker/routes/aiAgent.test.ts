@@ -69,3 +69,30 @@ test("assistant chats: create, add a message (the reply is stored with it), list
     assert.equal((await json(await call(2, "GET", "/chats?account=2"))).chats.length, 0);
   } finally { done(); }
 });
+
+test("flow: near-blank by default, templates are a copy, an Owner edits it, bad input is refused", async () => {
+  const { call, done } = await setup();
+  try {
+    const def = await json(await call(2, "GET", "/flow?account=2"));
+    assert.equal(def.steps.length, 1, "one empty step, not a ready-made flow");
+    assert.equal(def.steps[0].does, "");
+    assert.deepEqual(def.never, []);
+    const list = await json(await call(2, "GET", "/templates?account=2"));
+    assert.ok(list.templates.length >= 4 && list.templates.some((x: any) => x.id === "blank"));
+    assert.equal((await call(2, "POST", "/flow/template?account=2", { id: "shop" })).status, 403, "only an Owner");
+    assert.equal((await call(1, "POST", "/flow/template?account=2", { id: "nope" })).status, 400);
+    const shop = await json(await call(1, "POST", "/flow/template?account=2", { id: "shop" }));
+    assert.equal(shop.template, "shop");
+    assert.ok(shop.steps.length > 1);
+    const edited = { ...shop, steps: [...shop.steps.slice(1).reverse(), { id: "s9", name: "Gift wrap", when: "Asked for a gift.", does: "Offer wrapping.", next: "" }] };
+    const saved = await json(await call(1, "PUT", "/flow?account=2", edited));
+    assert.equal(saved.steps.at(-1).id, "s9", "order is kept");
+    assert.equal((await json(await call(2, "GET", "/flow?account=2"))).steps.length, edited.steps.length);
+    assert.equal((await json(await call(1, "GET", "/flow?account=3"))).steps.length, 1, "another number is untouched");
+    assert.equal((await call(1, "PUT", "/flow?account=2", { ...edited, steps: [] })).status, 400, "no steps");
+    assert.equal((await call(1, "PUT", "/flow?account=2", { ...edited, steps: [edited.steps[0], edited.steps[0]] })).status, 400, "same id twice");
+    assert.equal((await call(1, "PUT", "/flow?account=2", { ...edited, tools: { hack: true } })).status, 400, "unknown tool");
+    assert.equal((await call(1, "PUT", "/flow?account=2", { ...edited, steps: [{ ...edited.steps[0], name: " " }] })).status, 400, "no name");
+    assert.equal((await call(2, "PUT", "/flow?account=2", edited)).status, 403);
+  } finally { done(); }
+});

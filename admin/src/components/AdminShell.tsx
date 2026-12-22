@@ -271,6 +271,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   // moving between sections blurs the new page in; moving between one client's own tabs keeps the client frame still
   const sectionKey = /^\/c\/\d+/.exec(pathname)?.[0] ?? pathname.split("/").slice(0, 2).join("/");
   const crm = pathname.startsWith("/crm");
+  const chatPage = pathname.startsWith("/crm/ai/assistant"); // the assistant is a chat that fills the frame edge to edge, no gap or inner corners
   const clientRoute = /^\/c\/(\d+)(\/|$)/.exec(pathname);
   const clientMeta = useApi<{ client: { id: number; name: string; logo_url: string | null; brand_color: string } }>(clientRoute ? `/clients/${clientRoute[1]}/meta` : null);
   const title = clientRoute ? clientMeta.data?.client.name ?? "Client" : PAGE_TITLE(pathname);
@@ -389,7 +390,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       <div className={crm ? "flex min-h-0 flex-1 flex-col overflow-hidden md:rounded-3xl md:border md:border-rim/70 md:bg-pane/45 md:shadow-[var(--shadow-soft)]"         : "md:flex md:min-h-0 md:flex-1 md:flex-col md:overflow-hidden md:rounded-3xl md:border md:border-rim/70 md:bg-pane/45 md:shadow-[var(--shadow-soft)]"}>
         <TopBar crumbs={crumbs} clientId={clientRoute ? Number(clientRoute[1]) : null} sticky={false} />
         {crm ? (
-          <main className="min-h-0 flex-1 overflow-hidden px-3 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-3 md:px-4 md:pb-4"><div key={sectionKey} className="swap-in h-full">{children}</div></main>
+          <main className={chatPage ? "min-h-0 flex-1 overflow-hidden pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:pb-0" : "min-h-0 flex-1 overflow-hidden px-3 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-3 md:px-4 md:pb-4"}><div key={sectionKey} className="swap-in h-full">{children}</div></main>
         ) : (
           // The frame (rounded card, top bar) stays put on a desktop screen and only the page scrolls inside it, cut off by its corners.
           <div ref={scroller} className="md:min-h-0 md:flex-1 md:overflow-y-auto">
