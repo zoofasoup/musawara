@@ -4,7 +4,8 @@ import { Avatar } from "./Avatar";
 import { Segmented } from "../../../components/Segmented";
 import { Input } from "@/components/ui/input";
 import { useMemo } from "react";
-import { Plus, RefreshCw, Search } from "@/lib/icons";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Plus, RefreshCw, Search, Settings2 } from "@/lib/icons";
 import { Empty } from "../../../components/kit";
 import { Skeleton } from "../../../components/ui";
 import { convTitle, fmtListTime, fmtPhone, mediaLabel, tagList, type Conv, type SyncState } from "./util";
@@ -30,14 +31,14 @@ function Chips({ tags }: { tags: string[] }) {
   const sorted = [...tags].sort((a, b) => a.localeCompare(b));
   const rest = sorted.slice(TAG_MAX);
   return (
-    <span className="mt-1 flex flex-wrap gap-1">
+    <span className="flex shrink-0 gap-1">
       {sorted.slice(0, TAG_MAX).map((t) => (
-        <span key={t} className="max-w-[10rem] truncate rounded-lg bg-surface3 px-2 py-0.5 text-xs text-ink2">
+        <span key={t} className="max-w-[5rem] truncate rounded-lg bg-surface3 px-2 text-xs text-ink2">
           {t}
         </span>
       ))}
       {rest.length > 0 && (
-        <span title={rest.join(", ")} className="rounded-lg bg-surface3 px-2 py-0.5 text-xs text-ink2">
+        <span title={rest.join(", ")} className="rounded-lg bg-surface3 px-2 text-xs text-ink2">
           +{rest.length}
         </span>
       )}
@@ -94,6 +95,7 @@ export function ConversationList({
   }, [all]);
   const noTag = all.filter((c) => c.is_contact && !tagList(c).length).length;
   const notContact = all.filter((c) => !c.is_contact).length;
+  const counts = { all: all.length, unread: all.filter((c) => c.unread).length, waiting: all.filter((c) => !c.from_me).length };
   const filtering = Boolean(filters.q || filters.tag || filters.status !== "all");
   const syncText = sync?.running
     ? t("Syncing {done} of {all} chats...").replace("{done}", String(sync.done)).replace("{all}", String(sync.chats))
@@ -117,26 +119,19 @@ export function ConversationList({
               className="pl-9"
             />
           </label>
-          <button
-            type="button"
-            onClick={toggleNewChat}
-            aria-label={t("New chat by number")}
-            aria-expanded={newChatOpen}
-            title={t("New chat by number")}
-            className="press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-surface text-ink2 shadow-[var(--shadow-soft)] hover:text-ink hover:shadow-[var(--shadow-panel)]"
-          >
-            <Plus className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={onSync}
-            disabled={!canSync || syncing || sync?.running}
-            aria-label={t("Sync history from WhatsApp")}
-            title={t(canSync ? "Pull earlier messages from WhatsApp" : "Connect WhatsApp to sync history")}
-            className="press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-surface text-ink2 shadow-[var(--shadow-soft)] hover:text-ink hover:shadow-[var(--shadow-panel)] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <RefreshCw className={`h-4 w-4 ${sync?.running || syncing ? "animate-spin" : ""}`} />
-          </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              aria-label={t("List options")}
+              title={t("List options")}
+              className="press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border2 bg-surface text-ink2 hover:text-ink md:h-8 md:w-8"
+            >
+              <Settings2 className={`h-4 w-4 ${sync?.running || syncing ? "animate-pulse" : ""}`} />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-56">
+              <DropdownMenuItem onClick={toggleNewChat} className="gap-2 py-2"><Plus className="h-4 w-4" />{t("New chat by number")}</DropdownMenuItem>
+              <DropdownMenuItem onClick={onSync} disabled={!canSync || syncing || sync?.running} className="gap-2 py-2"><RefreshCw className="h-4 w-4" />{t("Sync history from WhatsApp")}</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
         {newChatOpen && (
           <form
@@ -174,7 +169,7 @@ export function ConversationList({
           {noTag > 0 && <option value={NO_TAG}>{t("Contacts without a tag")} ({noTag})</option>}
           {notContact > 0 && <option value={NOT_CONTACT}>{t("Not in contacts")} ({notContact})</option>}
         </NativeSelect>
-        <Segmented fill label="Status" value={filters.status} onChange={(v) => setFilters({ ...filters, status: v })} options={STATUS.map((s) => ({ value: s.v, label: s.label }))} />
+        <Segmented fill label="Status" value={filters.status} onChange={(v) => setFilters({ ...filters, status: v })} options={STATUS.map((s) => ({ value: s.v, label: s.label, badge: counts[s.v] }))} />
         {(syncText || filtering) && (
           <p className="text-xs text-muted" aria-live="polite">
             {filtering && t("{n} of {all} conversations").replace("{n}", String(list.length)).replace("{all}", String(all.length))}
@@ -214,9 +209,10 @@ export function ConversationList({
                 >
                   <Avatar phone={c.phone} name={c.name} size={40} />
                   <span className="block min-w-0 flex-1">
-                  <span className="flex items-baseline justify-between gap-2">
+                  <span className="flex items-center gap-2">
                     <span className={`min-w-0 truncate text-sm ${c.unread ? "font-bold text-ink" : "font-medium text-ink"}`}>{convTitle(c)}</span>
-                    <span className="shrink-0 text-xs text-muted">{t(fmtListTime(c.ts))}</span>
+                    <Chips tags={tagList(c)} />
+                    <span className="ml-auto shrink-0 text-xs text-muted">{t(fmtListTime(c.ts))}</span>
                   </span>
                   {c.name && <span className="block truncate text-xs text-muted">{fmtPhone(c.phone)}</span>}
                   <span className="mt-0.5 flex items-center justify-between gap-2">
@@ -230,7 +226,6 @@ export function ConversationList({
                       </span>
                     )}
                   </span>
-                  <Chips tags={tagList(c)} />
                   </span>
                 </button>
               </li>

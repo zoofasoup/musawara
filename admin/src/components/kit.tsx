@@ -50,7 +50,7 @@ export function Pill({
       variant="secondary"
       className={cn(
         "gap-1 border-0 font-semibold shadow-none transition-colors",
-        size === "sm" ? "h-auto rounded-lg px-2 py-0.5 text-xs" : size === "lg" ? "h-auto min-h-9 rounded-2xl px-3 py-1 text-sm" : "h-auto min-h-7 rounded-xl px-3 py-1 text-xs",
+        size === "sm" ? "h-auto rounded-lg px-2 py-0.5 text-xs" : size === "lg" ? "h-auto min-h-9 rounded-2xl px-3 py-1 text-sm" : "h-auto min-h-6 rounded-xl px-2 py-0.5 text-xs",
         TONE[tone].soft
       )}
     >

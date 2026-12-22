@@ -13,6 +13,7 @@ import { Skeleton } from "../../components/ui";
 import { Link } from "react-router-dom";
 import { FileText, Inbox, Kanban, ListChecks, Megaphone, Settings2, Smartphone, Users } from "@/lib/icons";
 import { useCan } from "../../lib/can";
+import { useClientScope } from "../../context/ClientScope";
 import { CRM_ONLY } from "../../lib/product";
 import { useAppLock } from "../../lib/appLock";
 import { useTaskSummary } from "./pipeline/api";
@@ -45,6 +46,7 @@ export function CrmLayout({ children }: { children: ReactNode }) {
   const list = useLive<Account[]>("/accounts", 15000);
   const clients = useApi<{ clients: Client[] }>("/admin/clients"); // brand names; optional, the switcher works without them
   const accounts = list.data ?? [];
+  const { clientId } = useClientScope();
 
   // The remembered number may have been deleted: fall back to the gateway default.
   const valid = stored !== null && accounts.some((a) => a.id === stored);
@@ -63,6 +65,14 @@ export function CrmLayout({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (list.data && list.data.length && !valid && fallback !== null) setAccountId(fallback);
   }, [list.data, valid, fallback]);
+
+  // The client picker in the top bar is the way to choose a number: picking a client moves the CRM to that client's number
+  // (its default one, or the first). "All clients" leaves the current number alone.
+  const ofClient = clientId == null ? accounts : accounts.filter((a) => Number(a.client_id) === clientId);
+  useEffect(() => {
+    if (clientId == null || !ofClient.length || ofClient.some((a) => a.id === selectedId)) return;
+    setAccountId((ofClient.find((a) => a.is_default) ?? ofClient[0]).id);
+  }, [clientId, ofClient.map((a) => a.id).join(","), selectedId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const select = useCallback(
     (id: number) => {
@@ -124,7 +134,7 @@ export function CrmLayout({ children }: { children: ReactNode }) {
       <div className="flex h-full min-h-0 flex-col gap-3">
         {/* the parts of the CRM are in the sidebar on a desktop screen; here only the number switcher stays (phones keep the tabs under it) */}
         <div className="flex shrink-0 flex-col gap-3 md:flex-row md:items-center md:justify-start">
-        {list.data && accounts.length > 0 && <div className="min-w-0 md:order-2"><AccountSwitcher /></div>}
+        {list.data && ofClient.length > 1 && !pathname.startsWith("/crm/ai") && <div className="min-w-0 md:order-2"><AccountSwitcher /></div>}
         <PillNav label="CRM" className="min-w-0 md:order-1 md:hidden">
           {TABS.map((t) => (
             <NavLink key={t.to} to={t.to} className={({ isActive }) => pillTabCls(isActive)}>

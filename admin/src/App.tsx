@@ -52,6 +52,13 @@ const CrmContacts = lazy(() => import("./pages/crm/CrmContacts").then((m) => ({ 
 const CrmTemplates = lazy(() => import("./pages/crm/CrmTemplates").then((m) => ({ default: m.CrmTemplates })));
 const CrmCampaigns = lazy(() => import("./pages/crm/CrmCampaigns").then((m) => ({ default: m.CrmCampaigns })));
 const CrmConnection = lazy(() => import("./pages/crm/CrmConnection").then((m) => ({ default: m.CrmConnection })));
+const AiInbox = lazy(() => import("./pages/crm/ai/AiInbox").then((m) => ({ default: m.AiInbox })));
+const AgentPage = lazy(() => import("./pages/crm/ai/CrmAi").then((m) => ({ default: m.AgentPage })));
+const AiAgents = lazy(() => import("./pages/crm/ai/AiAgents").then((m) => ({ default: m.AiAgents })));
+const AiKnowledge = lazy(() => import("./pages/crm/ai/AiKnowledge").then((m) => ({ default: m.AiKnowledge })));
+const AiAssistant = lazy(() => import("./pages/crm/ai/AiAssistant").then((m) => ({ default: m.AiAssistant })));
+const AiSettings = lazy(() => import("./pages/crm/ai/AiSettings").then((m) => ({ default: m.AiSettings })));
+const AiReport = lazy(() => import("./pages/crm/ai/AiReport").then((m) => ({ default: m.AiReport })));
 
 /** Any team member with a role (Clients list, scoped to their clients). */
 function StaffOnly() {
@@ -215,6 +222,14 @@ export function App() {
                   <Route path="/crm/contacts" element={<CrmContacts />} />
                   <Route path="/crm/templates" element={<CrmTemplates />} />
                   <Route path="/crm/broadcasts" element={<CrmCampaigns />} />
+                  <Route path="/crm/ai" element={<Navigate to="/crm/ai/agents" replace />} />
+                  <Route path="/crm/ai/inbox" element={<AiInbox />} />
+                  <Route path="/crm/ai/agents" element={<AiAgents />} />
+                  <Route path="/crm/ai/agents/default" element={<AgentPage />} />
+                  <Route path="/crm/ai/knowledge" element={<AiKnowledge />} />
+                  <Route path="/crm/ai/report" element={<AiReport />} />
+                  <Route path="/crm/ai/assistant" element={<AiAssistant />} />
+                  <Route path="/crm/ai/settings" element={<AiSettings />} />
                   <Route path="/crm/connection" element={<CrmConnection />} />
                 </Route>
               </Route>

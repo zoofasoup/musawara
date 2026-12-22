@@ -23,7 +23,7 @@ import { SETTINGS_PARTS } from "../lib/settingsParts";
 import { CRM_ONLY, PRODUCT_NAME } from "../lib/product";
 import { useTaskSummary } from "../pages/crm/pipeline/api";
 
-type Item = { to: string; label: string; icon: IconName; end?: boolean; also?: string[] };
+type Item = { to: string; label: string; icon: IconName; end?: boolean; also?: string[]; not?: string[] };
 /** The menu (audit 2026-12-12, 3a): eight places in four groups of at most three. Labels are English keys; lib/i18n.ts gives the Indonesian. */
 const HOME: Item = { to: "/", label: "Home", icon: "home", end: true };
 const TASKS: Item = { to: "/today", label: "My tasks", icon: "check", also: ["/board"] };
@@ -31,7 +31,8 @@ const CLIENTS: Item = { to: "/clients", label: "Client", icon: "building", also:
 const CONTENT: Item = { to: "/planning", label: "Content", icon: "clock" };
 const APPROVALS: Item = { to: "/approvals", label: "Approvals", icon: "checkCircle" };
 const PROJECTS: Item = { to: "/projects", label: "Projects", icon: "chart" };
-const CRM: Item = { to: "/crm", label: "CRM", icon: "users" };
+const CRM: Item = { to: "/crm", label: "CRM", icon: "users", not: ["/crm/ai"] };
+const AI: Item = { to: "/crm/ai", label: "AI", icon: "database" };
 const INPUT: Item = { to: "/input", label: "Data input", icon: "spend" };
 /** An item with parts is a dropdown, not a link of its own: opening it lists its parts under a thin line, and only the parts are pages. Closed sidebar: the icon opens the first part. */
 type Part = { to: string; label: string; ownerOnly?: boolean; badge?: "due"; end?: boolean };
@@ -45,13 +46,21 @@ const PARTS: Record<string, Part[]> = {
     { to: "/crm/templates", label: "Templates" },
     { to: "/crm/connection", label: "Numbers", ownerOnly: true },
   ],
+  "/crm/ai": [
+    { to: "/crm/ai/assistant", label: "Assistant" },
+    { to: "/crm/ai/agents", label: "Agents" },
+    { to: "/crm/ai/inbox", label: "Review" },
+    { to: "/crm/ai/knowledge", label: "Knowledge base" },
+    { to: "/crm/ai/report", label: "AI report" },
+    { to: "/crm/ai/settings", label: "AI settings" },
+  ],
   ...(CRM_ONLY ? {} : { "/settings": SETTINGS_PARTS.map((p) => ({ to: `/settings/${p.key}`, label: p.label })) }),
 };
 
 const GROUPS: { label: string; items: Item[] }[] = [
   { label: "Work", items: [HOME, TASKS, CLIENTS] },
   { label: "Production", items: [CONTENT, APPROVALS, PROJECTS] },
-  { label: "Selling", items: [CRM] },
+  { label: "Selling", items: [CRM, AI] },
   { label: "Data", items: [INPUT] },
 ];
 const SETTINGS: Item = { to: "/settings", label: "Configuration", icon: "sliders" };
@@ -64,7 +73,7 @@ const PHONE_BY_ROLE: Record<StaffRole, Item[]> = {
   crm: [CRM, TASKS, CLIENTS],
 };
 const onItem = (i: Item, pathname: string) =>
-  i.to === "/" ? pathname === "/" : [i.to, ...(i.also ?? [])].some((to) => pathname === to || pathname.startsWith(to + "/"));
+  i.to === "/" ? pathname === "/" : !(i.not ?? []).some((to) => pathname === to || pathname.startsWith(to + "/")) && [i.to, ...(i.also ?? [])].some((to) => pathname === to || pathname.startsWith(to + "/"));
 
 /** Only what this person's role can open: the sidebar, the phone tabs and the menu never show a door that is locked. */
 function useNav() {
