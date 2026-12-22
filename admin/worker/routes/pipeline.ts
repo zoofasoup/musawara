@@ -34,12 +34,22 @@ const parseOptions = (raw: string | null): string[] => {
 };
 
 // ------------------------------------------------------------------ overview
+const BOARD_CARDS_PER_STAGE = 1000;
 pipeline.get("/", async (c) => {
   const account = acct(c);
   await ensureStages(c, account);
-  const [stages, leads, fields, owners] = await Promise.all([
+  const [stages, leads, totalRows, fields, owners] = await Promise.all([
     c.env.DB.prepare("SELECT id, name, color, kind, position FROM crm_stages WHERE wa_account_id=? ORDER BY position, id").bind(account).all(),
-    c.env.DB.prepare("SELECT phone, stage_id, value_idr, expected_close, owner_user_id, stage_changed_at, created_at FROM crm_leads WHERE wa_account_id=? ORDER BY stage_changed_at DESC LIMIT 3000").bind(account).all(),
+    // The board loads at most BOARD_CARDS_PER_STAGE newest cards of each stage, so a small stage is always complete and one huge stage cannot push the others out.
+    c.env.DB.prepare(
+      `SELECT phone, stage_id, value_idr, expected_close, owner_user_id, stage_changed_at, created_at FROM (
+         SELECT phone, stage_id, value_idr, expected_close, owner_user_id, stage_changed_at, created_at,
+                ROW_NUMBER() OVER (PARTITION BY stage_id ORDER BY stage_changed_at DESC, phone) AS rn
+         FROM crm_leads WHERE wa_account_id=?
+       ) WHERE rn <= ? ORDER BY stage_changed_at DESC`
+    ).bind(account, BOARD_CARDS_PER_STAGE).all(),
+    // The real size of every stage, whatever part of it the board loaded.
+    c.env.DB.prepare("SELECT stage_id, COUNT(*) n, COALESCE(SUM(value_idr), 0) v FROM crm_leads WHERE wa_account_id=? GROUP BY stage_id").bind(account).all<{ stage_id: number; n: number; v: number }>(),
     c.env.DB.prepare("SELECT id, label, type, options_json, position, required FROM crm_field_defs WHERE wa_account_id=? ORDER BY position, id").bind(account).all<any>(),
     eligibleOwners(c),
   ]);
@@ -47,6 +57,11 @@ pipeline.get("/", async (c) => {
     owners,
     stages: stages.results,
     leads: leads.results,
+    totals: {
+      count: totalRows.results.reduce((n, r) => n + r.n, 0),
+      by_stage: Object.fromEntries(totalRows.results.map((r) => [r.stage_id, { count: r.n, value_idr: r.v }])),
+      per_stage_limit: BOARD_CARDS_PER_STAGE,
+    },
     fields: fields.results.map(({ options_json, required, ...f }: any) => ({ ...f, required: required === 1, options: parseOptions(options_json) })),
   });
 });

@@ -54,8 +54,11 @@ export function CrmPipeline() {
   }), [data, dq, byPhone, mine, user?.id]);
 
   const stageById = useMemo(() => new Map((data?.stages ?? []).map((s) => [s.id, s])), [data]);
-  const openValue = (data?.leads ?? []).reduce((n, l) => n + (stageById.get(l.stage_id)?.kind === "open" ? l.value_idr ?? 0 : 0), 0);
-  const wonValue = (data?.leads ?? []).reduce((n, l) => n + (stageById.get(l.stage_id)?.kind === "won" ? l.value_idr ?? 0 : 0), 0);
+  // Totals come from the server: the board itself holds only the newest cards of each stage.
+  const stageTotal = (id: number) => data?.totals.by_stage[id] ?? { count: 0, value_idr: 0 };
+  const valueOfKind = (kind: string) => (data?.stages ?? []).reduce((n, s) => n + (s.kind === kind ? stageTotal(s.id).value_idr : 0), 0);
+  const openValue = valueOfKind("open");
+  const wonValue = valueOfKind("won");
 
   if (!board.account) return <Empty icon="users" title="Pick a WhatsApp number" hint="The pipeline belongs to one number. Choose it in the switcher above." />;
   // Cards wait for the contact names, so they never show as bare numbers first (if the gateway is down they show with numbers).
@@ -63,32 +66,32 @@ export function CrmPipeline() {
   if (board.error || !data) return <><h1 className="sr-only">{t("Pipeline")}</h1><GatewayError error={board.error} onRetry={board.reload} /></>;
 
   const picked = openPhone ? data.leads.find((l) => l.phone === openPhone) : null;
-  const colSum = (id: number) => (data.leads.filter((l) => l.stage_id === id).reduce((n, l) => n + (l.value_idr ?? 0), 0));
+  const colSum = (id: number) => stageTotal(id).value_idr;
 
   return (
     <div className="space-y-3">
       {node}
       <PageHeader
         title="Pipeline"
-        subtitle={`${data.leads.length} ${t("cards")} · ${t("open")} ${fmtRp(openValue)} · ${t("won")} ${fmtRp(wonValue)}`}
+        subtitle={`${data.totals.count} ${t("cards")} · ${t("open")} ${fmtRp(openValue)} · ${t("won")} ${fmtRp(wonValue)}`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-              <Input aria-label={t("Search the board")} placeholder={t("Search")} className="w-44 pl-9" value={q} onChange={(e) => setQ(e.target.value)} />
+              <Input aria-label={t("Search the board")} placeholder={t("Search")} className="h-11 w-44 pl-9" value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
             <Segmented label="View" value={view} onChange={setView} options={[{ value: "board", label: "Board" }, { value: "funnel", label: "Funnel" }]} />
-            {view === "board" && <Btn tone={mine ? "primary" : "secondary"} aria-pressed={mine} onClick={() => setMine(!mine)}>My cards</Btn>}
-            <Btn tone="secondary" icon="plus" onClick={() => setAdding(true)}>Add contacts</Btn>
-            <Btn tone="ghost" onClick={() => setCustomizing(true)}><Settings2 className="h-4 w-4" />{t("Customize")}</Btn>
+            {view === "board" && <Btn tone={mine ? "primary" : "secondary"} className="h-11" aria-pressed={mine} onClick={() => setMine(!mine)}>My cards</Btn>}
+            <Btn tone="secondary" icon="plus" className="h-11" onClick={() => setAdding(true)}>Add contacts</Btn>
+            <Btn tone="ghost" className="h-11" onClick={() => setCustomizing(true)}><Settings2 className="h-4 w-4" />{t("Customize")}</Btn>
           </div>
         }
       />
-      {data.leads.length === 0 && <Empty icon="users" title="No cards yet" hint="Add contacts to start tracking them from first message to deal." action={<Btn tone="primary" icon="plus" onClick={() => setAdding(true)}>Add contacts</Btn>} />}
+      {data.totals.count === 0 && <Empty icon="users" title="No cards yet" hint="Add contacts to start tracking them from first message to deal." action={<Btn tone="primary" icon="plus" onClick={() => setAdding(true)}>Add contacts</Btn>} />}
       {view === "funnel" && <Funnel call={board.call} version={data.leads.length + ":" + data.leads.map((l) => l.stage_id).join(",")} />}
-      {view === "board" && data.leads.length > 0 && (
+      {view === "board" && data.totals.count > 0 && (
         <Kanban<Lead>
-          columns={data.stages.map((s) => ({ id: String(s.id), label: colSum(s.id) ? `${s.name} · ${compactRp(colSum(s.id))}` : s.name, color: STAGE_BAR[s.color], empty: t("Drop a card here") }))}
+          columns={data.stages.map((s) => ({ id: String(s.id), total: stageTotal(s.id).count, label: colSum(s.id) ? `${s.name} · ${compactRp(colSum(s.id))}` : s.name, color: STAGE_BAR[s.color], empty: t("Drop a card here") }))}
           items={leads}
           // one row that scrolls sideways, however many stages there are
           className="lg:grid-cols-none! lg:grid-flow-col lg:auto-cols-[minmax(16rem,1fr)] lg:overflow-x-auto lg:pb-2"
